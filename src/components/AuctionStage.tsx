@@ -367,8 +367,8 @@ export function AuctionStage({
 
   const slotsCount = snapshot.settings.slotsPerPlayer;
   const won = resolution?.winnerId === me.id;
-  const status = me.autoSkippedThisLot ? 'limit'
-    : isResolved ? (resolution?.winnerName ? 'sold' : 'closed')
+  const status = isResolved ? (resolution?.winnerName ? 'sold' : 'closed')
+    : me.autoSkippedThisLot ? 'limit'
     : isWatching ? 'watch' : isLeader ? 'lead' : me.skippedThisLot ? 'out'
     : waitingForOpener ? 'wait' : wasOutbid ? 'outbid' : 'move';
   const locked = snapshot.phase !== 'bidding' || waitingForOpener || me.skippedThisLot || pendingAction !== null;
@@ -838,7 +838,7 @@ export function AuctionStage({
               <BidStatus state={status} maxBid={maxBid} />
               <BidTimer enabled={timerEnabled} seconds={secondsLeft} percent={timerPct} urgent={urgent} />
             </div>
-            {!isResolved && !isWatching && !isLeader && (
+            {!isResolved && !isWatching && !isLeader && !me.skippedThisLot && (
               <>
                 <div className="bid-chips">
                   {[1, 5, 10].map(step => (
@@ -884,6 +884,11 @@ export function AuctionStage({
                   </button>
                 </div>
               </>
+            )}
+            {!isResolved && !isWatching && !isLeader && me.skippedThisLot && (
+              <div className="rounded-[8px] border border-white/10 bg-[#0B0D12]/60 px-3 py-2 text-center text-[13px] font-semibold text-[#A3ABBA]">
+                Waiting for next character
+              </div>
             )}
           </section>
 

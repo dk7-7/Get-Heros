@@ -162,6 +162,21 @@ export function isPlayerEligible(
 }
 
 /**
+ * Whether a player can still place a higher bid at the given current price.
+ * Requires an empty slot, not already out for the lot, and maxBid > price
+ * (or maxBid >= 1 when no bids have been placed yet).
+ */
+export function canStillBid(
+  player: Pick<RoomPlayer, 'squad' | 'budget' | 'skippedThisLot'>,
+  price: number,
+  slotsPerPlayer: number
+): boolean {
+  if (!isPlayerEligible(player, slotsPerPlayer) || player.skippedThisLot) return false;
+  const maxBid = calculateMaxBid(player, slotsPerPlayer);
+  return price > 0 ? maxBid > price : maxBid >= 1;
+}
+
+/**
  * Rotate opener through players who still have empty slots & budget.
  * Prefers connected humans or bots; falls back to any eligible player if all are disconnected.
  */

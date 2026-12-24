@@ -17,7 +17,7 @@
     "images:sync-all": "tsx scripts/sync-all-hero-images.ts",
     "images:missing": "tsx scripts/list-missing-images.ts",
     "images:contact-sheet": "tsx scripts/generate-contact-sheet.ts",
-    "test": "vitest run",
+    "test": "vitest run tests",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/express": "^5.0.1",
     "@types/react": "^18.3.18",

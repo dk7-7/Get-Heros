@@ -7,6 +7,7 @@ import {
   RECONNECT_GRACE_MS,
   calculateInitialBudget,
   calculateMaxBid,
+  canStillBid,
   computeUpdatedEndsAt,
   enrichHeroWithDailyPower,
   getUtcDateString,
@@ -658,15 +659,17 @@ export class RoomManager {
     return this.applyBid(room, player, amount);
   }
 
+  private canStillBid(player: InternalPlayer, price: number, slotsPerPlayer: number): boolean {
+    return canStillBid(player, price, slotsPerPlayer);
+  }
+
   private markUnaffordable(room: InternalRoom) {
     const auction = room.auction;
     if (!auction) return;
     const slots = room.settings.slotsPerPlayer;
     for (const p of room.players) {
       if (p.id === auction.highBidderId || p.skippedThisLot || !isPlayerEligible(p, slots)) continue;
-      const maxBid = calculateMaxBid(p, slots);
-      const cantAfford = auction.highBidderId ? auction.currentBid >= maxBid : maxBid < 1;
-      if (cantAfford) {
+      if (!this.canStillBid(p, auction.currentBid, slots)) {
         // Use the existing out flag for validation, bot scheduling and early sales.
         // Do not invoke applySkip, which can spend an opener's token.
         p.skippedThisLot = true;
@@ -697,22 +700,22 @@ export class RoomManager {
     room.auction.currentBid = amount;
     room.auction.highBidderId = player.id;
     room.auction.highBidderName = player.nickname;
-    this.markUnaffordable(room);
     player.hasBidThisLot = true;
     if (!room.auction.openerActed && player.id === room.auction.openerId) {
       room.auction.openerActed = true;
     }
 
-    if (room.settings.timerEnabled) {
-      room.auction.endsAt = computeUpdatedEndsAt(now, room.auction.timerDurationMs);
-      this.scheduleLotTimer(room);
-    }
-
+    this.markUnaffordable(room);
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');
 
     if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
       this.resolveLot(room, false);
       return { ok: true as const };
+    }
+
+    if (room.settings.timerEnabled) {
+      room.auction.endsAt = computeUpdatedEndsAt(now, room.auction.timerDurationMs);
+      this.scheduleLotTimer(room);
     }
 
     this.scheduleBotTurn(room);
