@@ -56,6 +56,7 @@ export interface RoomSettings {
   maxPlayers: number; // 2..10
   slotsPerPlayer: number; // 2..10 (default 5)
   skipsPerPlayer: number; // 1..10 (default 3)
+  timerEnabled: boolean; // default true
   bidTimerSeconds: number; // 10..60 (default 20)
   budgetPerPlayer: number; // 50..1000 step 50 (default 100)
   luckEnabled: boolean; // default false
@@ -217,6 +218,7 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   maxPlayers: 6,
   slotsPerPlayer: 5,
   skipsPerPlayer: 3,
+  timerEnabled: true,
   bidTimerSeconds: 20,
   budgetPerPlayer: 100,
   luckEnabled: false,

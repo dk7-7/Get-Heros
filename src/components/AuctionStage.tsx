@@ -214,13 +214,13 @@ export function AuctionStage({
     : 0;
 
   useEffect(() => {
-    if (snapshot.phase !== 'bidding' || !auction) return;
+    if (!snapshot.settings.timerEnabled || snapshot.phase !== 'bidding' || !auction) return;
     if (prevSecondRef.current === secondsLeft) return;
     prevSecondRef.current = secondsLeft;
     if (secondsLeft > 0 && secondsLeft <= 5) {
       sfx.tick(prefs, true);
     }
-  }, [secondsLeft, snapshot.phase, auction, prefs]);
+  }, [secondsLeft, snapshot.phase, snapshot.settings.timerEnabled, auction, prefs]);
 
   // Keyboard shortcuts (1/2/3 bid, S skip, M mute)
   useEffect(() => {
@@ -299,7 +299,8 @@ export function AuctionStage({
   const wasOutbid =
     !isResolved &&
     (outbidFlash || (me.hasBidThisLot && !isLeader && !me.skippedThisLot));
-  const urgent = secondsLeft <= 5 && snapshot.phase === 'bidding';
+  const timerEnabled = snapshot.settings.timerEnabled;
+  const urgent = timerEnabled && secondsLeft <= 5 && snapshot.phase === 'bidding';
   const totalSlotsFilled = snapshot.players.reduce((acc, p) => acc + p.squad.length, 0);
   const totalSlotsNeeded = snapshot.players.length * snapshot.settings.slotsPerPlayer;
   const cardAdjStats = getAdjustedHeroStats(auction.currentHero);
@@ -754,23 +755,25 @@ export function AuctionStage({
                 </span>
                 <span
                   className={`font-display min-w-[52px] text-[36px] leading-[0.9] tabular-nums lg:min-w-[68px] lg:text-[48px] ${
-                    urgent ? 'text-[#D62F35]' : 'text-[#F4F6FA]'
+                    urgent ? 'text-[#D62F35]' : timerEnabled ? 'text-[#F4F6FA]' : 'text-[#A3ABBA]'
                   }`}
                 >
-                  {String(secondsLeft).padStart(2, '0')}s
+                  {timerEnabled ? `${String(secondsLeft).padStart(2, '0')}s` : '∞'}
                 </span>
               </div>
             </div>
 
             {/* Linear timer bar */}
-            <div className="h-1.5 w-full overflow-hidden rounded-[8px] bg-white/10" aria-hidden="true">
-              <div
-                className={`h-full rounded-[8px] transition-[width,background-color] duration-200 linear ${
-                  urgent ? 'bg-[#D62F35]' : 'bg-[#F4F6FA]'
-                }`}
-                style={{ width: `${timerPct}%` }}
-              />
-            </div>
+            {timerEnabled && (
+              <div className="h-1.5 w-full overflow-hidden rounded-[8px] bg-white/10" aria-hidden="true">
+                <div
+                  className={`h-full rounded-[8px] transition-[width,background-color] duration-200 linear ${
+                    urgent ? 'bg-[#D62F35]' : 'bg-[#F4F6FA]'
+                  }`}
+                  style={{ width: `${timerPct}%` }}
+                />
+              </div>
+            )}
 
             {/* Opener turn banner */}
             {openerTurnToOpen && (

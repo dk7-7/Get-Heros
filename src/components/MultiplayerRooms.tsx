@@ -597,6 +597,33 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 <div className="flex items-center justify-between pt-1">
                   <div>
                     <div className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                      Bid Timer
+                    </div>
+                    <div className="text-[12px] text-[#A3ABBA]">
+                      {draftSettings.timerEnabled
+                        ? `On (${draftSettings.bidTimerSeconds}s per lot)`
+                        : 'Off (no countdown)'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={draftSettings.timerEnabled}
+                    onClick={() =>
+                      setDraftSettings((s) => ({ ...s, timerEnabled: !s.timerEnabled }))
+                    }
+                    className={`min-h-[38px] min-w-[68px] rounded-[8px] border px-3 text-[12px] font-semibold transition ${
+                      draftSettings.timerEnabled
+                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
+                        : 'border-white/15 bg-[#151922] text-[#A3ABBA]'
+                    }`}
+                  >
+                    {draftSettings.timerEnabled ? 'On' : 'Off'}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <div>
+                    <div className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
                       Battle Luck
                     </div>
                     <div className="text-[12px] text-[#A3ABBA]">
@@ -881,18 +908,38 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-55"
                 />
               </label>
-              <label>
-                <span className="text-[12px] font-semibold text-[#A3ABBA]">Timer (10–60s)</span>
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold text-[#A3ABBA]">
+                    Timer {snapshot.settings.timerEnabled ? '(10–60s)' : '(Off)'}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Toggle bid timer"
+                    aria-checked={snapshot.settings.timerEnabled}
+                    disabled={!isHost}
+                    onClick={() => updateSettings({ timerEnabled: !snapshot.settings.timerEnabled })}
+                    className={`rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold transition ${
+                      snapshot.settings.timerEnabled
+                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
+                        : 'border-white/15 bg-[#0B0D12] text-[#A3ABBA]'
+                    } disabled:cursor-default disabled:opacity-60`}
+                  >
+                    {snapshot.settings.timerEnabled ? 'On' : 'Off'}
+                  </button>
+                </div>
                 <input
                   type="number"
+                  aria-label="Timer seconds"
                   min={10}
                   max={60}
-                  disabled={!isHost}
+                  disabled={!isHost || !snapshot.settings.timerEnabled}
                   value={snapshot.settings.bidTimerSeconds}
                   onChange={(e) => updateSettings({ bidTimerSeconds: Number(e.target.value) })}
-                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-55"
+                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-45"
                 />
-              </label>
+              </div>
             </div>
 
             <div className="mt-4">

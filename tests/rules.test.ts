@@ -269,17 +269,29 @@ describe('Settings & coin rewards', () => {
         universes: ['pokemon', 'naruto'],
       }).ok
     ).toBe(true);
-    expect(
-      sanitizeRoomSettings({
-        maxPlayers: 2,
-        slotsPerPlayer: 5,
-        skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
-        budgetPerPlayer: 50,
-        luckEnabled: false,
-        universes: ['marvel'],
-      }).ok
-    ).toBe(true);
+    const timerOff = sanitizeRoomSettings({
+      maxPlayers: 2,
+      slotsPerPlayer: 5,
+      skipsPerPlayer: 3,
+      timerEnabled: false,
+      bidTimerSeconds: 20,
+      budgetPerPlayer: 50,
+      luckEnabled: false,
+      universes: ['marvel'],
+    });
+    expect(timerOff.ok).toBe(true);
+    if (timerOff.ok) expect(timerOff.settings.timerEnabled).toBe(false);
+
+    const timerDefault = sanitizeRoomSettings({
+      maxPlayers: 2,
+      slotsPerPlayer: 5,
+      skipsPerPlayer: 3,
+      bidTimerSeconds: 20,
+      budgetPerPlayer: 50,
+      universes: ['marvel'],
+    });
+    expect(timerDefault.ok).toBe(true);
+    if (timerDefault.ok) expect(timerDefault.settings.timerEnabled).toBe(true);
     // Invalid budget step / bounds
     expect(
       sanitizeRoomSettings({

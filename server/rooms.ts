@@ -541,18 +541,20 @@ export class RoomManager {
     this.scheduleBotTurn(room);
     this.broadcastState(room);
 
-    room.tickInterval = setInterval(() => {
-      if (room.phase !== 'bidding' || !room.auction) return;
-      this.io.to(room.code).emit('auction:tick', {
-        endsAt: room.auction.endsAt,
-        serverTime: Date.now(),
-      });
-    }, 1000);
+    if (room.settings.timerEnabled) {
+      room.tickInterval = setInterval(() => {
+        if (room.phase !== 'bidding' || !room.auction) return;
+        this.io.to(room.code).emit('auction:tick', {
+          endsAt: room.auction.endsAt,
+          serverTime: Date.now(),
+        });
+      }, 1000);
+    }
   }
 
   private scheduleLotTimer(room: InternalRoom) {
     if (room.lotTimer) clearTimeout(room.lotTimer);
-    if (!room.auction) return;
+    if (!room.auction || !room.settings.timerEnabled) return;
     const delay = Math.max(0, room.auction.endsAt - Date.now());
     room.lotTimer = setTimeout(() => {
       this.resolveLot(room, true);
@@ -630,10 +632,12 @@ export class RoomManager {
       room.auction.openerActed = true;
     }
 
-    const newEndsAt = computeUpdatedEndsAt(now, room.auction.endsAt);
-    if (newEndsAt !== room.auction.endsAt) {
-      room.auction.endsAt = newEndsAt;
-      this.scheduleLotTimer(room);
+    if (room.settings.timerEnabled) {
+      const newEndsAt = computeUpdatedEndsAt(now, room.auction.endsAt);
+      if (newEndsAt !== room.auction.endsAt) {
+        room.auction.endsAt = newEndsAt;
+        this.scheduleLotTimer(room);
+      }
     }
 
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');

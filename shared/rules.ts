@@ -299,6 +299,7 @@ export function sanitizeRoomSettings(input: Partial<RoomSettings>): {
   const maxPlayers = Math.round(Number(input.maxPlayers));
   const slotsPerPlayer = Math.round(Number(input.slotsPerPlayer));
   const skipsPerPlayer = Math.round(Number(input.skipsPerPlayer));
+  const timerEnabled = input.timerEnabled === undefined ? true : Boolean(input.timerEnabled);
   const bidTimerSeconds = Math.round(Number(input.bidTimerSeconds));
   const rawBudget = input.budgetPerPlayer ?? DEFAULT_BUDGET_PER_PLAYER;
   const budgetPerPlayer = Math.round(Number(rawBudget));
@@ -350,6 +351,7 @@ export function sanitizeRoomSettings(input: Partial<RoomSettings>): {
       maxPlayers,
       slotsPerPlayer,
       skipsPerPlayer,
+      timerEnabled,
       bidTimerSeconds,
       budgetPerPlayer,
       luckEnabled,
