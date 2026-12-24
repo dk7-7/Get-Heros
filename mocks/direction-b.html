@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hero Drafts — Direction B: Tactical Split Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Strict palette */
+      --bg: #0B0D12;
+      --surface: #151922;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F6FA;
+      --muted: #A3ABBA;
+      --red: #D62F35;
+      --gold: #FFC53D;
+      /* Soft collection glow ONLY behind hero card (Dragon Ball) */
+      --collection-glow: rgba(249, 115, 22, 0.28);
+      --collection-glow-soft: rgba(249, 115, 22, 0.10);
+
+      /* 3 corner radii */
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+
+      /* 2 shadow levels */
+      --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-2: 0 20px 56px rgba(0, 0, 0, 0.62);
+
+      /* 8px spacing scale */
+      --s-1: 8px;
+      --s-2: 16px;
+      --s-3: 24px;
+      --s-4: 32px;
+
+      /* Fonts */
+      --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.3;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .display {
+      font-family: var(--font-display);
+      letter-spacing: 0.03em;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        var(--bg);
+      background-size: 48px 48px;
+    }
+
+    /* ==================== LIQUID GLASS: TOP BAR ONLY ==================== */
+    .topbar {
+      height: 56px;
+      flex: 0 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--s-3);
+      background: rgba(21, 25, 34, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      min-width: 0;
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      padding: 0 var(--s-1);
+      height: 32px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: rgba(11, 13, 18, 0.5);
+    }
+
+    .room-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .room-code {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .lot-indicator {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--s-1);
+      white-space: nowrap;
+    }
+
+    .lot-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .lot-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+    }
+
+    .collection-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--s-1);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-strong);
+    }
+
+    .leave-btn {
+      height: 44px;
+      padding: 0 var(--s-2);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .leave-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-strong);
+    }
+
+    /* ==================== MAIN SPLIT CONSOLE ==================== */
+    .console {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 440px;
+      gap: var(--s-3);
+      padding: var(--s-2) var(--s-3) var(--s-3);
+      overflow: hidden;
+    }
+
+    /* ==================== LEFT: WIDE EDITORIAL HERO SHOWCASE ==================== */
+    .hero-stage {
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Gentle Dragon Ball collection glow ONLY behind hero card */
+    .hero-glow {
+      position: absolute;
+      inset: -12px -8px;
+      border-radius: var(--r-lg);
+      background: radial-gradient(ellipse 72% 68% at 50% 44%, rgba(249, 115, 22, 0.34), rgba(249, 115, 22, 0.14) 48%, transparent 78%);
+      filter: blur(44px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-card {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-2);
+      overflow: hidden;
+    }
+
+    /* Hero art fills >= 65% of card height */
+    .hero-art-wrap {
+      position: relative;
+      flex: 1 1 70%;
+      min-height: 0;
+      width: 100%;
+      background: #0B0D12;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle tactical backdrop pattern behind portrait */
+    .hero-art-backdrop {
+      position: absolute;
+      inset: -24px;
+      background-image: url('https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png');
+      background-size: cover;
+      background-position: center 20%;
+      filter: blur(36px) saturate(0.9) brightness(0.32);
+      transform: scale(1.08);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* Crisp dark tactical vignette */
+    .hero-art-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(11, 13, 18, 0.55) 0%, transparent 24%, transparent 56%, rgba(21, 25, 34, 0.96) 100%),
+        linear-gradient(90deg, rgba(11, 13, 18, 0.65) 0%, transparent 22%, transparent 78%, rgba(11, 13, 18, 0.65) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-art-img {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      display: block;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+
+    /* Overlay meta badges on hero art (solid surface, zero glass) */
+    .hero-top-meta {
+      position: absolute;
+      top: var(--s-2);
+      left: var(--s-2);
+      right: var(--s-2);
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+
+    .hero-tags {
+      display: flex;
+      align-items: center;
+      gap: var(--s-1);
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      height: 28px;
+      padding: 0 var(--s-1);
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--r-sm);
+      background: #0B0D12;
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .meta-chip.muted {
+      color: var(--muted);
+    }
+
+    .ovr-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 64px;
+      padding: var(--s-1);
+      border-radius: var(--r-md);
+      background: #0B0D12;
+      border: 1px solid var(--border-strong);
+    }
+
+    .ovr-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+
+    .ovr-val {
+      font-family: var(--font-display);
+      font-size: 40px;
+      color: var(--text);
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Editorial identity block anchored at bottom of hero art */
+    .hero-identity {
+      position: absolute;
+      left: var(--s-3);
+      right: var(--s-3);
+      bottom: var(--s-2);
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: 64px;
+      line-height: 0.9;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: var(--s-1);
+    }
+
+    .hero-serial {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+
+    /* Horizontal Stat Matrix Footer (solid #151922) */
+    .stat-matrix {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: var(--s-2) var(--s-3);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      min-width: 0;
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: var(--text);
+      border-radius: var(--r-sm);
+    }
+
+    .stat-fill.mid {
+      background: var(--muted);
+    }
+
+    /* ==================== RIGHT: STACKED COMMAND RAIL ==================== */
+    .command-rail {
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      overflow: hidden;
+    }
+
+    /* ==================== LIQUID GLASS: UNIFIED BID DOCK ==================== */
+    .bid-dock {
+      flex: 0 0 auto;
+      background: rgba(21, 25, 34, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-1);
+      padding: var(--s-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+
+    .dock-metrics {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: end;
+      gap: var(--s-2);
+    }
+
+    .metric-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .metric-block.right {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .bid-amount {
+      font-family: var(--font-display);
+      font-size: 40px;
+      line-height: 0.95;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .leader-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red);
+      line-height: 1.2;
+    }
+
+    .status-tag.winning {
+      color: var(--gold);
+    }
+
+    .timer-val {
+      font-family: var(--font-display);
+      font-size: 40px;
+      line-height: 0.95;
+      color: var(--red);
+      font-variant-numeric: tabular-nums;
+      min-width: 56px;
+      text-align: right;
+    }
+
+    .timer-val.calm {
+      color: var(--text);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 27%;
+      background: var(--red);
+      border-radius: var(--r-sm);
+      transition: width 250ms linear, background 200ms ease;
+    }
+
+    .timer-fill.calm {
+      background: var(--text);
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--s-1);
+    }
+
+    .btn-primary {
+      flex: 2;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--red);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-1);
+      transition: filter 150ms ease, transform 100ms ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary-sub {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .btn-step {
+      flex: 1;
+      min-height: 48px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-step:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .action-sep {
+      width: 1px;
+      height: 32px;
+      background: var(--border-strong);
+      flex: 0 0 1px;
+    }
+
+    .btn-skip {
+      min-width: 72px;
+      min-height: 48px;
+      padding: 0 var(--s-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-skip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .dock-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--s-1);
+      border-top: 1px solid var(--border);
+    }
+
+    .dock-foot-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--s-1);
+    }
+
+    .dock-foot-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .dock-foot-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-foot-val.gold {
+      color: var(--gold);
+    }
+
+    /* ==================== SOLID PANELS (NO GLASS) ==================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--s-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      min-height: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-1);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .panel-meta {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* Compact Players Table */
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: var(--s-2);
+      height: 36px;
+      padding: 0 var(--s-1);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: #0B0D12;
+    }
+
+    .player-row.is-you {
+      border-color: var(--border-strong);
+    }
+
+    .player-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-state {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .player-state.red {
+      color: var(--red);
+    }
+
+    .player-state.gold {
+      color: var(--gold);
+    }
+
+    .player-budget {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .player-slots {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* Squad Picture Tiles */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-1);
+    }
+
+    .squad-tile {
+      position: relative;
+      height: 88px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: #0B0D12;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .squad-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .squad-tile-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 4px 6px;
+      background: rgba(11, 13, 18, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .squad-tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .squad-tile-price {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .squad-tile.empty {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Intentional Card-Back Placeholder with Original SVG Emblem */
+    .card-back {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 20px;
+      gap: 4px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.03) 0,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 10px
+        ),
+        #0B0D12;
+    }
+
+    .card-back-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* 3-Line Live Feed */
+    .feed-panel {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .feed-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-1);
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .feed-line strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .feed-line .gold {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .feed-line.dim {
+      color: var(--muted);
+    }
+
+    /* Mobile-only compact player chip strip (hidden on desktop) */
+    .mobile-players {
+      display: none;
+    }
+
+    /* ==================== COMPACT LAPTOP (1366x768) ==================== */
+    @media (max-height: 820px) and (min-width: 901px) {
+      .topbar {
+        height: 48px;
+        flex: 0 0 48px;
+      }
+
+      .console {
+        padding: var(--s-1) var(--s-2) var(--s-2);
+        gap: var(--s-2);
+        grid-template-columns: minmax(0, 1fr) 416px;
+      }
+
+      .hero-name {
+        font-size: 40px;
+      }
+
+      .stat-matrix {
+        padding: var(--s-1) var(--s-2);
+        gap: var(--s-1);
+      }
+
+      .stat-num {
+        font-size: 20px;
+      }
+
+      .command-rail {
+        gap: var(--s-1);
+      }
+
+      .bid-dock {
+        padding: var(--s-2);
+        gap: var(--s-1);
+      }
+
+      .bid-amount,
+      .timer-val {
+        font-size: 40px;
+      }
+
+      .panel {
+        padding: var(--s-1) var(--s-2);
+        gap: var(--s-1);
+      }
+
+      .player-row {
+        height: 32px;
+      }
+
+      .squad-tile {
+        height: 72px;
+      }
+    }
+
+    /* ==================== MOBILE (390x844) ==================== */
+    @media (max-width: 900px) {
+      .topbar {
+        height: 56px;
+        flex: 0 0 56px;
+        padding: 0 var(--s-2);
+      }
+
+      .collection-tag,
+      .topbar-divider,
+      .room-label {
+        display: none;
+      }
+
+      .topbar-left {
+        gap: var(--s-1);
+      }
+
+      .room-code,
+      .lot-num {
+        font-size: 16px;
+      }
+
+      .leave-btn {
+        padding: 0 var(--s-1);
+        font-size: 12px;
+      }
+
+      .console {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-1);
+        padding: var(--s-1) var(--s-2) var(--s-2);
+        overflow: hidden;
+      }
+
+      /* Compact horizontal player strip at top of mobile */
+      .mobile-players {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--s-1);
+        flex: 0 0 auto;
+      }
+
+      .m-player-chip {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        padding: 4px var(--s-1);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .m-player-chip.is-you {
+        border-color: var(--border-strong);
+      }
+
+      .m-player-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2px;
+      }
+
+      .m-player-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .m-player-budget {
+        font-family: var(--font-display);
+        font-size: 16px;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .m-player-sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        line-height: 1.1;
+      }
+
+      .m-player-sub.red {
+        color: var(--red);
+      }
+
+      .m-player-sub.gold {
+        color: var(--gold);
+      }
+
+      /* Hero showcase fills the vertical center */
+      .hero-stage {
+        flex: 1 1 auto;
+        min-height: 220px;
+      }
+
+      .hero-glow {
+        inset: 0 8px;
+        filter: blur(28px);
+      }
+
+      .hero-art-wrap {
+        flex: 1 1 68%;
+      }
+
+      .hero-top-meta {
+        top: var(--s-1);
+        left: var(--s-1);
+        right: var(--s-1);
+      }
+
+      .ovr-badge {
+        min-width: 48px;
+        padding: 4px var(--s-1);
+      }
+
+      .ovr-val {
+        font-size: 28px;
+      }
+
+      .hero-identity {
+        left: var(--s-2);
+        right: var(--s-2);
+        bottom: var(--s-1);
+      }
+
+      .hero-name {
+        font-size: 40px;
+      }
+
+      .hero-sub {
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .hero-serial {
+        display: none;
+      }
+
+      /* Compact 3x2 horizontal stat matrix on mobile */
+      .stat-matrix {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: var(--s-1) var(--s-2);
+        gap: var(--s-1) var(--s-2);
+      }
+
+      .stat-cell {
+        gap: 2px;
+      }
+
+      .stat-num {
+        font-size: 20px;
+      }
+
+      .stat-track {
+        height: 4px;
+      }
+
+      /* Right rail becomes bottom stack on mobile */
+      .command-rail {
+        flex: 0 0 auto;
+        gap: var(--s-1);
+        overflow: visible;
+      }
+
+      /* Hide desktop players table on mobile (replaced by mobile-players strip) */
+      .desktop-players-panel {
+        display: none;
+      }
+
+      /* Order on mobile: Hero -> Squad -> Feed -> Floating Glass Bid Dock */
+      .squad-panel {
+        order: 1;
+        padding: var(--s-1);
+        gap: 4px;
+      }
+
+      .squad-tile {
+        height: 56px;
+      }
+
+      .squad-tile-bar {
+        padding: 2px 4px;
+      }
+
+      .squad-tile-name {
+        display: none;
+      }
+
+      .squad-tile-price {
+        width: 100%;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .card-back-label {
+        display: none;
+      }
+
+      .feed-panel {
+        order: 2;
+        padding: var(--s-1);
+        gap: 2px;
+      }
+
+      .feed-panel .panel-head {
+        display: none;
+      }
+
+      .feed-list {
+        gap: 2px;
+      }
+
+      .feed-line {
+        font-size: 12px;
+        line-height: 1.25;
+      }
+
+      .feed-line .gold {
+        font-size: 14px;
+      }
+
+      /* Floating bottom glass command dock */
+      .bid-dock {
+        order: 3;
+        padding: var(--s-1) var(--s-2);
+        gap: var(--s-1);
+        border-radius: var(--r-lg);
+      }
+
+      .dock-metrics {
+        gap: var(--s-1);
+      }
+
+      .bid-amount,
+      .timer-val {
+        font-size: 28px;
+        min-width: 44px;
+      }
+
+      .leader-name {
+        font-size: 16px;
+        max-width: 120px;
+      }
+
+      .btn-primary,
+      .btn-step,
+      .btn-skip {
+        min-height: 44px;
+      }
+
+      .btn-primary {
+        font-size: 20px;
+      }
+
+      .btn-step {
+        font-size: 16px;
+      }
+
+      .btn-skip {
+        min-width: 60px;
+        padding: 0 var(--s-1);
+        font-size: 12px;
+      }
+
+      .dock-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- SLIM AUCTION TOP BAR (Liquid Glass, NO global nav) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="room-pill">
+          <span class="room-label">Room</span>
+          <span class="room-code">KAME-42</span>
+        </div>
+        <div class="lot-indicator">
+          <span class="lot-label">Lot</span>
+          <span class="lot-num">05 / 12</span>
+        </div>
+        <div class="topbar-divider"></div>
+        <span class="collection-tag">Dragon Ball</span>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button class="leave-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Leave</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TACTICAL SPLIT CONSOLE -->
+    <main class="console">
+      <!-- MOBILE COMPACT PLAYERS STRIP -->
+      <section class="mobile-players" aria-label="Players">
+        <div class="m-player-chip is-you">
+          <div class="m-player-top">
+            <span class="m-player-name">You</span>
+            <span class="m-player-budget" id="mYourBudget">$86</span>
+          </div>
+          <span class="m-player-sub red" id="mYourState">OUTBID</span>
+        </div>
+        <div class="m-player-chip">
+          <div class="m-player-top">
+            <span class="m-player-name">Kai</span>
+            <span class="m-player-budget">$71</span>
+          </div>
+          <span class="m-player-sub gold" id="mKaiState">LEAD</span>
+        </div>
+        <div class="m-player-chip">
+          <div class="m-player-top">
+            <span class="m-player-name">Vex</span>
+            <span class="m-player-budget">$82</span>
+          </div>
+          <span class="m-player-sub">1/4</span>
+        </div>
+        <div class="m-player-chip">
+          <div class="m-player-top">
+            <span class="m-player-name">Nora</span>
+            <span class="m-player-budget">$94</span>
+          </div>
+          <span class="m-player-sub">SKIP</span>
+        </div>
+      </section>
+
+      <!-- LEFT: WIDE EDITORIAL HERO SHOWCASE -->
+      <section class="hero-stage" aria-label="Current Lot Hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <article class="hero-card">
+          <div class="hero-art-wrap">
+            <div class="hero-art-backdrop" aria-hidden="true"></div>
+            <img
+              class="hero-art-img"
+              src="https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png"
+              alt="Goku character artwork"
+              onerror="this.style.display='none'; document.getElementById('heroFallback').style.display='flex';"
+            />
+            <!-- Intentional SVG card-back fallback if offline -->
+            <div id="heroFallback" class="card-back" style="display:none; position:absolute; inset:0; z-index:1;">
+              <svg width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+                <circle cx="56" cy="56" r="48" stroke="#A3ABBA" stroke-opacity="0.35" stroke-width="2" />
+                <circle cx="56" cy="56" r="34" stroke="#F4F6FA" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="6 4" />
+                <polygon points="56,30 61,44 76,44 64,53 68,67 56,58 44,67 48,53 36,44 51,44" stroke="#F4F6FA" stroke-width="2" fill="none" />
+              </svg>
+              <span class="card-back-label">Art Unavailable</span>
+            </div>
+            <div class="hero-art-vignette" aria-hidden="true"></div>
+
+            <div class="hero-top-meta">
+              <div class="hero-tags">
+                <span class="meta-chip">Legendary</span>
+                <span class="meta-chip muted">Vanguard</span>
+              </div>
+              <div class="ovr-badge">
+                <span class="ovr-label">OVR</span>
+                <span class="ovr-val">82</span>
+              </div>
+            </div>
+
+            <div class="hero-identity">
+              <div>
+                <h1 class="hero-name">Goku</h1>
+                <p class="hero-sub">DBZ / Super · Saiyan · Hero</p>
+              </div>
+              <span class="hero-serial">#001</span>
+            </div>
+          </div>
+
+          <!-- Horizontal 6-stat matrix -->
+          <div class="stat-matrix" aria-label="Character stats">
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">INT</span>
+                <span class="stat-num">58</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill mid" style="width: 58%"></div></div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">STR</span>
+                <span class="stat-num">88</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill" style="width: 88%"></div></div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">SPD</span>
+                <span class="stat-num">86</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill" style="width: 86%"></div></div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">DUR</span>
+                <span class="stat-num">84</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill mid" style="width: 84%"></div></div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">PWR</span>
+                <span class="stat-num">88</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill" style="width: 88%"></div></div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-head">
+                <span class="stat-label">CMB</span>
+                <span class="stat-num">90</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill" style="width: 90%"></div></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- RIGHT: STACKED TACTICAL COMMAND RAIL -->
+      <aside class="command-rail" aria-label="Auction Command Rail">
+        <!-- 1. UNIFIED GLASS BID / TIMER DOCK -->
+        <section class="bid-dock" aria-label="Bidding Controls">
+          <div class="dock-metrics">
+            <div class="metric-block">
+              <span class="metric-label">Current Bid</span>
+              <span class="bid-amount" id="currentBid">$14</span>
+            </div>
+            <div class="metric-block">
+              <span class="metric-label">Leader</span>
+              <span class="leader-name" id="leaderName">Rival_Kai</span>
+              <span class="status-tag" id="bidStatus">Outbid</span>
+            </div>
+            <div class="metric-block right">
+              <span class="metric-label">Timer</span>
+              <span class="timer-val" id="timerVal">04s</span>
+            </div>
+          </div>
+
+          <div class="timer-track" aria-hidden="true">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+
+          <div class="dock-actions">
+            <button class="btn-primary" type="button" id="bid1Btn">
+              <span>+$1</span>
+              <span class="btn-primary-sub" id="bid1Sub">$15</span>
+            </button>
+            <button class="btn-step" type="button" id="bid2Btn">+$2</button>
+            <button class="btn-step" type="button" id="bid3Btn">+$3</button>
+            <div class="action-sep" aria-hidden="true"></div>
+            <button class="btn-skip" type="button" id="skipBtn">Skip</button>
+          </div>
+
+          <div class="dock-footer">
+            <div class="dock-foot-item">
+              <span class="dock-foot-label">Your Budget</span>
+              <span class="dock-foot-val gold" id="yourBudget">$86</span>
+            </div>
+            <div class="dock-foot-item">
+              <span class="dock-foot-label">Slots Left</span>
+              <span class="dock-foot-val">2</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. COMPACT PLAYERS TABLE (Solid #151922) -->
+        <section class="panel desktop-players-panel" aria-label="Players">
+          <div class="panel-head">
+            <span class="panel-title">Players</span>
+            <span class="panel-title">Budget / Won</span>
+          </div>
+          <div class="players-list">
+            <div class="player-row is-you">
+              <span class="player-name">You</span>
+              <span class="player-state red" id="dYourState">Outbid</span>
+              <span class="player-budget" id="dYourBudget">$86</span>
+              <span class="player-slots">2/4</span>
+            </div>
+            <div class="player-row">
+              <span class="player-name">Rival_Kai</span>
+              <span class="player-state gold" id="dKaiState">Leading</span>
+              <span class="player-budget">$71</span>
+              <span class="player-slots">2/4</span>
+            </div>
+            <div class="player-row">
+              <span class="player-name">Vex</span>
+              <span class="player-state">Active</span>
+              <span class="player-budget">$82</span>
+              <span class="player-slots">1/4</span>
+            </div>
+            <div class="player-row">
+              <span class="player-name">Nora</span>
+              <span class="player-state">Skip</span>
+              <span class="player-budget">$94</span>
+              <span class="player-slots">1/4</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SQUAD PICTURE TILES (Solid #151922) -->
+        <section class="panel squad-panel" aria-label="Your Squad">
+          <div class="panel-head">
+            <span class="panel-title">Your Squad</span>
+            <span class="panel-meta">2 / 4</span>
+          </div>
+          <div class="squad-grid">
+            <div class="squad-tile">
+              <img
+                src="https://s4.anilist.co/file/anilistcdn/character/large/b913-NIFkKazWM8VO.png"
+                alt="Vegeta"
+              />
+              <div class="squad-tile-bar">
+                <span class="squad-tile-name">Vegeta</span>
+                <span class="squad-tile-price">$11</span>
+              </div>
+            </div>
+            <!-- Intentional SVG Card-Back Placeholder (no emoji, no initials) -->
+            <div class="squad-tile" aria-label="Sealed mystery card placeholder">
+              <div class="card-back">
+                <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20" stroke="#A3ABBA" stroke-opacity="0.45" stroke-width="1.5" />
+                  <circle cx="24" cy="24" r="14" stroke="#F4F6FA" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 3" />
+                  <path d="M24 12 L27 20 L35 20 L28.5 25 L31 33 L24 28 L17 33 L19.5 25 L13 20 L21 20 Z" stroke="#F4F6FA" stroke-width="1.5" fill="none" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="squad-tile-bar">
+                <span class="squad-tile-name">Piccolo</span>
+                <span class="squad-tile-price">$3</span>
+              </div>
+            </div>
+            <div class="squad-tile empty">Open</div>
+            <div class="squad-tile empty">Open</div>
+          </div>
+        </section>
+
+        <!-- 4. MAX 3-LINE LIVE FEED (Solid #151922) -->
+        <section class="panel feed-panel" aria-label="Live Feed">
+          <div class="panel-head">
+            <span class="panel-title">Live Feed</span>
+          </div>
+          <div class="feed-list" id="feedList">
+            <div class="feed-line"><span><strong>Rival_Kai</strong> raised bid</span><span class="gold">$14</span></div>
+            <div class="feed-line"><span><strong>You</strong> raised bid</span><span class="gold">$13</span></div>
+            <div class="feed-line dim"><span>Lot 05 opened · <strong>Goku</strong></span><span class="gold">$1</span></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      let currentBid = 14;
+      let yourBudget = 86;
+      let timer = 4;
+      const bidEl = document.getElementById('currentBid');
+      const bid1SubEl = document.getElementById('bid1Sub');
+      const leaderEl = document.getElementById('leaderName');
+      const statusEl = document.getElementById('bidStatus');
+      const timerEl = document.getElementById('timerVal');
+      const timerFillEl = document.getElementById('timerFill');
+      const feedListEl = document.getElementById('feedList');
+      const yourBudgetEl = document.getElementById('yourBudget');
+      const dYourBudgetEl = document.getElementById('dYourBudget');
+      const mYourBudgetEl = document.getElementById('mYourBudget');
+      const dYourStateEl = document.getElementById('dYourState');
+      const dKaiStateEl = document.getElementById('dKaiState');
+      const mYourStateEl = document.getElementById('mYourState');
+      const mKaiStateEl = document.getElementById('mKaiState');
+
+      function pushFeed(who, amount) {
+        const line = document.createElement('div');
+        line.className = 'feed-line';
+        line.innerHTML = '<span><strong>' + who + '</strong> raised bid</span><span class="gold">$' + amount + '</span>';
+        feedListEl.prepend(line);
+        while (feedListEl.children.length > 3) {
+          feedListEl.removeChild(feedListEl.lastElementChild);
+        }
+      }
+
+      function placeBid(step) {
+        const next = currentBid + step;
+        if (next > yourBudget) return;
+        currentBid = next;
+        timer = 10;
+        bidEl.textContent = '$' + currentBid;
+        bid1SubEl.textContent = '$' + (currentBid + 1);
+        leaderEl.textContent = 'You';
+        statusEl.textContent = 'Winning';
+        statusEl.className = 'status-tag winning';
+        timerEl.textContent = '10s';
+        timerEl.className = 'timer-val calm';
+        timerFillEl.style.width = '67%';
+        timerFillEl.className = 'timer-fill calm';
+        dYourStateEl.textContent = 'Leading';
+        dYourStateEl.className = 'player-state gold';
+        dKaiStateEl.textContent = 'Outbid';
+        dKaiStateEl.className = 'player-state';
+        mYourStateEl.textContent = 'LEAD';
+        mYourStateEl.className = 'm-player-sub gold';
+        mKaiStateEl.textContent = 'WAIT';
+        mKaiStateEl.className = 'm-player-sub';
+        yourBudgetEl.textContent = '$' + yourBudget;
+        dYourBudgetEl.textContent = '$' + yourBudget;
+        mYourBudgetEl.textContent = '$' + yourBudget;
+        pushFeed('You', currentBid);
+      }
+
+      document.getElementById('bid1Btn').addEventListener('click', function () { placeBid(1); });
+      document.getElementById('bid2Btn').addEventListener('click', function () { placeBid(2); });
+      document.getElementById('bid3Btn').addEventListener('click', function () { placeBid(3); });
+      document.getElementById('skipBtn').addEventListener('click', function () {
+        dYourStateEl.textContent = 'Skip';
+        dYourStateEl.className = 'player-state';
+        mYourStateEl.textContent = 'SKIP';
+        mYourStateEl.className = 'm-player-sub';
+        statusEl.textContent = 'Skipped';
+        statusEl.className = 'status-tag';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hero Drafts — Direction A: Arena Spotlight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — STRICT COMPLIANCE
+       ===================================================================== */
+    :root {
+      /* Palette */
+      --bg-base: #0B0D12;
+      --bg-surface: #151922;
+      --bg-surface-elevated: #1B202C;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F4F6FA;
+      --muted: #A3ABBA;
+
+      /* Accent discipline */
+      --red: #D62F35;           /* ONLY main action (+$1) & urgency (<=5s / OUTBID) */
+      --red-hover: #E23B41;
+      --gold: #FFC53D;          /* ONLY money (bid, budget, prices) & winning */
+      --collection-glow: #f97316; /* Dragon Ball soft glow ONLY behind hero card */
+
+      /* Glass (ONLY top auction bar, floating bid dock, dialogs) */
+      --glass-bg: rgba(21, 25, 34, 0.72);
+      --glass-blur: blur(20px) saturate(140%);
+
+      /* Spacing grid (8px) */
+      --s1: 8px;
+      --s2: 16px;
+      --s3: 24px;
+      --s4: 32px;
+
+      /* Corner radii (strictly 3 values) */
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+
+      /* Shadow levels (strictly 2 values) */
+      --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-2: 0 20px 48px rgba(0, 0, 0, 0.62);
+
+      /* Fonts */
+      --font-display: 'Bebas Neue', Impact, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Type scale (strictly 12 / 14 / 16 / 20 / 28 / 40 / 64px) */
+      --t-12: 12px;
+      --t-14: 14px;
+      --t-16: 16px;
+      --t-20: 20px;
+      --t-28: 28px;
+      --t-40: 40px;
+      --t-64: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: var(--t-14);
+      line-height: 1.3;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: var(--font-ui);
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .num {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+
+    .display {
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    /* =====================================================================
+       APP SHELL — FULL 100dvh, ZERO SCROLL
+       ===================================================================== */
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-rows: 56px 1fr;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* =====================================================================
+       SLIM TOP AUCTION BAR (LIQUID GLASS #1)
+       Only: room code, lot #, sound toggle, leave button
+       ===================================================================== */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 var(--s2);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: var(--s2);
+      min-width: 0;
+    }
+
+    .room-pill,
+    .lot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s1);
+      height: 44px;
+      padding: 0 var(--s2);
+      border-radius: var(--r-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .pill-label {
+      font-size: var(--t-12);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill-value {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-20);
+      letter-spacing: 0.05em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s1);
+      min-width: 44px;
+      height: 44px;
+      padding: 0 var(--s2);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: var(--t-14);
+      font-weight: 600;
+      color: var(--text);
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.icon-only {
+      padding: 0;
+      width: 44px;
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       MAIN ARENA — 3-COLUMN SYMMETRIC SPOTLIGHT (DESKTOP)
+       ===================================================================== */
+    .arena {
+      position: relative;
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr) 264px;
+      gap: var(--s3);
+      padding: var(--s2) var(--s3) var(--s2);
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Solid side rail panels (NO backdrop-filter blur) */
+    .rail {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-1);
+      padding: var(--s2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+      min-height: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s1);
+    }
+
+    .panel-title {
+      font-size: var(--t-12);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .panel-meta {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-16);
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    /* =====================================================================
+       LEFT RAIL: PLAYERS (COMPACT ROWS) + 3-LINE FEED
+       ===================================================================== */
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s1);
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--s1);
+      padding: var(--s1);
+      border-radius: var(--r-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      min-height: 52px;
+    }
+
+    .player-row.is-leading {
+      border-color: rgba(255, 197, 61, 0.45);
+      background: var(--bg-surface-elevated);
+    }
+
+    .player-row.is-out {
+      opacity: 0.56;
+    }
+
+    .player-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .player-row.is-leading .player-avatar {
+      border-color: rgba(255, 197, 61, 0.55);
+      color: var(--gold);
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-family: var(--font-display);
+      font-size: var(--t-20);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-status {
+      font-size: var(--t-12);
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-row.is-leading .player-status {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .player-budget {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-20);
+      line-height: 1;
+      color: var(--gold);
+      text-align: right;
+    }
+
+    /* Feed: strictly max 3 lines */
+    .feed-panel {
+      margin-top: auto;
+    }
+
+    .feed-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s1);
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s1);
+      font-size: var(--t-12);
+      color: var(--muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .feed-item strong {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: var(--t-16);
+      letter-spacing: 0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .feed-item .feed-price {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-16);
+      color: var(--gold);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .feed-item.is-latest {
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       CENTER STAGE: HERO SPOTLIGHT + FLOATING GLASS BID DOCK
+       ===================================================================== */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s2);
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    /* Soft collection colour glow ONLY behind the hero card */
+    .hero-glow {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      width: min(560px, 85%);
+      height: min(560px, 78%);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(249, 115, 22, 0.30) 0%,
+        rgba(249, 115, 22, 0.11) 38%,
+        rgba(249, 115, 22, 0) 70%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-card {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      max-height: 584px;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hero art occupies >= 60% of card height (here ~78%) */
+    .hero-art-wrap {
+      position: relative;
+      flex: 1 1 78%;
+      min-height: 0;
+      width: 100%;
+      background: #10141C;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 14%;
+      display: block;
+    }
+
+    .hero-art-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(21, 25, 34, 0.98) 0%,
+        rgba(21, 25, 34, 0.42) 28%,
+        rgba(11, 13, 18, 0.08) 58%,
+        rgba(11, 13, 18, 0.35) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-top-tags {
+      position: absolute;
+      top: var(--s2);
+      left: var(--s2);
+      right: var(--s2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s1);
+      z-index: 2;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 var(--s1);
+      border-radius: var(--r-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      font-size: var(--t-12);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .collection-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s1);
+      height: 28px;
+      padding: 0 var(--s1);
+      border-radius: var(--r-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: var(--t-12);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Card info footer: <= 22% of height */
+    .hero-meta {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      padding: var(--s2);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--s2);
+    }
+
+    .hero-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .hero-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--t-40);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 0.94;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-role {
+      font-size: var(--t-12);
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--s2);
+      flex-shrink: 0;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: var(--t-12);
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-28);
+      line-height: 0.95;
+      color: var(--text);
+    }
+
+    /* Fallback card-back inside hero if offline */
+    .hero-cardback-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: #11151E;
+      flex-direction: column;
+      gap: var(--s2);
+      padding: var(--s3);
+    }
+
+    .hero-art-wrap.is-fallback .hero-art-img {
+      display: none;
+    }
+
+    .hero-art-wrap.is-fallback .hero-cardback-fallback {
+      display: flex;
+    }
+
+    /* =====================================================================
+       FLOATING BID DOCK (LIQUID GLASS #2)
+       Current bid, leader, timer, and bid actions TOGETHER in one dock
+       ===================================================================== */
+    .bid-dock {
+      position: relative;
+      z-index: 10;
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 680px;
+      padding: var(--s2);
+      border-radius: var(--r-lg);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+    }
+
+    .dock-readout {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: var(--s2);
+    }
+
+    .bid-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dock-label {
+      font-size: var(--t-12);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .bid-amount {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-64);
+      line-height: 0.86;
+      color: var(--gold);
+    }
+
+    .leader-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s1);
+      min-width: 0;
+      padding: 0 var(--s1);
+    }
+
+    .leader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s1);
+      padding: 0 var(--s2);
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: rgba(255, 197, 61, 0.12);
+      border: 1px solid rgba(255, 197, 61, 0.38);
+      font-size: var(--t-12);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .leader-pill.is-outbid {
+      background: rgba(214, 47, 53, 0.14);
+      border-color: rgba(214, 47, 53, 0.45);
+      color: var(--red);
+    }
+
+    .leader-name {
+      font-family: var(--font-display);
+      font-size: var(--t-20);
+      letter-spacing: 0.04em;
+      color: var(--text);
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .timer-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .timer-value {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-40);
+      line-height: 0.9;
+      color: var(--text);
+    }
+
+    .timer-value.is-urgent {
+      color: var(--red);
+    }
+
+    .timer-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: var(--r-sm);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 68%;
+      border-radius: var(--r-sm);
+      background: var(--gold);
+      transition: width 300ms linear, background-color 200ms ease;
+    }
+
+    .timer-fill.is-urgent {
+      background: var(--red);
+    }
+
+    /* Bid buttons — one primary red (+$1), quieter +$2/+3, separated Skip */
+    .dock-actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr var(--s1) 1fr;
+      align-items: center;
+      gap: var(--s1);
+    }
+
+    .action-divider {
+      width: 1px;
+      height: 32px;
+      justify-self: center;
+      background: var(--border-strong);
+    }
+
+    .bid-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s1);
+      min-height: 48px;
+      min-width: 44px;
+      padding: 0 var(--s2);
+      border-radius: var(--r-md);
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-28);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      transition: transform 100ms ease, background 150ms ease, border-color 150ms ease;
+    }
+
+    .bid-btn:active {
+      transform: scale(0.98);
+    }
+
+    .bid-btn-primary {
+      background: var(--red);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-1);
+    }
+
+    .bid-btn-primary:hover {
+      background: var(--red-hover);
+    }
+
+    .bid-btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .bid-btn-secondary:hover {
+      background: var(--bg-surface-elevated);
+    }
+
+    .bid-btn-skip {
+      font-family: var(--font-ui);
+      font-size: var(--t-14);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .bid-btn-skip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* =====================================================================
+       RIGHT RAIL: SQUAD PICTURE TILES + BUDGET SUMMARY
+       ===================================================================== */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s1);
+    }
+
+    .squad-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .squad-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .squad-tile-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 20px var(--s1) 6px;
+      background: linear-gradient(
+        to top,
+        rgba(11, 13, 18, 0.96) 0%,
+        rgba(11, 13, 18, 0.74) 48%,
+        rgba(11, 13, 18, 0) 100%
+      );
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .squad-tile-name {
+      font-family: var(--font-display);
+      font-size: var(--t-16);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .squad-tile-price {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-14);
+      color: var(--gold);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Intentional card-back placeholder tile (original SVG emblem, NO emoji, NO initials) */
+    .squad-tile.is-cardback {
+      background: #10141D;
+      border-color: var(--border-strong);
+      flex-direction: column;
+      gap: var(--s1);
+      padding: var(--s1);
+    }
+
+    .cardback-emblem {
+      width: 56px;
+      height: 56px;
+      display: block;
+      color: var(--muted);
+    }
+
+    .cardback-label {
+      font-size: var(--t-12);
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .squad-tile.is-empty {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(11, 13, 18, 0.55);
+    }
+
+    .slot-empty-text {
+      font-size: var(--t-12);
+      font-weight: 600;
+      color: var(--muted);
+      opacity: 0.65;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Budget summary box */
+    .budget-panel {
+      margin-top: auto;
+    }
+
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s1);
+    }
+
+    .budget-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: var(--s1);
+      border-radius: var(--r-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+    }
+
+    .budget-label {
+      font-size: var(--t-12);
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .budget-val {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--t-28);
+      line-height: 0.95;
+      color: var(--gold);
+    }
+
+    .budget-val.is-neutral {
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       MOBILE ELEMENTS (HIDDEN ON DESKTOP)
+       ===================================================================== */
+    .mobile-players,
+    .mobile-squad-strip {
+      display: none;
+    }
+
+    /* =====================================================================
+       DIALOG (LIQUID GLASS #3) — LEAVE CONFIRMATION
+       ===================================================================== */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(11, 13, 18, 0.66);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s2);
+    }
+
+    .dialog-backdrop.is-open {
+      display: flex;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 360px;
+      padding: var(--s3);
+      border-radius: var(--r-lg);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+    }
+
+    .dialog h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--t-28);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .dialog p {
+      margin: 0;
+      font-size: var(--t-14);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s1);
+    }
+
+    /* =====================================================================
+       LAPTOP TUNING (1366x768) — ZERO SCROLL, COMFORTABLE BREATHING ROOM
+       ===================================================================== */
+    @media (max-height: 800px) and (min-width: 1024px) {
+      .arena {
+        gap: var(--s2);
+        padding: var(--s2);
+      }
+
+      .stage {
+        gap: var(--s2);
+      }
+
+      .hero-card {
+        max-height: 504px;
+        max-width: 392px;
+      }
+
+      .hero-meta {
+        padding: var(--s1) var(--s2);
+      }
+
+      .hero-name {
+        font-size: var(--t-28);
+      }
+
+      .bid-dock {
+        padding: var(--s2);
+        gap: var(--s1);
+      }
+
+      .bid-amount {
+        font-size: var(--t-40);
+      }
+
+      .timer-value {
+        font-size: var(--t-28);
+      }
+
+      .squad-tile {
+        aspect-ratio: 1 / 1;
+      }
+    }
+
+    /* =====================================================================
+       MOBILE LAYOUT (<= 1023px, verified at 390x844) — ZERO SCROLL
+       ===================================================================== */
+    @media (max-width: 1023px) {
+      .app {
+        grid-template-rows: 56px 1fr;
+      }
+
+      .top-bar {
+        padding: 0 var(--s1);
+      }
+
+      .top-group {
+        gap: var(--s1);
+      }
+
+      .room-pill,
+      .lot-pill {
+        padding: 0 var(--s1);
+      }
+
+      .pill-label {
+        display: none;
+      }
+
+      .leave-label {
+        display: none;
+      }
+
+      .icon-btn.leave-btn {
+        width: 44px;
+        padding: 0;
+      }
+
+      .arena {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s1);
+        padding: var(--s1);
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .rail {
+        display: none;
+      }
+
+      /* Mobile horizontal swipe rail for players */
+      .mobile-players {
+        display: flex;
+        align-items: center;
+        gap: var(--s1);
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex: 0 0 auto;
+        padding: 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .mobile-players::-webkit-scrollbar {
+        display: none;
+      }
+
+      .m-player-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s1);
+        height: 44px;
+        padding: 0 var(--s2);
+        border-radius: var(--r-sm);
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+      }
+
+      .m-player-chip.is-leading {
+        border-color: rgba(255, 197, 61, 0.5);
+        background: var(--bg-surface-elevated);
+      }
+
+      .m-player-chip.is-out {
+        opacity: 0.56;
+      }
+
+      .m-chip-name {
+        font-family: var(--font-display);
+        font-size: var(--t-16);
+        letter-spacing: 0.04em;
+        color: var(--text);
+        line-height: 1;
+      }
+
+      .m-chip-budget {
+        font-family: var(--font-display);
+        font-variant-numeric: tabular-nums;
+        font-size: var(--t-16);
+        color: var(--gold);
+        line-height: 1;
+      }
+
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: var(--s1);
+        width: 100%;
+      }
+
+      .hero-glow {
+        top: 38%;
+        width: 360px;
+        height: 360px;
+      }
+
+      .hero-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .hero-art-wrap {
+        flex: 1 1 78%;
+      }
+
+      .hero-meta {
+        padding: var(--s1) var(--s2);
+      }
+
+      .hero-name {
+        font-size: var(--t-28);
+      }
+
+      .hero-stats {
+        gap: var(--s2);
+      }
+
+      .stat-val {
+        font-size: var(--t-20);
+      }
+
+      /* Mobile squad strip (6 compact picture tiles including card-back SVG) */
+      .mobile-squad-strip {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: var(--s1);
+        width: 100%;
+        flex: 0 0 auto;
+      }
+
+      .m-squad-tile {
+        position: relative;
+        height: 52px;
+        border-radius: var(--r-sm);
+        overflow: hidden;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .m-squad-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 15%;
+        display: block;
+      }
+
+      .m-squad-tile.is-cardback {
+        border-color: var(--border-strong);
+        background: #10141D;
+      }
+
+      .m-squad-tile.is-empty {
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(21, 25, 34, 0.5);
+      }
+
+      /* Mobile floating glass bid dock */
+      .bid-dock {
+        max-width: 100%;
+        padding: var(--s2);
+        gap: var(--s1);
+      }
+
+      .bid-amount {
+        font-size: var(--t-40);
+      }
+
+      .timer-value {
+        font-size: var(--t-28);
+      }
+
+      .leader-pill {
+        padding: 0 var(--s1);
+        height: 24px;
+      }
+
+      .leader-name {
+        font-size: var(--t-16);
+      }
+
+      .dock-actions {
+        grid-template-columns: 1.35fr 1fr 1fr 1px 0.95fr;
+        gap: 8px;
+      }
+
+      .bid-btn {
+        padding: 0 var(--s1);
+        font-size: var(--t-20);
+        min-height: 48px;
+      }
+
+      .bid-btn-skip {
+        font-size: var(--t-12);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- =================================================================
+         SLIM TOP AUCTION BAR (LIQUID GLASS #1) — NO GLOBAL NAV
+         ================================================================= -->
+    <header class="top-bar" aria-label="Auction header">
+      <div class="top-group">
+        <div class="room-pill" aria-label="Room code K7X4">
+          <span class="pill-label">Room</span>
+          <span class="pill-value">K7X4</span>
+        </div>
+        <div class="lot-pill" aria-label="Lot 4 of 12">
+          <span class="pill-label">Lot</span>
+          <span class="pill-value">4 / 12</span>
+        </div>
+      </div>
+
+      <div class="top-group">
+        <button
+          class="icon-btn icon-only"
+          id="soundToggle"
+          type="button"
+          aria-label="Toggle sound"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+        <button
+          class="icon-btn leave-btn"
+          id="leaveBtn"
+          type="button"
+          aria-label="Leave auction"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="leave-label">Leave</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         MAIN ARENA
+         ================================================================= -->
+    <main class="arena">
+      <!-- MOBILE PLAYERS HORIZONTAL SWIPE RAIL -->
+      <section class="mobile-players" aria-label="Players">
+        <div class="m-player-chip is-leading" id="mChipYou">
+          <span class="m-chip-name">YOU</span>
+          <span class="m-chip-budget">$36</span>
+        </div>
+        <div class="m-player-chip">
+          <span class="m-chip-name">KAI</span>
+          <span class="m-chip-budget">$42</span>
+        </div>
+        <div class="m-player-chip">
+          <span class="m-chip-name">MIRA</span>
+          <span class="m-chip-budget">$28</span>
+        </div>
+        <div class="m-player-chip is-out">
+          <span class="m-chip-name">DREX</span>
+          <span class="m-chip-budget">$19</span>
+        </div>
+      </section>
+
+      <!-- LEFT RAIL (DESKTOP): COMPACT PLAYERS + 3-LINE FEED -->
+      <aside class="rail" aria-label="Players and activity">
+        <section class="panel" aria-label="Players">
+          <div class="panel-head">
+            <h2 class="panel-title">Players</h2>
+            <span class="panel-meta">4</span>
+          </div>
+          <div class="players-list">
+            <div class="player-row is-leading" id="rowYou">
+              <div class="player-avatar" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z" />
+                </svg>
+              </div>
+              <div class="player-info">
+                <span class="player-name">YOU</span>
+                <span class="player-status" id="statusYou">Leading · 3 slots</span>
+              </div>
+              <span class="player-budget" id="budgetYou">$36</span>
+            </div>
+
+            <div class="player-row">
+              <div class="player-avatar" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                </svg>
+              </div>
+              <div class="player-info">
+                <span class="player-name">KAI</span>
+                <span class="player-status">Active · 4 slots</span>
+              </div>
+              <span class="player-budget">$42</span>
+            </div>
+
+            <div class="player-row">
+              <div class="player-avatar" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                </svg>
+              </div>
+              <div class="player-info">
+                <span class="player-name">MIRA</span>
+                <span class="player-status">Active · 2 slots</span>
+              </div>
+              <span class="player-budget">$28</span>
+            </div>
+
+            <div class="player-row is-out">
+              <div class="player-avatar" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </div>
+              <div class="player-info">
+                <span class="player-name">DREX</span>
+                <span class="player-status">Skipped</span>
+              </div>
+              <span class="player-budget">$19</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel feed-panel" aria-label="Bid feed">
+          <div class="panel-head">
+            <h2 class="panel-title">Feed</h2>
+          </div>
+          <ul class="feed-list" id="feedList">
+            <li class="feed-item is-latest">
+              <span><strong>YOU</strong> took the lead</span>
+              <span class="feed-price">$14</span>
+            </li>
+            <li class="feed-item">
+              <span><strong>KAI</strong> raised +$2</span>
+              <span class="feed-price">$13</span>
+            </li>
+            <li class="feed-item">
+              <span><strong>MIRA</strong> opened lot</span>
+              <span class="feed-price">$11</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- CENTER STAGE: SPOTLIGHT HERO + FLOATING GLASS BID DOCK -->
+      <section class="stage" aria-label="Active lot">
+        <!-- Soft Dragon Ball glow ONLY behind the hero card -->
+        <div class="hero-glow" aria-hidden="true"></div>
+
+        <article class="hero-card" aria-label="Son Goku lot card">
+          <div class="hero-art-wrap" id="heroArtWrap">
+            <div class="hero-top-tags">
+              <span class="tier-badge">S-Tier</span>
+              <span class="collection-tag">Dragon Ball</span>
+            </div>
+
+            <img
+              class="hero-art-img"
+              id="heroImg"
+              src="https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png"
+              alt="Son Goku"
+              onerror="document.getElementById('heroArtWrap').classList.add('is-fallback')"
+            />
+
+            <!-- Intentional original SVG card-back fallback (no emoji, no initials) -->
+            <div class="hero-cardback-fallback" aria-label="Collection emblem placeholder">
+              <svg viewBox="0 0 120 120" width="120" height="120" fill="none" aria-hidden="true">
+                <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+                <polygon points="60,22 94,42 94,78 60,98 26,78 26,42" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+                <circle cx="60" cy="60" r="22" stroke="rgba(244,246,250,0.45)" stroke-width="2" />
+                <polygon points="60,44 64.8,55.2 77,55.8 67.4,63.4 70.6,75.2 60,68.6 49.4,75.2 52.6,63.4 43,55.8 55.2,55.2" stroke="rgba(244,246,250,0.65)" stroke-width="1.5" />
+              </svg>
+              <span class="cardback-label">Art Unavailable</span>
+            </div>
+
+            <div class="hero-art-scrim" aria-hidden="true"></div>
+          </div>
+
+          <div class="hero-meta">
+            <div class="hero-identity">
+              <h1 class="hero-name">SON GOKU</h1>
+              <span class="hero-role">Saiyan · Striker</span>
+            </div>
+            <div class="hero-stats" aria-label="Stats">
+              <div class="stat">
+                <span class="stat-label">PWR</span>
+                <span class="stat-val">98</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">SPD</span>
+                <span class="stat-val">94</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">DEF</span>
+                <span class="stat-val">86</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MOBILE SQUAD PICTURE STRIP (INCLUDES INTENTIONAL CARD-BACK SVG) -->
+        <div class="mobile-squad-strip" aria-label="Your squad">
+          <div class="m-squad-tile" title="Vegeta">
+            <img src="https://s4.anilist.co/file/anilistcdn/character/large/b913-NIFkKazWM8VO.png" alt="Vegeta" />
+          </div>
+          <div class="m-squad-tile" title="Piccolo">
+            <img src="https://s4.anilist.co/file/anilistcdn/character/large/b914-KuS8AWjqBrqa.jpg" alt="Piccolo" />
+          </div>
+          <div class="m-squad-tile is-cardback" title="Sealed lot card-back">
+            <svg width="28" height="28" viewBox="0 0 120 120" fill="none" aria-label="Collection emblem placeholder">
+              <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" stroke="rgba(244,246,250,0.35)" stroke-width="4" />
+              <circle cx="60" cy="60" r="24" stroke="rgba(244,246,250,0.55)" stroke-width="4" />
+              <polygon points="60,42 65.5,54.5 79,55.5 68.5,64 71.8,77.2 60,69.8 48.2,77.2 51.5,64 41,55.5 54.5,54.5" fill="rgba(244,246,250,0.65)" />
+            </svg>
+          </div>
+          <div class="m-squad-tile is-empty" aria-label="Empty slot"></div>
+          <div class="m-squad-tile is-empty" aria-label="Empty slot"></div>
+          <div class="m-squad-tile is-empty" aria-label="Empty slot"></div>
+        </div>
+
+        <!-- FLOATING BID DOCK (LIQUID GLASS #2) -->
+        <section class="bid-dock" aria-label="Bidding controls">
+          <div class="dock-readout">
+            <div class="bid-block">
+              <span class="dock-label">Current Bid</span>
+              <span class="bid-amount" id="currentBid">$14</span>
+            </div>
+
+            <div class="leader-block">
+              <span class="leader-pill" id="leaderPill">Leading</span>
+              <span class="leader-name" id="leaderName">YOU</span>
+            </div>
+
+            <div class="timer-block">
+              <span class="dock-label">Timer</span>
+              <span class="timer-value" id="timerValue">0:12</span>
+            </div>
+          </div>
+
+          <div class="timer-track" aria-hidden="true">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+
+          <div class="dock-actions">
+            <button class="bid-btn bid-btn-primary" type="button" data-raise="1" id="bidPlus1">+$1</button>
+            <button class="bid-btn bid-btn-secondary" type="button" data-raise="2">+$2</button>
+            <button class="bid-btn bid-btn-secondary" type="button" data-raise="3">+$3</button>
+            <span class="action-divider" aria-hidden="true"></span>
+            <button class="bid-btn bid-btn-skip" type="button" id="skipBtn">Skip</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- RIGHT RAIL (DESKTOP): SQUAD PICTURE TILES + BUDGET -->
+      <aside class="rail" aria-label="Your squad and budget">
+        <section class="panel" aria-label="Your squad">
+          <div class="panel-head">
+            <h2 class="panel-title">Your Squad</h2>
+            <span class="panel-meta">3 / 6</span>
+          </div>
+          <div class="squad-grid">
+            <div class="squad-tile">
+              <img src="https://s4.anilist.co/file/anilistcdn/character/large/b913-NIFkKazWM8VO.png" alt="Vegeta" />
+              <div class="squad-tile-cap">
+                <span class="squad-tile-name">VEGETA</span>
+                <span class="squad-tile-price">$16</span>
+              </div>
+            </div>
+
+            <div class="squad-tile">
+              <img src="https://s4.anilist.co/file/anilistcdn/character/large/b914-KuS8AWjqBrqa.jpg" alt="Piccolo" />
+              <div class="squad-tile-cap">
+                <span class="squad-tile-name">PICCOLO</span>
+                <span class="squad-tile-price">$9</span>
+              </div>
+            </div>
+
+            <!-- Intentional card-back placeholder using an original SVG collection emblem -->
+            <div class="squad-tile is-cardback" aria-label="Pending art placeholder">
+              <svg class="cardback-emblem" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" stroke="currentColor" stroke-opacity="0.38" stroke-width="3" />
+                <polygon points="60,22 94,42 94,78 60,98 26,78 26,42" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" />
+                <circle cx="60" cy="60" r="22" stroke="rgba(244,246,250,0.55)" stroke-width="2.5" />
+                <polygon points="60,42 65.5,54.5 79,55.5 68.5,64 71.8,77.2 60,69.8 48.2,77.2 51.5,64 41,55.5 54.5,54.5" fill="rgba(244,246,250,0.58)" />
+                <line x1="60" y1="8" x2="60" y2="22" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" />
+                <line x1="60" y1="98" x2="60" y2="112" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" />
+              </svg>
+              <span class="cardback-label">Card Back</span>
+            </div>
+
+            <div class="squad-tile is-empty">
+              <span class="slot-empty-text">Slot 4</span>
+            </div>
+
+            <div class="squad-tile is-empty">
+              <span class="slot-empty-text">Slot 5</span>
+            </div>
+
+            <div class="squad-tile is-empty">
+              <span class="slot-empty-text">Slot 6</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel budget-panel" aria-label="Budget summary">
+          <div class="panel-head">
+            <h2 class="panel-title">Bankroll</h2>
+          </div>
+          <div class="budget-grid">
+            <div class="budget-cell">
+              <span class="budget-label">Left</span>
+              <span class="budget-val" id="bankLeft">$36</span>
+            </div>
+            <div class="budget-cell">
+              <span class="budget-label">Max</span>
+              <span class="budget-val" id="bankMax">$34</span>
+            </div>
+            <div class="budget-cell">
+              <span class="budget-label">Open</span>
+              <span class="budget-val is-neutral">3</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       LEAVE CONFIRMATION DIALOG (LIQUID GLASS #3)
+       =================================================================== -->
+  <div class="dialog-backdrop" id="leaveDialog" role="dialog" aria-modal="true" aria-labelledby="leaveDialogTitle">
+    <div class="dialog">
+      <h2 id="leaveDialogTitle">Leave Auction?</h2>
+      <p>Your current draft picks remain locked in the room until the round completes.</p>
+      <div class="dialog-actions">
+        <button class="bid-btn bid-btn-secondary" type="button" id="cancelLeave">Stay</button>
+        <button class="bid-btn bid-btn-primary" type="button" id="confirmLeave">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentBid = 14;
+      let bankLeft = 36;
+      let secondsLeft = 12;
+      let leader = 'YOU';
+      const maxSeconds = 18;
+
+      const currentBidEl = document.getElementById('currentBid');
+      const leaderPillEl = document.getElementById('leaderPill');
+      const leaderNameEl = document.getElementById('leaderName');
+      const timerValEl = document.getElementById('timerValue');
+      const timerFillEl = document.getElementById('timerFill');
+      const feedListEl = document.getElementById('feedList');
+      const rowYou = document.getElementById('rowYou');
+      const statusYou = document.getElementById('statusYou');
+      const mChipYou = document.getElementById('mChipYou');
+
+      function formatTime(sec) {
+        const s = Math.max(0, sec);
+        return '0:' + (s < 10 ? '0' + s : String(s));
+      }
+
+      function renderState() {
+        currentBidEl.textContent = '$' + currentBid;
+        leaderNameEl.textContent = leader;
+        const isLeading = leader === 'YOU';
+        leaderPillEl.textContent = isLeading ? 'Leading' : 'Outbid';
+        leaderPillEl.classList.toggle('is-outbid', !isLeading);
+        rowYou.classList.toggle('is-leading', isLeading);
+        mChipYou.classList.toggle('is-leading', isLeading);
+        statusYou.textContent = isLeading ? 'Leading · 3 slots' : 'Outbid · 3 slots';
+
+        timerValEl.textContent = formatTime(secondsLeft);
+        const isUrgent = secondsLeft <= 5;
+        timerValEl.classList.toggle('is-urgent', isUrgent);
+        timerFillEl.classList.toggle('is-urgent', isUrgent);
+        timerFillEl.style.width = Math.round((secondsLeft / maxSeconds) * 100) + '%';
+      }
+
+      function pushFeed(who, action, price) {
+        const items = feedListEl.querySelectorAll('.feed-item');
+        items.forEach((el) => el.classList.remove('is-latest'));
+        const li = document.createElement('li');
+        li.className = 'feed-item is-latest';
+        li.innerHTML = '<span><strong>' + who + '</strong> ' + action + '</span><span class="feed-price">$' + price + '</span>';
+        feedListEl.prepend(li);
+        while (feedListEl.children.length > 3) {
+          feedListEl.removeChild(feedListEl.lastElementChild);
+        }
+      }
+
+      document.querySelectorAll('[data-raise]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inc = Number(btn.getAttribute('data-raise'));
+          if (currentBid + inc > bankLeft) return;
+          currentBid += inc;
+          leader = 'YOU';
+          secondsLeft = 15;
+          pushFeed('YOU', 'raised +$' + inc, currentBid);
+          renderState();
+        });
+      });
+
+      document.getElementById('skipBtn').addEventListener('click', () => {
+        leader = 'KAI';
+        secondsLeft = 4;
+        rowYou.classList.add('is-out');
+        mChipYou.classList.add('is-out');
+        statusYou.textContent = 'Skipped';
+        pushFeed('YOU', 'skipped lot', currentBid);
+        renderState();
+      });
+
+      const soundToggle = document.getElementById('soundToggle');
+      soundToggle.addEventListener('click', () => {
+        const pressed = soundToggle.getAttribute('aria-pressed') === 'true';
+        soundToggle.setAttribute('aria-pressed', String(!pressed));
+        soundToggle.style.opacity = pressed ? '0.55' : '1';
+      });
+
+      const leaveDialog = document.getElementById('leaveDialog');
+      document.getElementById('leaveBtn').addEventListener('click', () => leaveDialog.classList.add('is-open'));
+      document.getElementById('cancelLeave').addEventListener('click', () => leaveDialog.classList.remove('is-open'));
+      document.getElementById('confirmLeave').addEventListener('click', () => leaveDialog.classList.remove('is-open'));
+
+      renderState();
+    })();
+  </script>
+</body>
+</html>

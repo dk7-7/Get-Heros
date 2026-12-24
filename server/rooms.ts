@@ -1,0 +1,922 @@
+import { randomBytes } from 'node:crypto';
+import type { Server } from 'socket.io';
+import {
+  IDLE_ROOM_TTL_MS,
+  RECONNECT_GRACE_MS,
+  calculateInitialBudget,
+  computeUpdatedEndsAt,
+  enrichHeroWithDailyPower,
+  getUtcDateString,
+  isPlayerEligible,
+  pickNextOpener,
+  runRoundRobinBattle,
+  sanitizeNickname,
+  sanitizeRoomSettings,
+  shouldCloseLotEarly,
+  shuffleArray,
+  validateBid,
+  validateSkipOrOut,
+} from '../shared/rules';
+import type {
+  AuctionState,
+  BattleResults,
+  Hero,
+  HeroWithDailyPower,
+  LotResolution,
+  RoomFeedItem,
+  RoomPhase,
+  RoomPlayer,
+  RoomSettings,
+  RoomSnapshot,
+  Universe,
+} from '../shared/types';
+import { DEFAULT_ROOM_SETTINGS, PLAYER_COLORS } from '../shared/types';
+import { BOT_NAMES, decideBotAction } from './bots';
+
+const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const LOT_RESOLVE_PAUSE_MS = 1200;
+
+interface InternalPlayer extends RoomPlayer {
+  sessionToken: string;
+  socketId: string | null;
+}
+
+interface InternalRoom {
+  code: string;
+  phase: RoomPhase;
+  settings: RoomSettings;
+  utcDate: string;
+  deck: HeroWithDailyPower[];
+  poolSize: number;
+  players: InternalPlayer[];
+  lastOpenerIndex: number;
+  auction: AuctionState | null;
+  battleResults: BattleResults | null;
+  feed: RoomFeedItem[];
+  lastActivityAt: number;
+  lotTimer: NodeJS.Timeout | null;
+  resolveTimer: NodeJS.Timeout | null;
+  botTimer: NodeJS.Timeout | null;
+  tickInterval: NodeJS.Timeout | null;
+}
+
+export class RoomManager {
+  private rooms = new Map<string, InternalRoom>();
+  private socketToSession = new Map<string, { code: string; playerId: string }>();
+  private cleanupInterval: NodeJS.Timeout;
+
+  constructor(
+    private io: Server,
+    private getHeroPool: (universes: Universe[]) => Hero[]
+  ) {
+    this.cleanupInterval = setInterval(() => this.cleanupIdleRooms(), 60_000);
+    this.cleanupInterval.unref?.();
+  }
+
+  destroy() {
+    clearInterval(this.cleanupInterval);
+    for (const room of this.rooms.values()) {
+      this.clearRoomTimers(room);
+    }
+    this.rooms.clear();
+  }
+
+  private generateCode(): string {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)];
+      }
+      if (!this.rooms.has(code)) return code;
+    }
+    return randomBytes(3).toString('hex').toUpperCase();
+  }
+
+  private makeToken(): string {
+    return randomBytes(18).toString('hex');
+  }
+
+  private makeFeedItem(text: string, kind: RoomFeedItem['kind']): RoomFeedItem {
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      ts: Date.now(),
+      text,
+      kind,
+    };
+  }
+
+  private pushFeed(room: InternalRoom, text: string, kind: RoomFeedItem['kind']) {
+    room.feed = [this.makeFeedItem(text, kind), ...room.feed].slice(0, 18);
+  }
+
+  private clearRoomTimers(room: InternalRoom) {
+    if (room.lotTimer) {
+      clearTimeout(room.lotTimer);
+      room.lotTimer = null;
+    }
+    if (room.resolveTimer) {
+      clearTimeout(room.resolveTimer);
+      room.resolveTimer = null;
+    }
+    if (room.botTimer) {
+      clearTimeout(room.botTimer);
+      room.botTimer = null;
+    }
+    if (room.tickInterval) {
+      clearInterval(room.tickInterval);
+      room.tickInterval = null;
+    }
+  }
+
+  private toPublicPlayer(p: InternalPlayer): RoomPlayer {
+    const { sessionToken: _t, socketId: _s, ...pub } = p;
+    return pub;
+  }
+
+  public getSnapshot(room: InternalRoom): RoomSnapshot {
+    const poolSize = this.getHeroPool(room.settings.universes).length;
+    return {
+      code: room.code,
+      phase: room.phase,
+      settings: room.settings,
+      utcDate: room.utcDate,
+      deckRemaining: room.deck.length,
+      poolSize,
+      players: room.players.map((p) => this.toPublicPlayer(p)),
+      auction: room.auction,
+      battleResults: room.battleResults,
+      feed: room.feed,
+      serverTime: Date.now(),
+    };
+  }
+
+  private broadcastState(room: InternalRoom) {
+    room.lastActivityAt = Date.now();
+    this.io.to(room.code).emit('room:state', this.getSnapshot(room));
+  }
+
+  private findPlayerBySocket(socketId: string): { room: InternalRoom; player: InternalPlayer } | null {
+    const sess = this.socketToSession.get(socketId);
+    if (!sess) return null;
+    const room = this.rooms.get(sess.code);
+    if (!room) return null;
+    const player = room.players.find((p) => p.id === sess.playerId);
+    if (!player) return null;
+    return { room, player };
+  }
+
+  createRoom(socketId: string, rawNickname: unknown, rawSettings?: Partial<RoomSettings>) {
+    const nickRes = sanitizeNickname(rawNickname);
+    if (!nickRes.ok) return { ok: false as const, error: nickRes.error };
+
+    const settingsRes = sanitizeRoomSettings({
+      ...DEFAULT_ROOM_SETTINGS,
+      ...(rawSettings ?? {}),
+    });
+    if (!settingsRes.ok) return { ok: false as const, error: settingsRes.error };
+
+    const code = this.generateCode();
+    const playerId = `p_${randomBytes(6).toString('hex')}`;
+    const sessionToken = this.makeToken();
+    const utcDate = getUtcDateString();
+    const settings = settingsRes.settings;
+
+    const host: InternalPlayer = {
+      id: playerId,
+      nickname: nickRes.nickname,
+      sessionToken,
+      socketId,
+      isHost: true,
+      isBot: false,
+      isReady: true,
+      connected: true,
+      disconnectedAt: null,
+      budget: calculateInitialBudget(settings.budgetPerPlayer),
+      skipsLeft: settings.skipsPerPlayer,
+      squad: [],
+      color: PLAYER_COLORS[0],
+      hasBidThisLot: false,
+      skippedThisLot: false,
+    };
+
+    const room: InternalRoom = {
+      code,
+      phase: 'lobby',
+      settings,
+      utcDate,
+      deck: [],
+      poolSize: this.getHeroPool(settings.universes).length,
+      players: [host],
+      lastOpenerIndex: -1,
+      auction: null,
+      battleResults: null,
+      feed: [this.makeFeedItem(`${host.nickname} created room ${code}.`, 'system')],
+      lastActivityAt: Date.now(),
+      lotTimer: null,
+      resolveTimer: null,
+      botTimer: null,
+      tickInterval: null,
+    };
+
+    this.rooms.set(code, room);
+    this.socketToSession.set(socketId, { code, playerId });
+
+    return {
+      ok: true as const,
+      session: { code, playerId, sessionToken, nickname: host.nickname },
+      snapshot: this.getSnapshot(room),
+    };
+  }
+
+  joinRoom(socketId: string, rawCode: unknown, rawNickname: unknown) {
+    const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+    const room = this.rooms.get(code);
+    if (!room) {
+      return { ok: false as const, error: 'Room code not found.', code: 'INVALID_CODE' };
+    }
+    if (room.phase !== 'lobby') {
+      return { ok: false as const, error: 'This game has already started.', code: 'ALREADY_STARTED' };
+    }
+    if (room.players.length >= room.settings.maxPlayers) {
+      return { ok: false as const, error: 'This room is full.', code: 'ROOM_FULL' };
+    }
+
+    const nickRes = sanitizeNickname(rawNickname);
+    if (!nickRes.ok) return { ok: false as const, error: nickRes.error };
+
+    const duplicate = room.players.some(
+      (p) => p.nickname.toLowerCase() === nickRes.nickname.toLowerCase()
+    );
+    if (duplicate) {
+      return {
+        ok: false as const,
+        error: `Nickname "${nickRes.nickname}" is already taken in this room.`,
+        code: 'NICKNAME_TAKEN',
+      };
+    }
+
+    const playerId = `p_${randomBytes(6).toString('hex')}`;
+    const sessionToken = this.makeToken();
+    const color = PLAYER_COLORS[room.players.length % PLAYER_COLORS.length];
+
+    const player: InternalPlayer = {
+      id: playerId,
+      nickname: nickRes.nickname,
+      sessionToken,
+      socketId,
+      isHost: false,
+      isBot: false,
+      isReady: false,
+      connected: true,
+      disconnectedAt: null,
+      budget: calculateInitialBudget(room.settings.budgetPerPlayer),
+      skipsLeft: room.settings.skipsPerPlayer,
+      squad: [],
+      color,
+      hasBidThisLot: false,
+      skippedThisLot: false,
+    };
+
+    room.players.push(player);
+    this.socketToSession.set(socketId, { code, playerId });
+    this.pushFeed(room, `${player.nickname} joined the lobby.`, 'system');
+    this.broadcastState(room);
+
+    return {
+      ok: true as const,
+      session: { code, playerId, sessionToken, nickname: player.nickname },
+      snapshot: this.getSnapshot(room),
+    };
+  }
+
+  rejoinRoom(socketId: string, rawCode: unknown, rawToken: unknown) {
+    const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+    const token = typeof rawToken === 'string' ? rawToken.trim() : '';
+    const room = this.rooms.get(code);
+    if (!room) {
+      return { ok: false as const, error: 'Room no longer exists.', code: 'INVALID_CODE' };
+    }
+    const player = room.players.find((p) => !p.isBot && p.sessionToken === token);
+    if (!player) {
+      return { ok: false as const, error: 'Session expired or invalid.', code: 'INVALID_SESSION' };
+    }
+    if (
+      !player.connected &&
+      player.disconnectedAt &&
+      Date.now() - player.disconnectedAt > RECONNECT_GRACE_MS
+    ) {
+      return { ok: false as const, error: 'Reconnect window (60s) expired.', code: 'RECONNECT_EXPIRED' };
+    }
+
+    if (player.socketId && player.socketId !== socketId) {
+      this.socketToSession.delete(player.socketId);
+    }
+    player.socketId = socketId;
+    player.connected = true;
+    player.disconnectedAt = null;
+    this.socketToSession.set(socketId, { code, playerId: player.id });
+    this.pushFeed(room, `${player.nickname} reconnected.`, 'system');
+    this.broadcastState(room);
+
+    return {
+      ok: true as const,
+      session: { code, playerId: player.id, sessionToken: player.sessionToken, nickname: player.nickname },
+      snapshot: this.getSnapshot(room),
+    };
+  }
+
+  updateSettings(socketId: string, rawSettings: Partial<RoomSettings>) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (!player.isHost) return { ok: false as const, error: 'Only the host can change settings.' };
+    if (room.phase !== 'lobby') return { ok: false as const, error: 'Settings are locked after start.' };
+
+    const res = sanitizeRoomSettings({ ...room.settings, ...rawSettings });
+    if (!res.ok) return { ok: false as const, error: res.error };
+
+    if (res.settings.maxPlayers < room.players.length) {
+      return {
+        ok: false as const,
+        error: `Max players cannot be below current player count (${room.players.length}).`,
+      };
+    }
+
+    room.settings = res.settings;
+    room.poolSize = this.getHeroPool(room.settings.universes).length;
+    const budget = calculateInitialBudget(room.settings.budgetPerPlayer);
+    for (const p of room.players) {
+      p.budget = budget;
+      p.skipsLeft = room.settings.skipsPerPlayer;
+    }
+    this.broadcastState(room);
+    return { ok: true as const, snapshot: this.getSnapshot(room) };
+  }
+
+  toggleReady(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (room.phase !== 'lobby') return { ok: false as const, error: 'Game already started.' };
+    player.isReady = !player.isReady;
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  addBot(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (!player.isHost) return { ok: false as const, error: 'Only the host can add bots.' };
+    if (room.phase !== 'lobby') return { ok: false as const, error: 'Game already started.' };
+    if (room.players.length >= room.settings.maxPlayers) {
+      return { ok: false as const, error: 'Room is already full.' };
+    }
+
+    const usedNames = new Set(room.players.map((p) => p.nickname.toLowerCase()));
+    let botName = BOT_NAMES.find((n) => !usedNames.has(n.toLowerCase()));
+    if (!botName) {
+      let idx = 1;
+      while (usedNames.has(`bot ${idx}`)) idx++;
+      botName = `Bot ${idx}`;
+    }
+
+    const bot: InternalPlayer = {
+      id: `bot_${randomBytes(5).toString('hex')}`,
+      nickname: botName,
+      sessionToken: '',
+      socketId: null,
+      isHost: false,
+      isBot: true,
+      isReady: true,
+      connected: true,
+      disconnectedAt: null,
+      budget: calculateInitialBudget(room.settings.budgetPerPlayer),
+      skipsLeft: room.settings.skipsPerPlayer,
+      squad: [],
+      color: PLAYER_COLORS[room.players.length % PLAYER_COLORS.length],
+      hasBidThisLot: false,
+      skippedThisLot: false,
+    };
+
+    room.players.push(bot);
+    this.pushFeed(room, `Bot ${bot.nickname} joined.`, 'system');
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  removeBot(socketId: string, botId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (!player.isHost) return { ok: false as const, error: 'Only the host can remove bots.' };
+    if (room.phase !== 'lobby') return { ok: false as const, error: 'Game already started.' };
+
+    const idx = room.players.findIndex((p) => p.id === botId && p.isBot);
+    if (idx === -1) return { ok: false as const, error: 'Bot not found.' };
+    const [removed] = room.players.splice(idx, 1);
+    this.pushFeed(room, `Bot ${removed.nickname} removed.`, 'system');
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  startGame(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (!player.isHost) return { ok: false as const, error: 'Only the host can start the game.' };
+    if (room.phase !== 'lobby') return { ok: false as const, error: 'Game already started.' };
+    if (room.players.length < 2) {
+      return { ok: false as const, error: 'At least 2 players are required to start.' };
+    }
+
+    const requiredHeroes = room.players.length * room.settings.slotsPerPlayer;
+    const rawPool = this.getHeroPool(room.settings.universes);
+    if (rawPool.length < requiredHeroes) {
+      const maxSlots = Math.floor(rawPool.length / room.players.length);
+      return {
+        ok: false as const,
+        error: `Not enough heroes: need ${requiredHeroes} (${room.players.length} players × ${room.settings.slotsPerPlayer} slots), but selected collection only has ${rawPool.length}. Maximum slots possible: ${maxSlots}.`,
+      };
+    }
+
+    room.utcDate = getUtcDateString();
+    room.lastOpenerIndex = -1;
+    room.poolSize = rawPool.length;
+    const enriched = rawPool.map((h) =>
+      enrichHeroWithDailyPower(
+        h,
+        room.utcDate,
+        room.settings.budgetPerPlayer,
+        room.settings.slotsPerPlayer
+      )
+    );
+    room.deck = shuffleArray(enriched);
+
+    const initialBudget = calculateInitialBudget(room.settings.budgetPerPlayer);
+    for (const p of room.players) {
+      p.budget = initialBudget;
+      p.skipsLeft = room.settings.skipsPerPlayer;
+      p.squad = [];
+      p.hasBidThisLot = false;
+      p.skippedThisLot = false;
+    }
+
+    this.pushFeed(
+      room,
+      `Auction started! Daily Power date: ${room.utcDate}. Budget: $${initialBudget}.`,
+      'system'
+    );
+    this.startNextLot(room);
+    return { ok: true as const };
+  }
+
+  private startNextLot(room: InternalRoom) {
+    this.clearRoomTimers(room);
+
+    const everyoneFull = room.players.every(
+      (p) => p.squad.length >= room.settings.slotsPerPlayer
+    );
+    const anyEligible = room.players.some((p) =>
+      isPlayerEligible(p, room.settings.slotsPerPlayer)
+    );
+
+    if (everyoneFull || !anyEligible || room.deck.length === 0) {
+      this.finishToBattle(room);
+      return;
+    }
+
+    const openerPick = pickNextOpener(
+      room.players,
+      room.lastOpenerIndex,
+      room.settings.slotsPerPlayer
+    );
+    if (!openerPick) {
+      this.finishToBattle(room);
+      return;
+    }
+    room.lastOpenerIndex = openerPick.openerIndex;
+
+    const nextHero = room.deck.shift()!;
+    const previewHero = room.deck[0] ?? null;
+
+    for (const p of room.players) {
+      p.hasBidThisLot = false;
+      p.skippedThisLot = !isPlayerEligible(p, room.settings.slotsPerPlayer);
+    }
+
+    const lotNumber = (room.auction?.lotNumber ?? 0) + 1;
+    const timerDurationMs = room.settings.bidTimerSeconds * 1000;
+    const endsAt = Date.now() + timerDurationMs;
+
+    room.phase = 'bidding';
+    room.auction = {
+      lotNumber,
+      currentHero: nextHero,
+      nextHeroPreview: previewHero
+        ? {
+            id: previewHero.id,
+            name: previewHero.name,
+            imageUrl: previewHero.imageUrl,
+            universe: previewHero.universe,
+          }
+        : null,
+      currentBid: 0,
+      highBidderId: null,
+      highBidderName: null,
+      openerId: openerPick.opener.id,
+      openerName: openerPick.opener.nickname,
+      openerActed: false,
+      endsAt,
+      timerDurationMs,
+      lastResolution: null,
+    };
+
+    this.pushFeed(
+      room,
+      `Lot #${lotNumber}: ${nextHero.name} — ${openerPick.opener.nickname} to open!`,
+      'info'
+    );
+    this.scheduleLotTimer(room);
+    this.scheduleBotTurn(room);
+    this.broadcastState(room);
+
+    room.tickInterval = setInterval(() => {
+      if (room.phase !== 'bidding' || !room.auction) return;
+      this.io.to(room.code).emit('auction:tick', {
+        endsAt: room.auction.endsAt,
+        serverTime: Date.now(),
+      });
+    }, 1000);
+  }
+
+  private scheduleLotTimer(room: InternalRoom) {
+    if (room.lotTimer) clearTimeout(room.lotTimer);
+    if (!room.auction) return;
+    const delay = Math.max(0, room.auction.endsAt - Date.now());
+    room.lotTimer = setTimeout(() => {
+      this.resolveLot(room, true);
+    }, delay);
+  }
+
+  private scheduleBotTurn(room: InternalRoom) {
+    if (room.botTimer) clearTimeout(room.botTimer);
+    if (room.phase !== 'bidding' || !room.auction) return;
+
+    const auction = room.auction;
+    const eligibleBots = room.players.filter((p) => {
+      if (!p.isBot || !isPlayerEligible(p, room.settings.slotsPerPlayer)) return false;
+      if (p.skippedThisLot || p.id === auction.highBidderId) return false;
+      if (!auction.openerActed && p.id !== auction.openerId) return false;
+      return true;
+    });
+    if (eligibleBots.length === 0) return;
+
+    const delay = 550 + Math.floor(Math.random() * 650);
+    room.botTimer = setTimeout(() => {
+      if (room.phase !== 'bidding' || !room.auction) return;
+      const bot = eligibleBots[Math.floor(Math.random() * eligibleBots.length)];
+      const decision = decideBotAction({
+        bot,
+        hero: room.auction.currentHero,
+        currentBid: room.auction.currentBid,
+        highBidderId: room.auction.highBidderId,
+        slotsPerPlayer: room.settings.slotsPerPlayer,
+        budgetPerPlayer: room.settings.budgetPerPlayer,
+        isOpener: bot.id === room.auction.openerId,
+        openerActed: room.auction.openerActed,
+      });
+
+      if (decision.action === 'bid') {
+        this.applyBid(room, bot, decision.amount);
+      } else if (decision.action === 'skip') {
+        this.applySkip(room, bot);
+      }
+    }, delay);
+  }
+
+  placeBid(socketId: string, rawAmount: unknown) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (room.phase !== 'bidding' || !room.auction) {
+      return { ok: false as const, error: 'No active lot to bid on.' };
+    }
+    const amount = Number(rawAmount);
+    return this.applyBid(room, player, amount);
+  }
+
+  private applyBid(room: InternalRoom, player: InternalPlayer, amount: number) {
+    if (room.phase !== 'bidding' || !room.auction) {
+      return { ok: false as const, error: 'Lot already closed.' };
+    }
+    const check = validateBid({
+      player,
+      amount,
+      currentBid: room.auction.currentBid,
+      highBidderId: room.auction.highBidderId,
+      slotsPerPlayer: room.settings.slotsPerPlayer,
+      openerId: room.auction.openerId,
+      openerActed: room.auction.openerActed,
+    });
+    if (!check.ok) return check;
+
+    const now = Date.now();
+    room.auction.currentBid = amount;
+    room.auction.highBidderId = player.id;
+    room.auction.highBidderName = player.nickname;
+    player.hasBidThisLot = true;
+    if (!room.auction.openerActed && player.id === room.auction.openerId) {
+      room.auction.openerActed = true;
+    }
+
+    const newEndsAt = computeUpdatedEndsAt(now, room.auction.endsAt);
+    if (newEndsAt !== room.auction.endsAt) {
+      room.auction.endsAt = newEndsAt;
+      this.scheduleLotTimer(room);
+    }
+
+    this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');
+
+    if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
+      this.resolveLot(room, false);
+      return { ok: true as const };
+    }
+
+    this.scheduleBotTurn(room);
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  skipLot(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (room.phase !== 'bidding' || !room.auction) {
+      return { ok: false as const, error: 'No active lot to skip.' };
+    }
+    return this.applySkip(room, player);
+  }
+
+  private applySkip(room: InternalRoom, player: InternalPlayer) {
+    if (room.phase !== 'bidding' || !room.auction) {
+      return { ok: false as const, error: 'Lot already closed.' };
+    }
+    const check = validateSkipOrOut({
+      player,
+      highBidderId: room.auction.highBidderId,
+      slotsPerPlayer: room.settings.slotsPerPlayer,
+      openerId: room.auction.openerId,
+      openerActed: room.auction.openerActed,
+    });
+    if (!check.ok) return check;
+
+    player.skippedThisLot = true;
+    if (check.spendsSkip) {
+      player.skipsLeft = Math.max(0, player.skipsLeft - 1);
+    }
+    if (!room.auction.openerActed && player.id === room.auction.openerId) {
+      room.auction.openerActed = true;
+    }
+
+    this.pushFeed(
+      room,
+      check.spendsSkip
+        ? `${player.nickname} used a skip (${player.skipsLeft} left).`
+        : `${player.nickname}: No thanks.`,
+      'skip'
+    );
+
+    if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
+      this.resolveLot(room, false);
+      return { ok: true as const };
+    }
+
+    this.scheduleBotTurn(room);
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  private resolveLot(room: InternalRoom, expiredByTimer: boolean) {
+    if (room.phase !== 'bidding' || !room.auction) return;
+    this.clearRoomTimers(room);
+
+    const auction = room.auction;
+    const hero = auction.currentHero;
+
+    if (expiredByTimer && !auction.openerActed) {
+      const opener = room.players.find((p) => p.id === auction.openerId);
+      if (opener && isPlayerEligible(opener, room.settings.slotsPerPlayer)) {
+        if (opener.skipsLeft > 0) {
+          opener.skipsLeft = Math.max(0, opener.skipsLeft - 1);
+          opener.skippedThisLot = true;
+          auction.openerActed = true;
+          this.pushFeed(
+            room,
+            `${opener.nickname} timed out — spent 1 skip (${opener.skipsLeft} left).`,
+            'skip'
+          );
+        } else if (opener.budget >= 1) {
+          auction.currentBid = 1;
+          auction.highBidderId = opener.id;
+          auction.highBidderName = opener.nickname;
+          opener.hasBidThisLot = true;
+          auction.openerActed = true;
+          this.pushFeed(
+            room,
+            `${opener.nickname} timed out with 0 skips — auto-bid $1!`,
+            'bid'
+          );
+        }
+      }
+    }
+
+    let resolution: LotResolution;
+
+    if (auction.highBidderId && auction.currentBid > 0) {
+      const winner = room.players.find((p) => p.id === auction.highBidderId)!;
+      winner.budget -= auction.currentBid;
+      winner.squad.push({ hero, price: auction.currentBid });
+      resolution = {
+        kind: 'sold',
+        hero,
+        winnerId: winner.id,
+        winnerName: winner.nickname,
+        price: auction.currentBid,
+        lotNumber: auction.lotNumber,
+      };
+      this.pushFeed(
+        room,
+        `SOLD! ${hero.name} to ${winner.nickname} for $${auction.currentBid}!`,
+        'sold'
+      );
+      this.io.to(room.code).emit('auction:sold', resolution);
+    } else {
+      resolution = {
+        kind: 'unsold',
+        hero,
+        winnerId: null,
+        winnerName: null,
+        price: 0,
+        lotNumber: auction.lotNumber,
+      };
+      this.pushFeed(room, `UNSOLD! ${hero.name} passed.`, 'unsold');
+      this.io.to(room.code).emit('auction:unsold', resolution);
+    }
+
+    room.phase = 'lot-resolved';
+    room.auction.lastResolution = resolution;
+    this.broadcastState(room);
+
+    room.resolveTimer = setTimeout(() => {
+      this.startNextLot(room);
+    }, LOT_RESOLVE_PAUSE_MS);
+  }
+
+  private finishToBattle(room: InternalRoom) {
+    this.clearRoomTimers(room);
+    room.phase = 'battle';
+    room.auction = null;
+    const battleId = `${room.code}-${Date.now()}`;
+    const results = runRoundRobinBattle(
+      room.players,
+      room.utcDate,
+      Math.random,
+      battleId,
+      room.settings.luckEnabled
+    );
+    room.battleResults = results;
+    const champ = results.standings[0];
+    if (champ) {
+      this.pushFeed(room, `${champ.nickname} wins the championship!`, 'system');
+    }
+    this.io.to(room.code).emit('game:battle-results', results);
+    this.broadcastState(room);
+  }
+
+  rematchRoom(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (room.phase !== 'battle' && room.phase !== 'finished') {
+      return { ok: false as const, error: 'Rematch is only available after a game ends.' };
+    }
+    if (!player.isHost) {
+      return { ok: false as const, error: 'Only the host can trigger a rematch.' };
+    }
+
+    this.clearRoomTimers(room);
+    room.lastOpenerIndex = -1;
+    const budget = calculateInitialBudget(room.settings.budgetPerPlayer);
+    room.phase = 'lobby';
+    room.auction = null;
+    room.battleResults = null;
+    room.deck = [];
+    for (const p of room.players) {
+      p.budget = budget;
+      p.skipsLeft = room.settings.skipsPerPlayer;
+      p.squad = [];
+      p.hasBidThisLot = false;
+      p.skippedThisLot = false;
+      p.isReady = p.isHost || p.isBot;
+    }
+    this.pushFeed(room, `${player.nickname} started a rematch lobby!`, 'system');
+    this.broadcastState(room);
+    return { ok: true as const };
+  }
+
+  endRoom(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return { ok: false as const, error: 'Not in a room.' };
+    const { room, player } = found;
+    if (!player.isHost) {
+      return { ok: false as const, error: 'Only the host can end the game.' };
+    }
+
+    this.clearRoomTimers(room);
+    this.io.to(room.code).emit('room:ended', {
+      code: room.code,
+      by: player.nickname,
+    });
+    for (const p of room.players) {
+      if (p.socketId) {
+        this.socketToSession.delete(p.socketId);
+      }
+    }
+    this.rooms.delete(room.code);
+    return { ok: true as const };
+  }
+
+  leaveRoom(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return;
+    const { room, player } = found;
+    this.socketToSession.delete(socketId);
+
+    const idx = room.players.findIndex((p) => p.id === player.id);
+    if (idx !== -1) {
+      room.players.splice(idx, 1);
+    }
+    this.pushFeed(room, `${player.nickname} left the room.`, 'system');
+    this.reassignHostIfNeeded(room);
+
+    if (!room.players.some((p) => !p.isBot)) {
+      this.clearRoomTimers(room);
+      this.rooms.delete(room.code);
+      return;
+    }
+
+    if (room.phase === 'bidding' && room.auction) {
+      if (
+        shouldCloseLotEarly(
+          room.players,
+          room.auction.highBidderId,
+          room.settings.slotsPerPlayer
+        )
+      ) {
+        this.resolveLot(room, false);
+        return;
+      }
+    }
+    this.broadcastState(room);
+  }
+
+  handleDisconnect(socketId: string) {
+    const found = this.findPlayerBySocket(socketId);
+    if (!found) return;
+    const { room, player } = found;
+    this.socketToSession.delete(socketId);
+    player.connected = false;
+    player.disconnectedAt = Date.now();
+    player.socketId = null;
+    this.pushFeed(room, `${player.nickname} disconnected (60s to rejoin).`, 'system');
+    this.reassignHostIfNeeded(room);
+    this.broadcastState(room);
+  }
+
+  private reassignHostIfNeeded(room: InternalRoom) {
+    const currentHost = room.players.find((p) => p.isHost);
+    if (currentHost && currentHost.connected) return;
+    const nextHuman = room.players.find((p) => !p.isBot && p.connected);
+    if (nextHuman) {
+      if (currentHost) currentHost.isHost = false;
+      nextHuman.isHost = true;
+      this.pushFeed(room, `${nextHuman.nickname} is now the host.`, 'system');
+    }
+  }
+
+  private cleanupIdleRooms() {
+    const now = Date.now();
+    for (const [code, room] of this.rooms.entries()) {
+      const noHumansConnected = room.players
+        .filter((p) => !p.isBot)
+        .every((p) => !p.connected && p.disconnectedAt && now - p.disconnectedAt > RECONNECT_GRACE_MS);
+
+      if (noHumansConnected || now - room.lastActivityAt > IDLE_ROOM_TTL_MS) {
+        this.clearRoomTimers(room);
+        this.io.to(code).emit('room:closed', { reason: 'Room closed due to inactivity.' });
+        this.rooms.delete(code);
+      }
+    }
+  }
+}

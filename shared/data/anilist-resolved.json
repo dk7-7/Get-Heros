@@ -1,0 +1,317 @@
+{
+  "db-gohan": {
+    "anilistId": 2093,
+    "matchedName": "Gohan Son",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2093-kdFZhqcNSsqW.png"
+  },
+  "db-frieza": {
+    "anilistId": 3694,
+    "matchedName": "Freeza",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b3694-bDfOdSSdFfPv.png"
+  },
+  "db-fat-buu": {
+    "anilistId": 1012,
+    "matchedName": "Majin Boo",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/1012.jpg"
+  },
+  "db-android-16": {
+    "anilistId": 2099,
+    "matchedName": "Jinzouningen 16-gou",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/2099.jpg"
+  },
+  "db-goten": {
+    "anilistId": 2551,
+    "matchedName": "Goten Son",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/2551.jpg"
+  },
+  "db-kid-trunks": {
+    "anilistId": 2707,
+    "matchedName": "Trunks",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2707-YKWmn4q87oF8.png"
+  },
+  "db-bardock": {
+    "anilistId": 6122,
+    "matchedName": "Bardock",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b6122-N8XCxV2YPd1r.png"
+  },
+  "db-raditz": {
+    "anilistId": 6155,
+    "matchedName": "Raditz",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/6155.jpg"
+  },
+  "db-nappa": {
+    "anilistId": 5224,
+    "matchedName": "Nappa",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/5224.jpg"
+  },
+  "db-ginyu": {
+    "anilistId": 6134,
+    "matchedName": "Ginyu",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/6134.jpg"
+  },
+  "db-recoome": {
+    "anilistId": 6150,
+    "matchedName": "Recoome",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/6150.jpg"
+  },
+  "db-burter": {
+    "anilistId": 6147,
+    "matchedName": "Burter",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/6147.jpg"
+  },
+  "db-jeice": {
+    "anilistId": 6149,
+    "matchedName": "Jeice",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b6149-vr2i2JQuFyC4.jpg"
+  },
+  "db-cooler": {
+    "anilistId": 6304,
+    "matchedName": "Cooler",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b6304-KolzUtGZ7uF7.png"
+  },
+  "db-toppo": {
+    "anilistId": 130282,
+    "matchedName": "Toppo",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n130282-DyPDybbJKEAc.png"
+  },
+  "db-dyspo": {
+    "anilistId": 180807,
+    "matchedName": "Dyspo",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b180807-XDidT8dZUXUZ.jpg"
+  },
+  "db-cabba": {
+    "anilistId": 127219,
+    "matchedName": "Kyabe",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b127219-K9EvieXhNYzg.png"
+  },
+  "db-caulifla": {
+    "anilistId": 126822,
+    "matchedName": "Caulifla",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/126822-yhQlVdPAIAhi.jpg"
+  },
+  "db-kale": {
+    "anilistId": 162508,
+    "matchedName": "Kale",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b162508-Zv2hTgwLsy7W.jpg"
+  },
+  "db-gamma-1": {
+    "anilistId": 252132,
+    "matchedName": "Gamma 1",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b252132-T00yirW1GXOD.png"
+  },
+  "db-gamma-2": {
+    "anilistId": 252133,
+    "matchedName": "Gamma 2",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b252133-Ysk9bi9WLyZB.png"
+  },
+  "db-beast-gohan": {
+    "anilistId": 2093,
+    "matchedName": "Gohan Son",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2093-kdFZhqcNSsqW.png"
+  },
+  "db-orange-piccolo": {
+    "anilistId": 914,
+    "matchedName": "Piccolo",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b914-KuS8AWjqBrqa.jpg"
+  },
+  "db-janemba": {
+    "anilistId": 9776,
+    "matchedName": "Janemba",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/9776.jpg"
+  },
+  "db-dabura": {
+    "anilistId": 6132,
+    "matchedName": "Dabura",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/6132.jpg"
+  },
+  "db-videl": {
+    "anilistId": 2111,
+    "matchedName": "Videl",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2111-9XqkV0tpjRPB.png"
+  },
+  "db-zarbon": {
+    "anilistId": 5225,
+    "matchedName": "Zarbon",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/5225.jpg"
+  },
+  "db-dodoria": {
+    "anilistId": 9239,
+    "matchedName": "Dodoria",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/9239.jpg"
+  },
+  "db-king-cold": {
+    "anilistId": 32466,
+    "matchedName": "Cold Daiou",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/32466.jpg"
+  },
+  "naruto-might-guy": {
+    "anilistId": 307,
+    "matchedName": "Guy Might",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png"
+  },
+  "naruto-hashirama": {
+    "anilistId": 12464,
+    "matchedName": "Hashirama Senju",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n12464-fcgqkCPZoREw.png"
+  },
+  "naruto-tobirama": {
+    "anilistId": 12465,
+    "matchedName": "Tobirama Senju",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n12465-y8ByDAvzC5cA.png"
+  },
+  "naruto-hiruzen": {
+    "anilistId": 7571,
+    "matchedName": "Hiruzen Sarutobi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n7571-fKldLuBWUtCO.png"
+  },
+  "naruto-tsunade": {
+    "anilistId": 2767,
+    "matchedName": "Tsunade Senju",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2767-r61Cj9v8I0wl.png"
+  },
+  "naruto-orochimaru": {
+    "anilistId": 2455,
+    "matchedName": "Orochimaru",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n2455-V9tLMS3TIgJW.png"
+  },
+  "naruto-shikamaru": {
+    "anilistId": 2007,
+    "matchedName": "Shikamaru Nara",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2007-QaesJlIZDifj.jpg"
+  },
+  "naruto-ino": {
+    "anilistId": 2009,
+    "matchedName": "Ino Yamanaka",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2009-H7n38Ns1fr0Y.jpg"
+  },
+  "naruto-kiba": {
+    "anilistId": 3495,
+    "matchedName": "Kiba Inuzuka",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n3495-dtw0gHa5SOo6.png"
+  },
+  "naruto-shino": {
+    "anilistId": 3428,
+    "matchedName": "Shino Aburame",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n3428-KVeHMgx0xMqO.png"
+  },
+  "naruto-tenten": {
+    "anilistId": 3710,
+    "matchedName": "Tenten",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b3710-OmDNYKi0Xfjk.png"
+  },
+  "naruto-killer-bee": {
+    "anilistId": 18473,
+    "matchedName": "Killer Bee",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b18473-AiI3mk28a1Nm.png"
+  },
+  "naruto-mei": {
+    "anilistId": 23478,
+    "matchedName": "Mei Terumi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b23478-U7n8YUe2gFDW.png"
+  },
+  "naruto-deidara": {
+    "anilistId": 1902,
+    "matchedName": "Deidara",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b1902-JsEFRFwjmtZJ.png"
+  },
+  "naruto-sasori": {
+    "anilistId": 1900,
+    "matchedName": "Sasori",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b1900-Dpd9wVWtlvIx.png"
+  },
+  "naruto-hidan": {
+    "anilistId": 2792,
+    "matchedName": "Hidan",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2792-lyvtbiT4COp0.jpg"
+  },
+  "naruto-kakuzu": {
+    "anilistId": 3178,
+    "matchedName": "Kakuzu",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b3178-fCqs5wyV0dlJ.jpg"
+  },
+  "naruto-zabuza": {
+    "anilistId": 728,
+    "matchedName": "Zabuza Momochi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b728-zHw77BzLzQKT.jpg"
+  },
+  "naruto-haku": {
+    "anilistId": 2039,
+    "matchedName": "Haku",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2039-9NXBvh6H15LD.png"
+  },
+  "naruto-shisui": {
+    "anilistId": 22893,
+    "matchedName": "Shisui Uchiha",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b22893-j0SxfY656SKv.jpg"
+  },
+  "naruto-kabuto": {
+    "anilistId": 2405,
+    "matchedName": "Kabuto Yakushi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2405-CqbcGW2tfaMV.png"
+  },
+  "naruto-asuma": {
+    "anilistId": 4775,
+    "matchedName": "Asuma Sarutobi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b4775-skviHvjIQHiE.png"
+  },
+  "naruto-yamato": {
+    "anilistId": 2006,
+    "matchedName": "Yamato",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2006-FTCz2Eu3cXsI.png"
+  },
+  "naruto-kankuro": {
+    "anilistId": 4694,
+    "matchedName": "Kankuro",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n4694-2brvNKpdqARU.png"
+  },
+  "naruto-temari": {
+    "anilistId": 2174,
+    "matchedName": "Temari",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2174-XTX0TtzkZCnO.png"
+  },
+  "naruto-karin": {
+    "anilistId": 3151,
+    "matchedName": "Karin",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b3151-HDcp9mHbUvS7.png"
+  },
+  "naruto-darui": {
+    "anilistId": 23476,
+    "matchedName": "Darui",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b23476-f71q8pESrKjk.png"
+  },
+  "naruto-mifune": {
+    "anilistId": 23830,
+    "matchedName": "Mifune",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b23830-2INgLdenVMy6.png"
+  },
+  "naruto-kimimaro": {
+    "anilistId": 3438,
+    "matchedName": "Kimimaro Kaguya",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b3438-h1fxTDdwew0h.png"
+  },
+  "naruto-hanzo": {
+    "anilistId": 23055,
+    "matchedName": "Hanzou",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/23055.jpg"
+  },
+  "naruto-iruka": {
+    "anilistId": 2011,
+    "matchedName": "Iruka Umino",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b2011-WUBm7wMCA6cE.png"
+  },
+  "naruto-konohamaru": {
+    "anilistId": 3889,
+    "matchedName": "Konohamaru Sarutobi",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n3889-gCUewPsRY2kD.png"
+  },
+  "naruto-kushina": {
+    "anilistId": 7302,
+    "matchedName": "Kushina Uzumaki",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b7302-KQ6ddZtOkvUf.png"
+  },
+  "anime-yor": {
+    "anilistId": 138102,
+    "matchedName": "Yor Forger",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b138102-ZOAu9jI2d5ke.png"
+  }
+}

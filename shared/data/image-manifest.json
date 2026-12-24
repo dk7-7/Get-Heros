@@ -1,0 +1,3572 @@
+{
+  "hulk": {
+    "card": "/heroes/hulk.webp",
+    "thumb": "/heroes/hulk-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "iron-man": {
+    "card": "/heroes/iron-man.webp",
+    "thumb": "/heroes/iron-man-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "thor": {
+    "card": "/heroes/thor-odinson.webp",
+    "thumb": "/heroes/mapped-thumbs/thor.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "spider-man": {
+    "card": "/heroes/spider-man.webp",
+    "thumb": "/heroes/spider-man-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "thanos": {
+    "card": "/heroes/thanos.webp",
+    "thumb": "/heroes/thanos-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "doctor-strange": {
+    "card": "/heroes/doctor-strange.webp",
+    "thumb": "/heroes/doctor-strange-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "black-widow": {
+    "card": "/heroes/black-widow.webp",
+    "thumb": "/heroes/black-widow-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "scarlet-witch": {
+    "card": "/heroes/scarlet-witch.webp",
+    "thumb": "/heroes/scarlet-witch-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "captain-america": {
+    "card": "/heroes/captain-america.webp",
+    "thumb": "/heroes/captain-america-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "loki": {
+    "card": "/heroes/loki.webp",
+    "thumb": "/heroes/loki-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-wolverine": {
+    "card": "/heroes/wolverine.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-wolverine.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-deadpool": {
+    "card": "/heroes/marvel-deadpool.webp",
+    "thumb": "/heroes/marvel-deadpool-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-black-panther": {
+    "card": "/heroes/marvel-black-panther.webp",
+    "thumb": "/heroes/marvel-black-panther-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-captain-marvel": {
+    "card": "/heroes/captain-marvel.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-captain-marvel.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-ant-man": {
+    "card": "/heroes/marvel-ant-man.webp",
+    "thumb": "/heroes/marvel-ant-man-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-wasp": {
+    "card": "/heroes/marvel-wasp.webp",
+    "thumb": "/heroes/marvel-wasp-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-hawkeye": {
+    "card": "/heroes/hawkeye.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-hawkeye.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-vision": {
+    "card": "/heroes/marvel-vision.webp",
+    "thumb": "/heroes/marvel-vision-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-falcon": {
+    "card": "/heroes/marvel-falcon.webp",
+    "thumb": "/heroes/marvel-falcon-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-winter-soldier": {
+    "card": "/heroes/marvel-winter-soldier.webp",
+    "thumb": "/heroes/marvel-winter-soldier-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-war-machine": {
+    "card": "/heroes/marvel-war-machine.webp",
+    "thumb": "/heroes/marvel-war-machine-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-star-lord": {
+    "card": "/heroes/star-lord.jpg",
+    "thumb": "/heroes/mapped-thumbs/marvel-star-lord.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-gamora": {
+    "card": "/heroes/marvel-gamora.webp",
+    "thumb": "/heroes/marvel-gamora-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-drax": {
+    "card": "/heroes/drax.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-drax.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-rocket": {
+    "card": "/heroes/marvel-rocket.webp",
+    "thumb": "/heroes/marvel-rocket-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-groot": {
+    "card": "/heroes/marvel-groot.webp",
+    "thumb": "/heroes/marvel-groot-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-mantis": {
+    "card": "/heroes/marvel-mantis.webp",
+    "thumb": "/heroes/marvel-mantis-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-nebula": {
+    "card": "/heroes/marvel-nebula.webp",
+    "thumb": "/heroes/marvel-nebula-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-daredevil": {
+    "card": "/heroes/daredevil.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-daredevil.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-punisher": {
+    "card": "/heroes/punisher.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-punisher.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-luke-cage": {
+    "card": "/heroes/marvel-luke-cage.webp",
+    "thumb": "/heroes/marvel-luke-cage-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-iron-fist": {
+    "card": "/heroes/marvel-iron-fist.webp",
+    "thumb": "/heroes/marvel-iron-fist-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-jessica-jones": {
+    "card": "/heroes/marvel-jessica-jones.webp",
+    "thumb": "/heroes/marvel-jessica-jones-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-moon-knight": {
+    "card": "/heroes/marvel-moon-knight.webp",
+    "thumb": "/heroes/marvel-moon-knight-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-blade": {
+    "card": "/heroes/marvel-blade.webp",
+    "thumb": "/heroes/marvel-blade-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-ghost-rider": {
+    "card": "/heroes/marvel-ghost-rider.webp",
+    "thumb": "/heroes/marvel-ghost-rider-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-venom": {
+    "card": "/heroes/venom.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-venom.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-carnage": {
+    "card": "/heroes/marvel-carnage.webp",
+    "thumb": "/heroes/marvel-carnage-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-green-goblin": {
+    "card": "/heroes/marvel-green-goblin.webp",
+    "thumb": "/heroes/marvel-green-goblin-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-doc-ock": {
+    "card": "/heroes/marvel-doc-ock.webp",
+    "thumb": "/heroes/marvel-doc-ock-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-mysterio": {
+    "card": "/heroes/marvel-mysterio.webp",
+    "thumb": "/heroes/marvel-mysterio-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-electro": {
+    "card": "/heroes/marvel-electro.webp",
+    "thumb": "/heroes/marvel-electro-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-sandman": {
+    "card": "/heroes/marvel-sandman.webp",
+    "thumb": "/heroes/marvel-sandman-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-kraven": {
+    "card": "/heroes/marvel-kraven.webp",
+    "thumb": "/heroes/marvel-kraven-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-kingpin": {
+    "card": "/heroes/marvel-kingpin.webp",
+    "thumb": "/heroes/marvel-kingpin-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-miles-morales": {
+    "card": "/heroes/miles-morales.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-miles-morales.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-spider-gwen": {
+    "card": "/heroes/marvel-spider-gwen.webp",
+    "thumb": "/heroes/marvel-spider-gwen-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-cyclops": {
+    "card": "/heroes/marvel-cyclops.webp",
+    "thumb": "/heroes/marvel-cyclops-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-jean-grey": {
+    "card": "/heroes/marvel-jean-grey.webp",
+    "thumb": "/heroes/marvel-jean-grey-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-storm": {
+    "card": "/heroes/storm.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-storm.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-beast": {
+    "card": "/heroes/marvel-beast.webp",
+    "thumb": "/heroes/marvel-beast-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-iceman": {
+    "card": "/heroes/marvel-iceman.webp",
+    "thumb": "/heroes/marvel-iceman-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-rogue": {
+    "card": "/heroes/marvel-rogue.webp",
+    "thumb": "/heroes/marvel-rogue-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-gambit": {
+    "card": "/heroes/marvel-gambit.webp",
+    "thumb": "/heroes/marvel-gambit-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-nightcrawler": {
+    "card": "/heroes/marvel-nightcrawler.webp",
+    "thumb": "/heroes/marvel-nightcrawler-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-colossus": {
+    "card": "/heroes/marvel-colossus.webp",
+    "thumb": "/heroes/marvel-colossus-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-psylocke": {
+    "card": "/heroes/marvel-psylocke.webp",
+    "thumb": "/heroes/marvel-psylocke-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-cable": {
+    "card": "/heroes/marvel-cable.webp",
+    "thumb": "/heroes/marvel-cable-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-professor-x": {
+    "card": "/heroes/professor-x.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-professor-x.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-magneto": {
+    "card": "/heroes/marvel-magneto.webp",
+    "thumb": "/heroes/marvel-magneto-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-mystique": {
+    "card": "/heroes/marvel-mystique.webp",
+    "thumb": "/heroes/marvel-mystique-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-juggernaut": {
+    "card": "/heroes/marvel-juggernaut.webp",
+    "thumb": "/heroes/marvel-juggernaut-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-apocalypse": {
+    "card": "/heroes/marvel-apocalypse.webp",
+    "thumb": "/heroes/marvel-apocalypse-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-mr-sinister": {
+    "card": "/heroes/marvel-mr-sinister.webp",
+    "thumb": "/heroes/marvel-mr-sinister-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-sabretooth": {
+    "card": "/heroes/marvel-sabretooth.webp",
+    "thumb": "/heroes/marvel-sabretooth-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-emma-frost": {
+    "card": "/heroes/marvel-emma-frost.webp",
+    "thumb": "/heroes/marvel-emma-frost-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-magik": {
+    "card": "/heroes/magik.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-magik.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-reed-richards": {
+    "card": "/heroes/marvel-reed-richards.webp",
+    "thumb": "/heroes/marvel-reed-richards-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-invisible-woman": {
+    "card": "/heroes/marvel-invisible-woman.webp",
+    "thumb": "/heroes/marvel-invisible-woman-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-human-torch": {
+    "card": "/heroes/marvel-human-torch.webp",
+    "thumb": "/heroes/marvel-human-torch-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-thing": {
+    "card": "/heroes/marvel-thing.webp",
+    "thumb": "/heroes/marvel-thing-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-doctor-doom": {
+    "card": "/heroes/marvel-doctor-doom.webp",
+    "thumb": "/heroes/marvel-doctor-doom-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-silver-surfer": {
+    "card": "/heroes/marvel-silver-surfer.webp",
+    "thumb": "/heroes/marvel-silver-surfer-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-galactus": {
+    "card": "/heroes/marvel-galactus.webp",
+    "thumb": "/heroes/marvel-galactus-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-kang": {
+    "card": "/heroes/marvel-kang.webp",
+    "thumb": "/heroes/marvel-kang-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-ultron": {
+    "card": "/heroes/marvel-ultron.webp",
+    "thumb": "/heroes/marvel-ultron-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-red-skull": {
+    "card": "/heroes/marvel-red-skull.webp",
+    "thumb": "/heroes/marvel-red-skull-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-baron-zemo": {
+    "card": "/heroes/baron-zemo.jpg",
+    "thumb": "/heroes/mapped-thumbs/marvel-baron-zemo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-hela": {
+    "card": "/heroes/marvel-hela.webp",
+    "thumb": "/heroes/marvel-hela-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-valkyrie": {
+    "card": "/heroes/valkyrie.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-valkyrie.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-odin": {
+    "card": "/heroes/marvel-odin.webp",
+    "thumb": "/heroes/marvel-odin-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-heimdall": {
+    "card": "/heroes/heimdall.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-heimdall.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-namor": {
+    "card": "/heroes/marvel-namor.webp",
+    "thumb": "/heroes/marvel-namor-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-she-hulk": {
+    "card": "/heroes/marvel-she-hulk.webp",
+    "thumb": "/heroes/marvel-she-hulk-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-red-hulk": {
+    "card": "/heroes/marvel-red-hulk.webp",
+    "thumb": "/heroes/marvel-red-hulk-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-ms-marvel": {
+    "card": "/heroes/ms-marvel.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-ms-marvel.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-shang-chi": {
+    "card": "/heroes/marvel-shang-chi.webp",
+    "thumb": "/heroes/marvel-shang-chi-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-wong": {
+    "card": "/heroes/wong.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-wong.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-shuri": {
+    "card": "/heroes/shuri.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-shuri.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-okoye": {
+    "card": "/heroes/okoye.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-okoye.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-nick-fury": {
+    "card": "/heroes/marvel-nick-fury.webp",
+    "thumb": "/heroes/marvel-nick-fury-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-maria-hill": {
+    "card": "/heroes/maria-hill.webp",
+    "thumb": "/heroes/mapped-thumbs/marvel-maria-hill.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "marvel-abomination": {
+    "card": "/heroes/marvel-abomination.webp",
+    "thumb": "/heroes/marvel-abomination-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-taskmaster": {
+    "card": "/heroes/marvel-taskmaster.webp",
+    "thumb": "/heroes/marvel-taskmaster-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-bullseye": {
+    "card": "/heroes/marvel-bullseye.webp",
+    "thumb": "/heroes/marvel-bullseye-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-elektra": {
+    "card": "/heroes/marvel-elektra.webp",
+    "thumb": "/heroes/marvel-elektra-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-sentry": {
+    "card": "/heroes/marvel-sentry.webp",
+    "thumb": "/heroes/marvel-sentry-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-beta-ray-bill": {
+    "card": "/heroes/marvel-beta-ray-bill.webp",
+    "thumb": "/heroes/marvel-beta-ray-bill-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-nova": {
+    "card": "/heroes/marvel-nova.webp",
+    "thumb": "/heroes/marvel-nova-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "marvel-adam-warlock": {
+    "card": "/heroes/marvel-adam-warlock.webp",
+    "thumb": "/heroes/marvel-adam-warlock-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-1": {
+    "card": "/heroes/pokemon-1.webp",
+    "thumb": "/heroes/pokemon-1-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-2": {
+    "card": "/heroes/pokemon-2.webp",
+    "thumb": "/heroes/pokemon-2-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-3": {
+    "card": "/heroes/pokemon-3.webp",
+    "thumb": "/heroes/pokemon-3-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-4": {
+    "card": "/heroes/pokemon-4.webp",
+    "thumb": "/heroes/pokemon-4-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-5": {
+    "card": "/heroes/pokemon-5.webp",
+    "thumb": "/heroes/pokemon-5-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-6": {
+    "card": "/heroes/pokemon-6.webp",
+    "thumb": "/heroes/pokemon-6-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-7": {
+    "card": "/heroes/pokemon-7.webp",
+    "thumb": "/heroes/pokemon-7-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-8": {
+    "card": "/heroes/pokemon-8.webp",
+    "thumb": "/heroes/pokemon-8-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-9": {
+    "card": "/heroes/pokemon-9.webp",
+    "thumb": "/heroes/pokemon-9-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-10": {
+    "card": "/heroes/pokemon-10.webp",
+    "thumb": "/heroes/pokemon-10-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-11": {
+    "card": "/heroes/pokemon-11.webp",
+    "thumb": "/heroes/pokemon-11-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-12": {
+    "card": "/heroes/pokemon-12.webp",
+    "thumb": "/heroes/pokemon-12-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-13": {
+    "card": "/heroes/pokemon-13.webp",
+    "thumb": "/heroes/pokemon-13-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-14": {
+    "card": "/heroes/pokemon-14.webp",
+    "thumb": "/heroes/pokemon-14-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-15": {
+    "card": "/heroes/pokemon-15.webp",
+    "thumb": "/heroes/pokemon-15-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-16": {
+    "card": "/heroes/pokemon-16.webp",
+    "thumb": "/heroes/pokemon-16-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-17": {
+    "card": "/heroes/pokemon-17.webp",
+    "thumb": "/heroes/pokemon-17-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-18": {
+    "card": "/heroes/pokemon-18.webp",
+    "thumb": "/heroes/pokemon-18-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-19": {
+    "card": "/heroes/pokemon-19.webp",
+    "thumb": "/heroes/pokemon-19-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-20": {
+    "card": "/heroes/pokemon-20.webp",
+    "thumb": "/heroes/pokemon-20-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-21": {
+    "card": "/heroes/pokemon-21.webp",
+    "thumb": "/heroes/pokemon-21-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-22": {
+    "card": "/heroes/pokemon-22.webp",
+    "thumb": "/heroes/pokemon-22-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-23": {
+    "card": "/heroes/pokemon-23.webp",
+    "thumb": "/heroes/pokemon-23-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-24": {
+    "card": "/heroes/pokemon-24.webp",
+    "thumb": "/heroes/pokemon-24-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-25": {
+    "card": "/heroes/pokemon-25.webp",
+    "thumb": "/heroes/pokemon-25-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-26": {
+    "card": "/heroes/pokemon-26.webp",
+    "thumb": "/heroes/pokemon-26-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-27": {
+    "card": "/heroes/pokemon-27.webp",
+    "thumb": "/heroes/pokemon-27-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-28": {
+    "card": "/heroes/pokemon-28.webp",
+    "thumb": "/heroes/pokemon-28-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-29": {
+    "card": "/heroes/pokemon-29.webp",
+    "thumb": "/heroes/pokemon-29-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-30": {
+    "card": "/heroes/pokemon-30.webp",
+    "thumb": "/heroes/pokemon-30-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-31": {
+    "card": "/heroes/pokemon-31.webp",
+    "thumb": "/heroes/pokemon-31-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-32": {
+    "card": "/heroes/pokemon-32.webp",
+    "thumb": "/heroes/pokemon-32-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-33": {
+    "card": "/heroes/pokemon-33.webp",
+    "thumb": "/heroes/pokemon-33-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-34": {
+    "card": "/heroes/pokemon-34.webp",
+    "thumb": "/heroes/pokemon-34-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-35": {
+    "card": "/heroes/pokemon-35.webp",
+    "thumb": "/heroes/pokemon-35-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-36": {
+    "card": "/heroes/pokemon-36.webp",
+    "thumb": "/heroes/pokemon-36-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-37": {
+    "card": "/heroes/pokemon-37.webp",
+    "thumb": "/heroes/pokemon-37-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-38": {
+    "card": "/heroes/pokemon-38.webp",
+    "thumb": "/heroes/pokemon-38-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-39": {
+    "card": "/heroes/pokemon-39.webp",
+    "thumb": "/heroes/pokemon-39-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-40": {
+    "card": "/heroes/pokemon-40.webp",
+    "thumb": "/heroes/pokemon-40-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-41": {
+    "card": "/heroes/pokemon-41.webp",
+    "thumb": "/heroes/pokemon-41-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-42": {
+    "card": "/heroes/pokemon-42.webp",
+    "thumb": "/heroes/pokemon-42-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-43": {
+    "card": "/heroes/pokemon-43.webp",
+    "thumb": "/heroes/pokemon-43-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-44": {
+    "card": "/heroes/pokemon-44.webp",
+    "thumb": "/heroes/pokemon-44-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-45": {
+    "card": "/heroes/pokemon-45.webp",
+    "thumb": "/heroes/pokemon-45-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-46": {
+    "card": "/heroes/pokemon-46.webp",
+    "thumb": "/heroes/pokemon-46-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-47": {
+    "card": "/heroes/pokemon-47.webp",
+    "thumb": "/heroes/pokemon-47-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-48": {
+    "card": "/heroes/pokemon-48.webp",
+    "thumb": "/heroes/pokemon-48-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-49": {
+    "card": "/heroes/pokemon-49.webp",
+    "thumb": "/heroes/pokemon-49-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-50": {
+    "card": "/heroes/pokemon-50.webp",
+    "thumb": "/heroes/pokemon-50-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-51": {
+    "card": "/heroes/pokemon-51.webp",
+    "thumb": "/heroes/pokemon-51-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-52": {
+    "card": "/heroes/pokemon-52.webp",
+    "thumb": "/heroes/pokemon-52-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-53": {
+    "card": "/heroes/pokemon-53.webp",
+    "thumb": "/heroes/pokemon-53-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-54": {
+    "card": "/heroes/pokemon-54.webp",
+    "thumb": "/heroes/pokemon-54-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-55": {
+    "card": "/heroes/pokemon-55.webp",
+    "thumb": "/heroes/pokemon-55-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-56": {
+    "card": "/heroes/pokemon-56.webp",
+    "thumb": "/heroes/pokemon-56-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-57": {
+    "card": "/heroes/pokemon-57.webp",
+    "thumb": "/heroes/pokemon-57-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-58": {
+    "card": "/heroes/pokemon-58.webp",
+    "thumb": "/heroes/pokemon-58-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-59": {
+    "card": "/heroes/pokemon-59.webp",
+    "thumb": "/heroes/pokemon-59-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-60": {
+    "card": "/heroes/pokemon-60.webp",
+    "thumb": "/heroes/pokemon-60-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-61": {
+    "card": "/heroes/pokemon-61.webp",
+    "thumb": "/heroes/pokemon-61-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-62": {
+    "card": "/heroes/pokemon-62.webp",
+    "thumb": "/heroes/pokemon-62-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-63": {
+    "card": "/heroes/pokemon-63.webp",
+    "thumb": "/heroes/pokemon-63-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-64": {
+    "card": "/heroes/pokemon-64.webp",
+    "thumb": "/heroes/pokemon-64-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-65": {
+    "card": "/heroes/pokemon-65.webp",
+    "thumb": "/heroes/pokemon-65-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-66": {
+    "card": "/heroes/pokemon-66.webp",
+    "thumb": "/heroes/pokemon-66-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-67": {
+    "card": "/heroes/pokemon-67.webp",
+    "thumb": "/heroes/pokemon-67-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-68": {
+    "card": "/heroes/pokemon-68.webp",
+    "thumb": "/heroes/pokemon-68-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-69": {
+    "card": "/heroes/pokemon-69.webp",
+    "thumb": "/heroes/pokemon-69-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-70": {
+    "card": "/heroes/pokemon-70.webp",
+    "thumb": "/heroes/pokemon-70-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-71": {
+    "card": "/heroes/pokemon-71.webp",
+    "thumb": "/heroes/pokemon-71-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-72": {
+    "card": "/heroes/pokemon-72.webp",
+    "thumb": "/heroes/pokemon-72-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-73": {
+    "card": "/heroes/pokemon-73.webp",
+    "thumb": "/heroes/pokemon-73-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-74": {
+    "card": "/heroes/pokemon-74.webp",
+    "thumb": "/heroes/pokemon-74-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-75": {
+    "card": "/heroes/pokemon-75.webp",
+    "thumb": "/heroes/pokemon-75-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-76": {
+    "card": "/heroes/pokemon-76.webp",
+    "thumb": "/heroes/pokemon-76-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-77": {
+    "card": "/heroes/pokemon-77.webp",
+    "thumb": "/heroes/pokemon-77-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-78": {
+    "card": "/heroes/pokemon-78.webp",
+    "thumb": "/heroes/pokemon-78-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-79": {
+    "card": "/heroes/pokemon-79.webp",
+    "thumb": "/heroes/pokemon-79-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-80": {
+    "card": "/heroes/pokemon-80.webp",
+    "thumb": "/heroes/pokemon-80-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-81": {
+    "card": "/heroes/pokemon-81.webp",
+    "thumb": "/heroes/pokemon-81-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-82": {
+    "card": "/heroes/pokemon-82.webp",
+    "thumb": "/heroes/pokemon-82-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-83": {
+    "card": "/heroes/pokemon-83.webp",
+    "thumb": "/heroes/pokemon-83-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-84": {
+    "card": "/heroes/pokemon-84.webp",
+    "thumb": "/heroes/pokemon-84-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-85": {
+    "card": "/heroes/pokemon-85.webp",
+    "thumb": "/heroes/pokemon-85-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-86": {
+    "card": "/heroes/pokemon-86.webp",
+    "thumb": "/heroes/pokemon-86-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-87": {
+    "card": "/heroes/pokemon-87.webp",
+    "thumb": "/heroes/pokemon-87-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-88": {
+    "card": "/heroes/pokemon-88.webp",
+    "thumb": "/heroes/pokemon-88-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-89": {
+    "card": "/heroes/pokemon-89.webp",
+    "thumb": "/heroes/pokemon-89-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-90": {
+    "card": "/heroes/pokemon-90.webp",
+    "thumb": "/heroes/pokemon-90-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-91": {
+    "card": "/heroes/pokemon-91.webp",
+    "thumb": "/heroes/pokemon-91-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-92": {
+    "card": "/heroes/pokemon-92.webp",
+    "thumb": "/heroes/pokemon-92-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-93": {
+    "card": "/heroes/pokemon-93.webp",
+    "thumb": "/heroes/pokemon-93-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-94": {
+    "card": "/heroes/pokemon-94.webp",
+    "thumb": "/heroes/pokemon-94-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-95": {
+    "card": "/heroes/pokemon-95.webp",
+    "thumb": "/heroes/pokemon-95-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-96": {
+    "card": "/heroes/pokemon-96.webp",
+    "thumb": "/heroes/pokemon-96-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-97": {
+    "card": "/heroes/pokemon-97.webp",
+    "thumb": "/heroes/pokemon-97-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-98": {
+    "card": "/heroes/pokemon-98.webp",
+    "thumb": "/heroes/pokemon-98-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-99": {
+    "card": "/heroes/pokemon-99.webp",
+    "thumb": "/heroes/pokemon-99-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-100": {
+    "card": "/heroes/pokemon-100.webp",
+    "thumb": "/heroes/pokemon-100-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-101": {
+    "card": "/heroes/pokemon-101.webp",
+    "thumb": "/heroes/pokemon-101-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-102": {
+    "card": "/heroes/pokemon-102.webp",
+    "thumb": "/heroes/pokemon-102-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-103": {
+    "card": "/heroes/pokemon-103.webp",
+    "thumb": "/heroes/pokemon-103-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-104": {
+    "card": "/heroes/pokemon-104.webp",
+    "thumb": "/heroes/pokemon-104-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-105": {
+    "card": "/heroes/pokemon-105.webp",
+    "thumb": "/heroes/pokemon-105-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-106": {
+    "card": "/heroes/pokemon-106.webp",
+    "thumb": "/heroes/pokemon-106-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-107": {
+    "card": "/heroes/pokemon-107.webp",
+    "thumb": "/heroes/pokemon-107-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-108": {
+    "card": "/heroes/pokemon-108.webp",
+    "thumb": "/heroes/pokemon-108-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-109": {
+    "card": "/heroes/pokemon-109.webp",
+    "thumb": "/heroes/pokemon-109-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-110": {
+    "card": "/heroes/pokemon-110.webp",
+    "thumb": "/heroes/pokemon-110-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-111": {
+    "card": "/heroes/pokemon-111.webp",
+    "thumb": "/heroes/pokemon-111-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-112": {
+    "card": "/heroes/pokemon-112.webp",
+    "thumb": "/heroes/pokemon-112-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-113": {
+    "card": "/heroes/pokemon-113.webp",
+    "thumb": "/heroes/pokemon-113-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-114": {
+    "card": "/heroes/pokemon-114.webp",
+    "thumb": "/heroes/pokemon-114-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-115": {
+    "card": "/heroes/pokemon-115.webp",
+    "thumb": "/heroes/pokemon-115-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-116": {
+    "card": "/heroes/pokemon-116.webp",
+    "thumb": "/heroes/pokemon-116-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-117": {
+    "card": "/heroes/pokemon-117.webp",
+    "thumb": "/heroes/pokemon-117-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-118": {
+    "card": "/heroes/pokemon-118.webp",
+    "thumb": "/heroes/pokemon-118-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-119": {
+    "card": "/heroes/pokemon-119.webp",
+    "thumb": "/heroes/pokemon-119-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-120": {
+    "card": "/heroes/pokemon-120.webp",
+    "thumb": "/heroes/pokemon-120-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-121": {
+    "card": "/heroes/pokemon-121.webp",
+    "thumb": "/heroes/pokemon-121-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-122": {
+    "card": "/heroes/pokemon-122.webp",
+    "thumb": "/heroes/pokemon-122-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-123": {
+    "card": "/heroes/pokemon-123.webp",
+    "thumb": "/heroes/pokemon-123-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-124": {
+    "card": "/heroes/pokemon-124.webp",
+    "thumb": "/heroes/pokemon-124-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-125": {
+    "card": "/heroes/pokemon-125.webp",
+    "thumb": "/heroes/pokemon-125-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-126": {
+    "card": "/heroes/pokemon-126.webp",
+    "thumb": "/heroes/pokemon-126-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-127": {
+    "card": "/heroes/pokemon-127.webp",
+    "thumb": "/heroes/pokemon-127-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-128": {
+    "card": "/heroes/pokemon-128.webp",
+    "thumb": "/heroes/pokemon-128-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-129": {
+    "card": "/heroes/pokemon-129.webp",
+    "thumb": "/heroes/pokemon-129-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-130": {
+    "card": "/heroes/pokemon-130.webp",
+    "thumb": "/heroes/pokemon-130-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-131": {
+    "card": "/heroes/pokemon-131.webp",
+    "thumb": "/heroes/pokemon-131-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-132": {
+    "card": "/heroes/pokemon-132.webp",
+    "thumb": "/heroes/pokemon-132-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-133": {
+    "card": "/heroes/pokemon-133.webp",
+    "thumb": "/heroes/pokemon-133-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-134": {
+    "card": "/heroes/pokemon-134.webp",
+    "thumb": "/heroes/pokemon-134-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-135": {
+    "card": "/heroes/pokemon-135.webp",
+    "thumb": "/heroes/pokemon-135-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-136": {
+    "card": "/heroes/pokemon-136.webp",
+    "thumb": "/heroes/pokemon-136-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-137": {
+    "card": "/heroes/pokemon-137.webp",
+    "thumb": "/heroes/pokemon-137-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-138": {
+    "card": "/heroes/pokemon-138.webp",
+    "thumb": "/heroes/pokemon-138-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-139": {
+    "card": "/heroes/pokemon-139.webp",
+    "thumb": "/heroes/pokemon-139-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-140": {
+    "card": "/heroes/pokemon-140.webp",
+    "thumb": "/heroes/pokemon-140-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-141": {
+    "card": "/heroes/pokemon-141.webp",
+    "thumb": "/heroes/pokemon-141-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-142": {
+    "card": "/heroes/pokemon-142.webp",
+    "thumb": "/heroes/pokemon-142-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-143": {
+    "card": "/heroes/pokemon-143.webp",
+    "thumb": "/heroes/pokemon-143-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-144": {
+    "card": "/heroes/pokemon-144.webp",
+    "thumb": "/heroes/pokemon-144-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-145": {
+    "card": "/heroes/pokemon-145.webp",
+    "thumb": "/heroes/pokemon-145-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-146": {
+    "card": "/heroes/pokemon-146.webp",
+    "thumb": "/heroes/pokemon-146-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-147": {
+    "card": "/heroes/pokemon-147.webp",
+    "thumb": "/heroes/pokemon-147-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-148": {
+    "card": "/heroes/pokemon-148.webp",
+    "thumb": "/heroes/pokemon-148-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-149": {
+    "card": "/heroes/pokemon-149.webp",
+    "thumb": "/heroes/pokemon-149-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-150": {
+    "card": "/heroes/pokemon-150.webp",
+    "thumb": "/heroes/pokemon-150-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-151": {
+    "card": "/heroes/pokemon-151.webp",
+    "thumb": "/heroes/pokemon-151-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-152": {
+    "card": "/heroes/pokemon-152.webp",
+    "thumb": "/heroes/pokemon-152-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-153": {
+    "card": "/heroes/pokemon-153.webp",
+    "thumb": "/heroes/pokemon-153-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-154": {
+    "card": "/heroes/pokemon-154.webp",
+    "thumb": "/heroes/pokemon-154-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-155": {
+    "card": "/heroes/pokemon-155.webp",
+    "thumb": "/heroes/pokemon-155-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-156": {
+    "card": "/heroes/pokemon-156.webp",
+    "thumb": "/heroes/pokemon-156-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-157": {
+    "card": "/heroes/pokemon-157.webp",
+    "thumb": "/heroes/pokemon-157-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-158": {
+    "card": "/heroes/pokemon-158.webp",
+    "thumb": "/heroes/pokemon-158-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-159": {
+    "card": "/heroes/pokemon-159.webp",
+    "thumb": "/heroes/pokemon-159-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-160": {
+    "card": "/heroes/pokemon-160.webp",
+    "thumb": "/heroes/pokemon-160-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-161": {
+    "card": "/heroes/pokemon-161.webp",
+    "thumb": "/heroes/pokemon-161-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-162": {
+    "card": "/heroes/pokemon-162.webp",
+    "thumb": "/heroes/pokemon-162-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-163": {
+    "card": "/heroes/pokemon-163.webp",
+    "thumb": "/heroes/pokemon-163-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-164": {
+    "card": "/heroes/pokemon-164.webp",
+    "thumb": "/heroes/pokemon-164-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-165": {
+    "card": "/heroes/pokemon-165.webp",
+    "thumb": "/heroes/pokemon-165-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-166": {
+    "card": "/heroes/pokemon-166.webp",
+    "thumb": "/heroes/pokemon-166-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-167": {
+    "card": "/heroes/pokemon-167.webp",
+    "thumb": "/heroes/pokemon-167-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-168": {
+    "card": "/heroes/pokemon-168.webp",
+    "thumb": "/heroes/pokemon-168-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-169": {
+    "card": "/heroes/pokemon-169.webp",
+    "thumb": "/heroes/pokemon-169-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-170": {
+    "card": "/heroes/pokemon-170.webp",
+    "thumb": "/heroes/pokemon-170-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-171": {
+    "card": "/heroes/pokemon-171.webp",
+    "thumb": "/heroes/pokemon-171-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-172": {
+    "card": "/heroes/pokemon-172.webp",
+    "thumb": "/heroes/pokemon-172-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-173": {
+    "card": "/heroes/pokemon-173.webp",
+    "thumb": "/heroes/pokemon-173-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-174": {
+    "card": "/heroes/pokemon-174.webp",
+    "thumb": "/heroes/pokemon-174-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-175": {
+    "card": "/heroes/pokemon-175.webp",
+    "thumb": "/heroes/pokemon-175-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-176": {
+    "card": "/heroes/pokemon-176.webp",
+    "thumb": "/heroes/pokemon-176-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-177": {
+    "card": "/heroes/pokemon-177.webp",
+    "thumb": "/heroes/pokemon-177-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-178": {
+    "card": "/heroes/pokemon-178.webp",
+    "thumb": "/heroes/pokemon-178-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-179": {
+    "card": "/heroes/pokemon-179.webp",
+    "thumb": "/heroes/pokemon-179-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-180": {
+    "card": "/heroes/pokemon-180.webp",
+    "thumb": "/heroes/pokemon-180-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-181": {
+    "card": "/heroes/pokemon-181.webp",
+    "thumb": "/heroes/pokemon-181-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-182": {
+    "card": "/heroes/pokemon-182.webp",
+    "thumb": "/heroes/pokemon-182-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-183": {
+    "card": "/heroes/pokemon-183.webp",
+    "thumb": "/heroes/pokemon-183-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-184": {
+    "card": "/heroes/pokemon-184.webp",
+    "thumb": "/heroes/pokemon-184-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-185": {
+    "card": "/heroes/pokemon-185.webp",
+    "thumb": "/heroes/pokemon-185-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-186": {
+    "card": "/heroes/pokemon-186.webp",
+    "thumb": "/heroes/pokemon-186-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-187": {
+    "card": "/heroes/pokemon-187.webp",
+    "thumb": "/heroes/pokemon-187-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-188": {
+    "card": "/heroes/pokemon-188.webp",
+    "thumb": "/heroes/pokemon-188-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-189": {
+    "card": "/heroes/pokemon-189.webp",
+    "thumb": "/heroes/pokemon-189-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-190": {
+    "card": "/heroes/pokemon-190.webp",
+    "thumb": "/heroes/pokemon-190-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-191": {
+    "card": "/heroes/pokemon-191.webp",
+    "thumb": "/heroes/pokemon-191-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-192": {
+    "card": "/heroes/pokemon-192.webp",
+    "thumb": "/heroes/pokemon-192-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-193": {
+    "card": "/heroes/pokemon-193.webp",
+    "thumb": "/heroes/pokemon-193-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-194": {
+    "card": "/heroes/pokemon-194.webp",
+    "thumb": "/heroes/pokemon-194-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-195": {
+    "card": "/heroes/pokemon-195.webp",
+    "thumb": "/heroes/pokemon-195-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-196": {
+    "card": "/heroes/pokemon-196.webp",
+    "thumb": "/heroes/pokemon-196-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-197": {
+    "card": "/heroes/pokemon-197.webp",
+    "thumb": "/heroes/pokemon-197-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-198": {
+    "card": "/heroes/pokemon-198.webp",
+    "thumb": "/heroes/pokemon-198-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-199": {
+    "card": "/heroes/pokemon-199.webp",
+    "thumb": "/heroes/pokemon-199-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "pokemon-200": {
+    "card": "/heroes/pokemon-200.webp",
+    "thumb": "/heroes/pokemon-200-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-goku": {
+    "card": "/heroes/db-goku.webp",
+    "thumb": "/heroes/db-goku-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-vegeta": {
+    "card": "/heroes/db-vegeta.webp",
+    "thumb": "/heroes/db-vegeta-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-gohan": {
+    "card": "/heroes/db-gohan.webp",
+    "thumb": "/heroes/db-gohan-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-piccolo": {
+    "card": "/heroes/db-piccolo.webp",
+    "thumb": "/heroes/db-piccolo-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-future-trunks": {
+    "card": "/heroes/db-kid-trunks.webp",
+    "thumb": "/heroes/mapped-thumbs/db-future-trunks.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-frieza": {
+    "card": "/heroes/db-frieza.webp",
+    "thumb": "/heroes/db-frieza-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-cell": {
+    "card": "/heroes/cell.webp",
+    "thumb": "/heroes/mapped-thumbs/db-cell.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-broly": {
+    "card": "/heroes/db-broly.webp",
+    "thumb": "/heroes/db-broly-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-jiren": {
+    "card": "/heroes/db-jiren.webp",
+    "thumb": "/heroes/db-jiren-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-beerus": {
+    "card": "/heroes/beerus.webp",
+    "thumb": "/heroes/mapped-thumbs/db-beerus.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-whis": {
+    "card": "/heroes/db-whis.webp",
+    "thumb": "/heroes/db-whis-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-krillin": {
+    "card": "/heroes/db-krillin.webp",
+    "thumb": "/heroes/db-krillin-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-tien": {
+    "card": "/heroes/tien-shinhan.webp",
+    "thumb": "/heroes/mapped-thumbs/db-tien.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-yamcha": {
+    "card": "/heroes/db-yamcha.webp",
+    "thumb": "/heroes/db-yamcha-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-roshi": {
+    "card": "/heroes/db-roshi.webp",
+    "thumb": "/heroes/db-roshi-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-chiaotzu": {
+    "card": "/heroes/chiaotzu.webp",
+    "thumb": "/heroes/mapped-thumbs/db-chiaotzu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-hit": {
+    "card": "/heroes/hit.webp",
+    "thumb": "/heroes/mapped-thumbs/db-hit.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-goku-black": {
+    "card": "/heroes/goku-black.webp",
+    "thumb": "/heroes/mapped-thumbs/db-goku-black.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-zamasu": {
+    "card": "/heroes/fused-zamasu.webp",
+    "thumb": "/heroes/mapped-thumbs/db-zamasu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-kid-buu": {
+    "card": "/heroes/kid-buu.webp",
+    "thumb": "/heroes/mapped-thumbs/db-kid-buu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-super-buu": {
+    "card": "/heroes/super-buu.webp",
+    "thumb": "/heroes/mapped-thumbs/db-super-buu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-fat-buu": {
+    "card": "/heroes/db-fat-buu.webp",
+    "thumb": "/heroes/db-fat-buu-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-android-18": {
+    "card": "/heroes/db-android-18.webp",
+    "thumb": "/heroes/db-android-18-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-android-17": {
+    "card": "/heroes/db-android-17.webp",
+    "thumb": "/heroes/db-android-17-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-android-16": {
+    "card": "/heroes/db-android-16.webp",
+    "thumb": "/heroes/db-android-16-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-goten": {
+    "card": "/heroes/db-goten.webp",
+    "thumb": "/heroes/db-goten-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-kid-trunks": {
+    "card": "/heroes/db-future-trunks.webp",
+    "thumb": "/heroes/mapped-thumbs/db-kid-trunks.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-gotenks": {
+    "card": "/heroes/db-gotenks.webp",
+    "thumb": "/heroes/db-gotenks-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-vegito": {
+    "card": "/heroes/vegito.webp",
+    "thumb": "/heroes/mapped-thumbs/db-vegito.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-gogeta": {
+    "card": "/heroes/db-gogeta.webp",
+    "thumb": "/heroes/db-gogeta-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-bardock": {
+    "card": "/heroes/db-bardock.webp",
+    "thumb": "/heroes/db-bardock-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-raditz": {
+    "card": "/heroes/db-raditz.webp",
+    "thumb": "/heroes/db-raditz-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-nappa": {
+    "card": "/heroes/db-nappa.webp",
+    "thumb": "/heroes/db-nappa-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-ginyu": {
+    "card": "/heroes/db-ginyu.webp",
+    "thumb": "/heroes/db-ginyu-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-recoome": {
+    "card": "/heroes/db-recoome.webp",
+    "thumb": "/heroes/db-recoome-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-burter": {
+    "card": "/heroes/db-burter.webp",
+    "thumb": "/heroes/db-burter-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-jeice": {
+    "card": "/heroes/db-jeice.webp",
+    "thumb": "/heroes/db-jeice-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-cooler": {
+    "card": "/heroes/db-cooler.webp",
+    "thumb": "/heroes/db-cooler-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-toppo": {
+    "card": "/heroes/db-toppo.webp",
+    "thumb": "/heroes/db-toppo-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-dyspo": {
+    "card": "/heroes/db-dyspo.webp",
+    "thumb": "/heroes/db-dyspo-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-kefla": {
+    "card": "/heroes/kefla.webp",
+    "thumb": "/heroes/mapped-thumbs/db-kefla.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-cabba": {
+    "card": "/heroes/db-cabba.webp",
+    "thumb": "/heroes/db-cabba-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-caulifla": {
+    "card": "/heroes/db-caulifla.webp",
+    "thumb": "/heroes/db-caulifla-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-kale": {
+    "card": "/heroes/db-kale.webp",
+    "thumb": "/heroes/db-kale-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-frost": {
+    "card": "/heroes/frost.webp",
+    "thumb": "/heroes/mapped-thumbs/db-frost.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-gamma-1": {
+    "card": "/heroes/db-gamma-1.webp",
+    "thumb": "/heroes/db-gamma-1-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-gamma-2": {
+    "card": "/heroes/db-gamma-2.webp",
+    "thumb": "/heroes/db-gamma-2-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-beast-gohan": {
+    "card": "/heroes/gohan-beast.webp",
+    "thumb": "/heroes/mapped-thumbs/db-beast-gohan.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-orange-piccolo": {
+    "card": "/heroes/piccolo-orange.webp",
+    "thumb": "/heroes/mapped-thumbs/db-orange-piccolo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-moro": {
+    "card": "/heroes/moro.webp",
+    "thumb": "/heroes/mapped-thumbs/db-moro.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-granolah": {
+    "card": "/heroes/granolah.webp",
+    "thumb": "/heroes/mapped-thumbs/db-granolah.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-janemba": {
+    "card": "/heroes/janemba.webp",
+    "thumb": "/heroes/mapped-thumbs/db-janemba.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-dabura": {
+    "card": "/heroes/db-dabura.webp",
+    "thumb": "/heroes/db-dabura-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-videl": {
+    "card": "/heroes/db-videl.webp",
+    "thumb": "/heroes/db-videl-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-mr-satan": {
+    "card": "/heroes/db-mr-satan.webp",
+    "thumb": "/heroes/db-mr-satan-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-supreme-kai": {
+    "card": "/heroes/shin-supreme-kai.webp",
+    "thumb": "/heroes/mapped-thumbs/db-supreme-kai.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-zarbon": {
+    "card": "/heroes/db-zarbon.webp",
+    "thumb": "/heroes/db-zarbon-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-dodoria": {
+    "card": "/heroes/db-dodoria.webp",
+    "thumb": "/heroes/db-dodoria-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-king-cold": {
+    "card": "/heroes/db-king-cold.webp",
+    "thumb": "/heroes/db-king-cold-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-pan": {
+    "card": "/heroes/pan.png",
+    "thumb": "/heroes/mapped-thumbs/db-pan.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-bulma": {
+    "card": "/heroes/db-bulma.webp",
+    "thumb": "/heroes/db-bulma-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-chi-chi": {
+    "card": "/heroes/db-chi-chi.webp",
+    "thumb": "/heroes/db-chi-chi-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "db-champa": {
+    "card": "/heroes/champa.webp",
+    "thumb": "/heroes/mapped-thumbs/db-champa.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-vados": {
+    "card": "/heroes/vados.webp",
+    "thumb": "/heroes/mapped-thumbs/db-vados.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-cabba-ssj": {
+    "card": "/heroes/ribrianne.jpg",
+    "thumb": "/heroes/mapped-thumbs/db-cabba-ssj.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-anilaza": {
+    "card": "/heroes/anilaza.webp",
+    "thumb": "/heroes/mapped-thumbs/db-anilaza.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-cell-max": {
+    "card": "/heroes/cell-max.webp",
+    "thumb": "/heroes/mapped-thumbs/db-cell-max.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-gas": {
+    "card": "/heroes/gas.webp",
+    "thumb": "/heroes/mapped-thumbs/db-gas.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-uub": {
+    "card": "/heroes/uub.webp",
+    "thumb": "/heroes/mapped-thumbs/db-uub.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "db-tapion": {
+    "card": "/heroes/tapion.webp",
+    "thumb": "/heroes/mapped-thumbs/db-tapion.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-naruto": {
+    "card": "/heroes/naruto-naruto.webp",
+    "thumb": "/heroes/naruto-naruto-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-sasuke": {
+    "card": "/heroes/naruto-sasuke.webp",
+    "thumb": "/heroes/naruto-sasuke-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-sakura": {
+    "card": "/heroes/sakura-haruno.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-sakura.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kakashi": {
+    "card": "/heroes/naruto-kakashi.webp",
+    "thumb": "/heroes/naruto-kakashi-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-itachi": {
+    "card": "/heroes/naruto-itachi.webp",
+    "thumb": "/heroes/naruto-itachi-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-madara": {
+    "card": "/heroes/madara-uchiha.jpg",
+    "thumb": "/heroes/mapped-thumbs/naruto-madara.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-obito": {
+    "card": "/heroes/obito-uchiha.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-obito.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-minato": {
+    "card": "/heroes/minato-namikaze.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-minato.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-jiraiya": {
+    "card": "/heroes/jiraiya.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-jiraiya.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-pain": {
+    "card": "/heroes/pain-nagato.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-pain.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-gaara": {
+    "card": "/heroes/gaara.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-gaara.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-rock-lee": {
+    "card": "/heroes/rock-lee.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-rock-lee.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-might-guy": {
+    "card": "/heroes/naruto-might-guy.webp",
+    "thumb": "/heroes/naruto-might-guy-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-hashirama": {
+    "card": "/heroes/naruto-hashirama.webp",
+    "thumb": "/heroes/naruto-hashirama-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-tobirama": {
+    "card": "/heroes/naruto-tobirama.webp",
+    "thumb": "/heroes/naruto-tobirama-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-hiruzen": {
+    "card": "/heroes/naruto-hiruzen.webp",
+    "thumb": "/heroes/naruto-hiruzen-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-tsunade": {
+    "card": "/heroes/naruto-tsunade.webp",
+    "thumb": "/heroes/naruto-tsunade-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-orochimaru": {
+    "card": "/heroes/naruto-orochimaru.webp",
+    "thumb": "/heroes/naruto-orochimaru-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-shikamaru": {
+    "card": "/heroes/naruto-shikamaru.webp",
+    "thumb": "/heroes/naruto-shikamaru-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-hinata": {
+    "card": "/heroes/hinata-hyuga.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-hinata.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-neji": {
+    "card": "/heroes/neji-hyuga.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-neji.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-ino": {
+    "card": "/heroes/naruto-ino.webp",
+    "thumb": "/heroes/naruto-ino-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-choji": {
+    "card": "/heroes/choji-akimichi.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-choji.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kiba": {
+    "card": "/heroes/naruto-kiba.webp",
+    "thumb": "/heroes/naruto-kiba-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-shino": {
+    "card": "/heroes/naruto-shino.webp",
+    "thumb": "/heroes/naruto-shino-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-tenten": {
+    "card": "/heroes/naruto-tenten.webp",
+    "thumb": "/heroes/naruto-tenten-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-killer-bee": {
+    "card": "/heroes/naruto-killer-bee.webp",
+    "thumb": "/heroes/naruto-killer-bee-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-raikage": {
+    "card": "/heroes/ay-fourth-raikage.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-raikage.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-mei": {
+    "card": "/heroes/naruto-mei.webp",
+    "thumb": "/heroes/naruto-mei-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-onoki": {
+    "card": "/heroes/onoki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-onoki.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kaguya": {
+    "card": "/heroes/kaguya-otsutsuki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-kaguya.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kisame": {
+    "card": "/heroes/kisame-hoshigaki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-kisame.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-konan": {
+    "card": "/heroes/konan.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-konan.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-deidara": {
+    "card": "/heroes/naruto-deidara.webp",
+    "thumb": "/heroes/naruto-deidara-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-sasori": {
+    "card": "/heroes/naruto-sasori.webp",
+    "thumb": "/heroes/naruto-sasori-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-hidan": {
+    "card": "/heroes/naruto-hidan.webp",
+    "thumb": "/heroes/naruto-hidan-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-kakuzu": {
+    "card": "/heroes/naruto-kakuzu.webp",
+    "thumb": "/heroes/naruto-kakuzu-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-zabuza": {
+    "card": "/heroes/naruto-zabuza.webp",
+    "thumb": "/heroes/naruto-zabuza-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-haku": {
+    "card": "/heroes/naruto-haku.webp",
+    "thumb": "/heroes/naruto-haku-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-shisui": {
+    "card": "/heroes/naruto-shisui.webp",
+    "thumb": "/heroes/naruto-shisui-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-kabuto": {
+    "card": "/heroes/naruto-kabuto.webp",
+    "thumb": "/heroes/naruto-kabuto-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-danzo": {
+    "card": "/heroes/danzo-shimura.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-danzo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-asuma": {
+    "card": "/heroes/naruto-asuma.webp",
+    "thumb": "/heroes/naruto-asuma-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-yamato": {
+    "card": "/heroes/naruto-yamato.webp",
+    "thumb": "/heroes/naruto-yamato-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-sai": {
+    "card": "/heroes/sai.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-sai.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kankuro": {
+    "card": "/heroes/naruto-kankuro.webp",
+    "thumb": "/heroes/naruto-kankuro-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-temari": {
+    "card": "/heroes/naruto-temari.webp",
+    "thumb": "/heroes/naruto-temari-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-suigetsu": {
+    "card": "/heroes/suigetsu-hozuki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-suigetsu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-jugo": {
+    "card": "/heroes/Jugo.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-jugo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-karin": {
+    "card": "/heroes/naruto-karin.webp",
+    "thumb": "/heroes/naruto-karin-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-darui": {
+    "card": "/heroes/naruto-darui.webp",
+    "thumb": "/heroes/naruto-darui-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-mifune": {
+    "card": "/heroes/naruto-mifune.webp",
+    "thumb": "/heroes/naruto-mifune-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-kimimaro": {
+    "card": "/heroes/naruto-kimimaro.webp",
+    "thumb": "/heroes/naruto-kimimaro-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-chiyo": {
+    "card": "/heroes/lady-chiyo.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-chiyo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-hanzo": {
+    "card": "/heroes/naruto-hanzo.webp",
+    "thumb": "/heroes/naruto-hanzo-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-mu": {
+    "card": "/heroes/mu.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-mu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-gengetsu": {
+    "card": "/heroes/gengetsu-hozuki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-gengetsu.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-iruka": {
+    "card": "/heroes/naruto-iruka.webp",
+    "thumb": "/heroes/naruto-iruka-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-konohamaru": {
+    "card": "/heroes/naruto-konohamaru.webp",
+    "thumb": "/heroes/naruto-konohamaru-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-kushina": {
+    "card": "/heroes/naruto-kushina.webp",
+    "thumb": "/heroes/naruto-kushina-thumb.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "Local licensed asset"
+  },
+  "naruto-killer-a": {
+    "card": "/heroes/kurama-nine-tails.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-killer-a.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-shukaku": {
+    "card": "/heroes/shukaku-one-tail.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-shukaku.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kurenai": {
+    "card": "/heroes/kurenai-yuhi.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-kurenai.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-anko": {
+    "card": "/heroes/anko-mitarashi.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-anko.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-genma": {
+    "card": "/heroes/genma-shiranui.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-genma.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-tayuya": {
+    "card": "/heroes/tayuya.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-tayuya.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-kidomaru": {
+    "card": "/heroes/kidomaru.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-kidomaru.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-sakon": {
+    "card": "/heroes/sakon-and-ukon.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-sakon.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-jiroubo": {
+    "card": "/heroes/jirobo.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-jiroubo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "naruto-indras": {
+    "card": "/heroes/indra-otsutsuki.webp",
+    "thumb": "/heroes/mapped-thumbs/naruto-indras.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-heatblast": {
+    "card": "/heroes/heatblast.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-heatblast.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-four-arms": {
+    "card": "/heroes/four-arms.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-four-arms.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-xlr8": {
+    "card": "/heroes/XLR8.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-xlr8.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-diamondhead": {
+    "card": "/heroes/diamondhead.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-diamondhead.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-grey-matter": {
+    "card": "/heroes/grey-matter.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-grey-matter.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-stinkfly": {
+    "card": "/heroes/stinkfly.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-stinkfly.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ripjaws": {
+    "card": "/heroes/ripjaws.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ripjaws.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-upgrade": {
+    "card": "/heroes/upgrade.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-upgrade.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ghostfreak": {
+    "card": "/heroes/ghostfreak.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ghostfreak.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-wildmutt": {
+    "card": "/heroes/wildmutt.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-wildmutt.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-cannonbolt": {
+    "card": "/heroes/Cannonbolt.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-cannonbolt.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-wildvine": {
+    "card": "/heroes/wildvine.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-wildvine.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-blitzwolfer": {
+    "card": "/heroes/blitzwolfer.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-blitzwolfer.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-snare-oh": {
+    "card": "/heroes/snare-oh.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-snare-oh.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-frankenstrike": {
+    "card": "/heroes/frankenstrike.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-frankenstrike.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-upchuck": {
+    "card": "/heroes/upchuck.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-upchuck.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ditto": {
+    "card": "/heroes/ditto.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ditto.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-eye-guy": {
+    "card": "/heroes/eye-guy.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-eye-guy.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-way-big": {
+    "card": "/heroes/way-big.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-way-big.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-arcticguana": {
+    "card": "/heroes/arctiguana.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-arcticguana.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-swampfire": {
+    "card": "/heroes/swampfire.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-swampfire.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-echo-echo": {
+    "card": "/heroes/echo-echo.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-echo-echo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-humungousaur": {
+    "card": "/heroes/humungousaur.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-humungousaur.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-jetray": {
+    "card": "/heroes/jetray.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-jetray.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-big-chill": {
+    "card": "/heroes/big-chill.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-big-chill.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-chromastone": {
+    "card": "/heroes/chromastone.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-chromastone.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-brainstorm": {
+    "card": "/heroes/brainstorm.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-brainstorm.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-spidermonkey": {
+    "card": "/heroes/spidermonkey.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-spidermonkey.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-goop": {
+    "card": "/heroes/goop.png",
+    "thumb": "/heroes/mapped-thumbs/ben10-goop.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-alien-x": {
+    "card": "/heroes/alien-x.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-alien-x.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-lodestar": {
+    "card": "/heroes/lodestar.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-lodestar.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-rath": {
+    "card": "/heroes/rath.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-rath.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-nanomech": {
+    "card": "/heroes/nanomech.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-nanomech.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-water-hazard": {
+    "card": "/heroes/water-hazard.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-water-hazard.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ampfibian": {
+    "card": "/heroes/ampfibian.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ampfibian.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-armodrillo": {
+    "card": "/heroes/armodrillo.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-armodrillo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-terraspin": {
+    "card": "/heroes/terraspin.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-terraspin.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-nrg": {
+    "card": "/heroes/nrg.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-nrg.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-clockwork": {
+    "card": "/heroes/clockwork.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-clockwork.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ultimate-humungousaur": {
+    "card": "/heroes/ultimate-humungousaur.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ultimate-humungousaur.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ultimate-echo-echo": {
+    "card": "/heroes/ultimate-echo-echo.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ultimate-echo-echo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-ultimate-swampfire": {
+    "card": "/heroes/ultimate-swampfire.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-ultimate-swampfire.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-kevin-levin": {
+    "card": "/heroes/kevin-levin.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-kevin-levin.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-gwen-tennyson": {
+    "card": "/heroes/gwen-tennyson.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-gwen-tennyson.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-max-tennyson": {
+    "card": "/heroes/grandpa-max.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-max-tennyson.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-vilgax": {
+    "card": "/heroes/vilgax.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-vilgax.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-aggregor": {
+    "card": "/heroes/aggregor.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-aggregor.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-charmcaster": {
+    "card": "/heroes/charmcaster.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-charmcaster.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-tetrax": {
+    "card": "/heroes/tetrax-shard.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-tetrax.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-azmuth": {
+    "card": "/heroes/azmuth.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-azmuth.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-feedback": {
+    "card": "/heroes/feedback.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-feedback.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-gravattack": {
+    "card": "/heroes/gravattack.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-gravattack.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-atomix": {
+    "card": "/heroes/atomix.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-atomix.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-whampire": {
+    "card": "/heroes/whampire.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-whampire.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-bloxx": {
+    "card": "/heroes/Bloxx.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-bloxx.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-shocksquatch": {
+    "card": "/heroes/shocksquatch.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-shocksquatch.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-crashhopper": {
+    "card": "/heroes/crashhopper.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-crashhopper.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-kickin-hawk": {
+    "card": "/heroes/kickin-hawk.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-kickin-hawk.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-astodactyl": {
+    "card": "/heroes/astrodactyl.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-astodactyl.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-bullfrag": {
+    "card": "/heroes/bullfrag.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-bullfrag.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-gutrot": {
+    "card": "/heroes/gutrot.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-gutrot.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-toepick": {
+    "card": "/heroes/toepick.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-toepick.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-juryrigg": {
+    "card": "/heroes/jury-rigg.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-juryrigg.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-eatle": {
+    "card": "/heroes/eatle.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-eatle.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-fasttrack": {
+    "card": "/heroes/fasttrack.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-fasttrack.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-chamalien": {
+    "card": "/heroes/chamalien.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-chamalien.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-albedo": {
+    "card": "/heroes/albedo.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-albedo.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-malware": {
+    "card": "/heroes/malware.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-malware.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-zs-skayr": {
+    "card": "/heroes/zs-skayr.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-zs-skayr.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  },
+  "ben10-maltruant": {
+    "card": "/heroes/maltruant.webp",
+    "thumb": "/heroes/mapped-thumbs/ben10-maltruant.webp",
+    "focalPoint": "center 20%",
+    "source": "local",
+    "credit": "User-supplied portrait"
+  }
+}

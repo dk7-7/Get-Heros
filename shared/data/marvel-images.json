@@ -1,0 +1,370 @@
+{
+  "hulk": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/332-hulk.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "iron-man": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/346-iron-man.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "thor": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/664-thunderstrike.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "spider-man": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/620-spider-man.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "thanos": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/655-thanos.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "doctor-strange": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/226-doctor-strange.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "black-widow": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/107-black-widow.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "scarlet-witch": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/579-scarlet-witch.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "captain-america": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/149-captain-america.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "loki": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/414-loki.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-wolverine": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/452-mimic.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-deadpool": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/213-deadpool.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-black-panther": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/106-black-panther.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-captain-marvel": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/156-captain-marvel.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-ant-man": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/30-ant-man.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-wasp": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/708-wasp.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-hawkeye": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/141-bullseye.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-vision": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/697-vision.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-falcon": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/251-falcon.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-winter-soldier": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/714-winter-soldier.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-war-machine": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/703-war-machine.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-star-lord": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/458-mister-knife.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-gamora": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/275-gamora.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-drax": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/660-thor-girl.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-rocket": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/566-rocket-raccoon.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-groot": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/303-groot.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-mantis": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/431-mantis.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-nebula": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/487-nebula.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-daredevil": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/141-bullseye.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-punisher": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/141-bullseye.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-luke-cage": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/416-luke-cage.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-iron-fist": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/345-iron-fist.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-jessica-jones": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/361-jessica-jones.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-moon-knight": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/470-moon-knight.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-blade": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/112-blade.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-ghost-rider": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/280-ghost-rider.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-venom": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/225-doctor-octopus.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-carnage": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/162-carnage.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-green-goblin": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/299-green-goblin.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-doc-ock": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/225-doctor-octopus.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-mysterio": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/479-mysterio.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-electro": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/237-electro.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-sandman": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/572-sandman.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-kraven": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/395-kraven-the-hunter.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-kingpin": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/391-kingpin.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-spider-gwen": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/619-spider-gwen.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-cyclops": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/196-cyclops.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-jean-grey": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/356-jean-grey.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-storm": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/241-emma-frost.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-beast": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/75-beast.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-iceman": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/339-iceman.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-rogue": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/567-rogue.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-gambit": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/274-gambit.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-nightcrawler": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/490-nightcrawler.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-colossus": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/185-colossus.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-psylocke": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/529-psylocke.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-cable": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/145-cable.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-professor-x": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/171-changeling.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-magneto": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/423-magneto.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-mystique": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/480-mystique.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-juggernaut": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/374-juggernaut.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-apocalypse": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/35-apocalypse.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-mr-sinister": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/460-mister-sinister.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-sabretooth": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/570-sabretooth.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-emma-frost": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/241-emma-frost.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-reed-richards": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/456-mister-fantastic.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-invisible-woman": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/344-invisible-woman.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-human-torch": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/333-human-torch.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-thing": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/658-thing.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-doctor-doom": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/222-doctor-doom.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-silver-surfer": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/598-silver-surfer.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-galactus": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/273-galactus.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-kang": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/379-kang.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-ultron": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/680-ultron.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-red-skull": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/550-red-skull.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-hela": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/321-hela.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-odin": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/498-odin.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-namor": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/481-namor.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-she-hulk": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/589-she-hulk.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-red-hulk": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/547-red-hulk.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-ms-marvel": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/590-she-thing.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-shang-chi": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/587-shang-chi.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-wong": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/226-doctor-strange.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-nick-fury": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/489-nick-fury.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-abomination": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/4-abomination.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-taskmaster": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/653-taskmaster.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-bullseye": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/141-bullseye.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-elektra": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/238-elektra.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-sentry": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/583-sentry.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-beta-ray-bill": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/79-beta-ray-bill.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-nova": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/496-nova.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  },
+  "marvel-adam-warlock": {
+    "imageUrl": "https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/lg/705-warlock.jpg",
+    "imageCredit": "Superhero API (akabab/superhero-api)"
+  }
+}
