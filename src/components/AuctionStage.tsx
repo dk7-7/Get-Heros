@@ -311,7 +311,6 @@ export function AuctionStage({
   const heroEntry = getHeroImage(auction.currentHero.id, auction.currentHero.imageUrl);
   const showHeroImg = Boolean(heroEntry.card) && !heroImgFailed;
 
-  const feedLines = snapshot.feed.slice(0, 3);
   const slotsCount = snapshot.settings.slotsPerPlayer;
   const squadColsClass =
     slotsCount > 5
@@ -753,10 +752,10 @@ export function AuctionStage({
           aria-label="Auction Command Rail"
           className="flex shrink-0 flex-col gap-2 overflow-visible lg:min-h-0 lg:overflow-hidden xl:gap-4"
         >
-          {/* 1. UNIFIED GLASS BID & TIMER DOCK */}
+          {/* 2. UNIFIED GLASS BID & TIMER DOCK (bottom on desktop, top of rail on mobile) */}
           <section
             aria-label="Bidding Controls"
-            className="glass-dock order-1 flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/15 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.42)] lg:order-1 lg:p-3.5"
+            className="glass-dock order-1 flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/15 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.42)] lg:order-2 lg:p-3.5"
           >
             <div className="grid grid-cols-[1fr_auto_auto] items-end gap-2 lg:gap-4">
               <div className="flex min-w-0 flex-col gap-0.5">
@@ -1014,10 +1013,10 @@ export function AuctionStage({
             </div>
           </section>
 
-          {/* 2. COMPACT PLAYERS TABLE (Desktop only — solid #151922, internal scroll if > 6) */}
+          {/* 1. COMPACT PLAYERS TABLE (Desktop top of right rail — solid #151922, internal scroll if > 6) */}
           <section
             aria-label="Players"
-            className="order-2 hidden shrink-0 flex-col gap-1.5 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:flex xl:p-4"
+            className="order-2 hidden shrink-0 flex-col gap-1.5 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:order-1 lg:flex lg:min-h-0 lg:flex-1 xl:p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
@@ -1098,35 +1097,6 @@ export function AuctionStage({
             </div>
           </section>
 
-          {/* 3. LIVE FEED (Strictly capped at 3 lines) */}
-          <section
-            aria-label="Live Feed"
-            className="order-3 flex shrink-0 flex-col justify-between gap-1 rounded-[12px] border border-white/10 bg-[#151922] px-2 py-1.5 lg:order-4 lg:min-h-0 lg:flex-1 lg:p-3 xl:p-4"
-          >
-            <div className="hidden items-center justify-between lg:flex">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
-                Live Feed
-              </span>
-            </div>
-            <div className="flex flex-1 flex-col justify-center gap-0.5 lg:gap-1.5">
-              {feedLines.length === 0 ? (
-                <div className="truncate text-[12px] text-[#A3ABBA] lg:text-[14px]">
-                  Waiting for bids...
-                </div>
-              ) : (
-                feedLines.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className={`truncate text-[12px] leading-snug lg:text-[14px] ${
-                      idx === 0 ? 'font-semibold text-[#F4F6FA]' : 'text-[#A3ABBA]'
-                    }`}
-                  >
-                    {item.text}
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
         </aside>
       </main>
 
