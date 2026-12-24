@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: hero-drafts
+    name: get-heros
     runtime: node
     plan: free
     buildCommand: npm install && npm run build

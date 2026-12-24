@@ -225,7 +225,7 @@ export default function App() {
                   onClick={() => navigate('home')}
                   className="font-display inline-flex min-h-[44px] shrink-0 items-center text-[24px] leading-none tracking-wide text-[#F4F6FA] sm:order-1 sm:text-[28px]"
                 >
-                  HERO&nbsp;<span className="text-[#D62F35]">DRAFTS</span>
+                  GET&nbsp;<span className="text-[#D62F35]">HEROS</span>
                 </button>
 
                 <div className="flex shrink-0 items-center gap-2 sm:order-3">
@@ -489,7 +489,7 @@ export default function App() {
             <div className="space-y-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-6">
               <h1 className="font-display text-[40px] leading-none text-[#F4F6FA]">ABOUT</h1>
               <p className="text-[16px] text-[#A3ABBA]">
-                Hero Drafts features real-time Socket.IO multiplayer rooms (2–10 players) across
+                Get Heros features real-time Socket.IO multiplayer rooms (2–10 players) across
                 <strong className="text-[#F4F6FA]"> {HEROES.length} cards in {ALL_UNIVERSES.length} collections</strong>. Packs,
                 Collection, Hero Draft, Duel 1v1, and Heroedle share the same roster.
               </p>

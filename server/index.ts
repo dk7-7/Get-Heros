@@ -134,6 +134,6 @@ const PORT = Number(process.env.PORT ?? 3001);
 const { httpServer } = createAppServer();
 httpServer.listen(PORT, () => {
   console.log(
-    `Hero Drafts server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
+    `Get Heros server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
   );
 });
