@@ -227,12 +227,15 @@ export function validateBid(params: {
 /**
  * If a valid bid lands with less than 5s remaining, reset remaining time to 5s.
  */
-export function computeUpdatedEndsAt(nowMs: number, currentEndsAt: number): number {
-  const remaining = currentEndsAt - nowMs;
-  if (remaining < BID_RESET_THRESHOLD_MS) {
-    return nowMs + BID_RESET_TO_MS;
-  }
-  return currentEndsAt;
+/**
+ * Every valid bid resets the countdown back to the room's initial timer duration.
+ */
+export function computeUpdatedEndsAt(
+  nowMs: number,
+  _currentEndsAt: number,
+  timerDurationMs: number = BID_RESET_TO_MS
+): number {
+  return nowMs + timerDurationMs;
 }
 
 export function shouldCloseLotEarly(

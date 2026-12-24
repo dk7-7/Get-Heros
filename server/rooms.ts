@@ -671,7 +671,11 @@ export class RoomManager {
     }
 
     if (room.settings.timerEnabled) {
-      const newEndsAt = computeUpdatedEndsAt(now, room.auction.endsAt);
+      const newEndsAt = computeUpdatedEndsAt(
+        now,
+        room.auction.endsAt,
+        room.auction.timerDurationMs
+      );
       if (newEndsAt !== room.auction.endsAt) {
         room.auction.endsAt = newEndsAt;
         this.scheduleLotTimer(room);

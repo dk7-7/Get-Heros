@@ -107,16 +107,11 @@ describe('Budget & bid limits', () => {
 });
 
 describe('Timer reset rule', () => {
-  it('resets timer to 5s when bid lands with < 5s left', () => {
+  it('resets timer back to initial room duration after every bid', () => {
     const now = 10_000;
-    expect(computeUpdatedEndsAt(now, now + 3_000)).toBe(now + BID_RESET_TO_MS);
-    expect(computeUpdatedEndsAt(now, now + 4_999)).toBe(now + BID_RESET_TO_MS);
-  });
-
-  it('keeps timer unchanged when >= 5s remain', () => {
-    const now = 10_000;
-    expect(computeUpdatedEndsAt(now, now + 5_000)).toBe(now + 5_000);
-    expect(computeUpdatedEndsAt(now, now + 15_000)).toBe(now + 15_000);
+    expect(computeUpdatedEndsAt(now, now + 3_000, 20_000)).toBe(now + 20_000);
+    expect(computeUpdatedEndsAt(now, now + 15_000, 20_000)).toBe(now + 20_000);
+    expect(computeUpdatedEndsAt(now, now + 19_000, 30_000)).toBe(now + 30_000);
   });
 });
 
