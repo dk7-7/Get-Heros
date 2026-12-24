@@ -37,6 +37,7 @@ const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LOT_RESOLVE_PAUSE_MS = 1200;
 
 interface InternalPlayer extends RoomPlayer {
+  skipsLeft: number;
   sessionToken: string;
   socketId: string | null;
 }
@@ -128,13 +129,41 @@ export class RoomManager {
     }
   }
 
-  private toPublicPlayer(p: InternalPlayer): RoomPlayer {
+  private toPublicPlayer(
+    p: InternalPlayer,
+    viewerId?: string,
+    hideAuctionSecrets = false
+  ): RoomPlayer {
     const { sessionToken: _t, socketId: _s, ...pub } = p;
-    return pub;
+    if (!hideAuctionSecrets) return pub;
+
+    return {
+      ...pub,
+      skipsLeft: viewerId && p.id === viewerId ? p.skipsLeft : null,
+      squad: p.squad.map((slot) => ({
+        ...slot,
+        hero: {
+          ...slot.hero,
+          stats: {
+            intelligence: 0,
+            strength: 0,
+            speed: 0,
+            durability: 0,
+            power: 0,
+            combat: 0,
+          },
+          basePower: 0,
+          dailyModifier: 0,
+          dailyPower: 0,
+          suggestedPrice: 0,
+        },
+      })),
+    };
   }
 
-  public getSnapshot(room: InternalRoom): RoomSnapshot {
+  public getSnapshot(room: InternalRoom, viewerId?: string): RoomSnapshot {
     const poolSize = this.getHeroPool(room.settings.universes).length;
+    const hideAuctionSecrets = room.phase === 'bidding' || room.phase === 'lot-resolved';
     return {
       code: room.code,
       phase: room.phase,
@@ -142,7 +171,7 @@ export class RoomManager {
       utcDate: room.utcDate,
       deckRemaining: room.deck.length,
       poolSize,
-      players: room.players.map((p) => this.toPublicPlayer(p)),
+      players: room.players.map((p) => this.toPublicPlayer(p, viewerId, hideAuctionSecrets)),
       auction: room.auction,
       battleResults: room.battleResults,
       feed: room.feed,
@@ -152,7 +181,16 @@ export class RoomManager {
 
   private broadcastState(room: InternalRoom) {
     room.lastActivityAt = Date.now();
-    this.io.to(room.code).emit('room:state', this.getSnapshot(room));
+    const hideAuctionSecrets = room.phase === 'bidding' || room.phase === 'lot-resolved';
+    if (!hideAuctionSecrets) {
+      this.io.to(room.code).emit('room:state', this.getSnapshot(room));
+      return;
+    }
+    for (const p of room.players) {
+      if (!p.isBot && p.socketId) {
+        this.io.to(p.socketId).emit('room:state', this.getSnapshot(room, p.id));
+      }
+    }
   }
 
   private findPlayerBySocket(socketId: string): { room: InternalRoom; player: InternalPlayer } | null {
@@ -224,7 +262,7 @@ export class RoomManager {
     return {
       ok: true as const,
       session: { code, playerId, sessionToken, nickname: host.nickname },
-      snapshot: this.getSnapshot(room),
+      snapshot: this.getSnapshot(room, playerId),
     };
   }
 
@@ -285,7 +323,7 @@ export class RoomManager {
     return {
       ok: true as const,
       session: { code, playerId, sessionToken, nickname: player.nickname },
-      snapshot: this.getSnapshot(room),
+      snapshot: this.getSnapshot(room, playerId),
     };
   }
 
@@ -321,7 +359,7 @@ export class RoomManager {
     return {
       ok: true as const,
       session: { code, playerId: player.id, sessionToken: player.sessionToken, nickname: player.nickname },
-      snapshot: this.getSnapshot(room),
+      snapshot: this.getSnapshot(room, player.id),
     };
   }
 
@@ -350,7 +388,7 @@ export class RoomManager {
       p.skipsLeft = room.settings.skipsPerPlayer;
     }
     this.broadcastState(room);
-    return { ok: true as const, snapshot: this.getSnapshot(room) };
+    return { ok: true as const, snapshot: this.getSnapshot(room, player.id) };
   }
 
   toggleReady(socketId: string) {
@@ -686,7 +724,7 @@ export class RoomManager {
     this.pushFeed(
       room,
       check.spendsSkip
-        ? `${player.nickname} used a skip (${player.skipsLeft} left).`
+        ? `${player.nickname} skipped.`
         : `${player.nickname}: No thanks.`,
       'skip'
     );
@@ -717,7 +755,7 @@ export class RoomManager {
           auction.openerActed = true;
           this.pushFeed(
             room,
-            `${opener.nickname} timed out — spent 1 skip (${opener.skipsLeft} left).`,
+            `${opener.nickname} timed out and skipped.`,
             'skip'
           );
         } else if (opener.budget >= 1) {

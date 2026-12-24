@@ -79,7 +79,7 @@ export interface RoomPlayer {
   connected: boolean;
   disconnectedAt: number | null;
   budget: number;
-  skipsLeft: number;
+  skipsLeft: number | null; // null for other players during auction
   squad: SquadSlot[];
   color: string;
   hasBidThisLot: boolean;

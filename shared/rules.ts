@@ -277,7 +277,7 @@ export function validateSkipOrOut(params: {
     if (player.id !== openerId) {
       return { ok: false, error: 'Wait for the opener to act first.' };
     }
-    if (player.skipsLeft <= 0) {
+    if ((player.skipsLeft ?? 0) <= 0) {
       return { ok: false, error: 'You have 0 skips left — you must bid at least $1.' };
     }
     return { ok: true, spendsSkip: true };

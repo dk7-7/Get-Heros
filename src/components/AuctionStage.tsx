@@ -12,15 +12,14 @@ import {
 import type { RoomPlayer, RoomSnapshot } from '../../shared/types';
 import {
   calculateMaxBid,
-  computeSquadStatTotals,
   getAdjustedHeroStats,
   getBidQuickSteps,
   getEmptySlots,
-  STAT_ORDER,
 } from '../../shared/rules';
 import { getHeroImage } from '../../shared/image-manifest';
 import { UNIVERSE_META } from '../data/heroes';
 import { sfx, useGamePreferences } from '../utils/sound';
+import { HeroThumb } from './HeroThumb';
 
 interface AuctionStageProps {
   snapshot: RoomSnapshot;
@@ -101,7 +100,7 @@ function SquadTile({
 
   return (
     <div
-      className="relative flex h-[54px] flex-col items-center justify-center overflow-hidden rounded-[8px] border border-white/10 bg-[#0B0D12] lg:h-[70px] xl:h-[86px]"
+      className="relative flex h-[64px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border border-white/10 bg-[#0B0D12] lg:h-[60px] lg:w-auto xl:h-[70px]"
       title={`${hero.name} — $${price}`}
     >
       {src && !failed ? (
@@ -243,7 +242,7 @@ export function AuctionStage({
       if (e.key === '2' && auction.currentBid + 2 <= maxB) onBid(auction.currentBid + 2);
       if (e.key === '3' && auction.currentBid + 3 <= maxB) onBid(auction.currentBid + 3);
       if (e.key === 's' || e.key === 'S') {
-        if (!auction.openerActed && me.skipsLeft <= 0) return;
+        if (!auction.openerActed && (me.skipsLeft ?? 0) <= 0) return;
         onSkip();
       }
     };
@@ -304,7 +303,6 @@ export function AuctionStage({
   const totalSlotsFilled = snapshot.players.reduce((acc, p) => acc + p.squad.length, 0);
   const totalSlotsNeeded = snapshot.players.length * snapshot.settings.slotsPerPlayer;
   const cardAdjStats = getAdjustedHeroStats(auction.currentHero);
-  const myStatTotals = computeSquadStatTotals(me.squad);
   const selectedPlayer = selectedPlayerId
     ? snapshot.players.find((p) => p.id === selectedPlayerId) ?? null
     : null;
@@ -316,7 +314,13 @@ export function AuctionStage({
   const feedLines = snapshot.feed.slice(0, 3);
   const slotsCount = snapshot.settings.slotsPerPlayer;
   const squadColsClass =
-    slotsCount >= 5 ? 'grid-cols-5' : slotsCount === 4 ? 'grid-cols-4' : 'grid-cols-3';
+    slotsCount > 5
+      ? 'lg:grid-cols-10'
+      : slotsCount === 5
+      ? 'lg:grid-cols-5'
+      : slotsCount === 4
+      ? 'lg:grid-cols-4'
+      : 'lg:grid-cols-3';
 
   return (
     <div
@@ -467,7 +471,7 @@ export function AuctionStage({
               ? 'OUTBID'
               : p.skippedThisLot
               ? 'OUT'
-              : `${p.skipsLeft}sk`;
+              : `${p.squad.length}/${slotsCount}`;
             const stateColor = wonThisLot
               ? 'text-[#22c55e]'
               : leading
@@ -503,15 +507,17 @@ export function AuctionStage({
                 </div>
                 <div className="flex w-full items-center justify-between gap-1 text-[11px] font-semibold leading-tight tabular-nums">
                   <span className={stateColor}>{stateLabel}</span>
-                  <span className="text-[#A3ABBA]">{p.skipsLeft}sk</span>
+                  <span className="text-[#A3ABBA]">
+                    {p.squad.length}/{slotsCount}
+                  </span>
                 </div>
               </button>
             );
           })}
         </section>
 
-        {/* LEFT: WIDE EDITORIAL HERO SHOWCASE */}
-        <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* LEFT: WIDE EDITORIAL HERO SHOWCASE + YOUR SQUAD DIRECTLY BELOW */}
+        <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2">
           {/* Soft collection glow ONLY behind hero card */}
           <div
             aria-hidden="true"
@@ -708,6 +714,38 @@ export function AuctionStage({
               })}
             </div>
           </article>
+
+          {/* YOUR SQUAD directly below the card (same width; swipeable on mobile, 1 row on desktop) */}
+          <section
+            aria-label="Your Squad"
+            className="relative z-10 flex shrink-0 flex-col gap-1 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:p-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+                Your Squad
+              </span>
+              <span className="font-display text-[14px] leading-none tabular-nums text-[#F4F6FA]">
+                {me.squad.length} / {slotsCount}
+              </span>
+            </div>
+
+            <div className={`flex gap-1.5 overflow-x-auto pb-0.5 lg:grid lg:overflow-visible lg:pb-0 ${squadColsClass}`}>
+              {Array.from({ length: Math.min(slotsCount, 10) }).map((_, idx) => {
+                const slot = me.squad[idx];
+                if (!slot) {
+                  return (
+                    <div
+                      key={`open-${idx}`}
+                      className="flex h-[64px] w-[78px] shrink-0 items-center justify-center rounded-[8px] border border-dashed border-white/15 bg-transparent text-[12px] font-semibold text-[#A3ABBA] lg:h-[60px] lg:w-auto xl:h-[70px]"
+                    >
+                      Open
+                    </div>
+                  );
+                }
+                return <SquadTile key={slot.hero.id} hero={slot.hero} price={slot.price} />;
+              })}
+            </div>
+          </section>
         </section>
 
         {/* RIGHT: STACKED COMMAND RAIL (Desktop right column / Mobile bottom stack) */}
@@ -779,7 +817,7 @@ export function AuctionStage({
             {openerTurnToOpen && (
               <div className="rounded-[8px] border border-[#2ec5d3]/50 bg-[#2ec5d3]/12 px-3 py-1.5 text-center text-[13px] font-semibold text-[#2ec5d3]">
                 Your turn: open the bidding!
-                {me.skipsLeft <= 0 && (
+                {(me.skipsLeft ?? 0) <= 0 && (
                   <span className="ml-1.5 text-[#FFC53D]">(0 skips left — must bid $1+)</span>
                 )}
               </div>
@@ -920,16 +958,17 @@ export function AuctionStage({
                   })()}
 
                   {(() => {
+                    const mySkips = me.skipsLeft ?? 0;
                     const skipDisabled =
                       snapshot.phase !== 'bidding' ||
                       waitingForOpener ||
                       me.skippedThisLot ||
-                      (openerTurnToOpen && me.skipsLeft <= 0) ||
+                      (openerTurnToOpen && mySkips <= 0) ||
                       pendingAction !== null;
                     const skipLabel = me.skippedThisLot
                       ? 'Out'
                       : openerTurnToOpen
-                      ? `Use skip (${me.skipsLeft} left)`
+                      ? `Use skip (${mySkips} left)`
                       : 'No thanks';
                     return (
                       <button
@@ -957,7 +996,7 @@ export function AuctionStage({
               <div className="inline-flex items-baseline gap-1.5">
                 <span className="font-medium text-[#A3ABBA]">Skips</span>
                 <span className="font-display text-[18px] leading-none tabular-nums text-[#F4F6FA]">
-                  {me.skipsLeft}
+                  {me.skipsLeft ?? 0}
                 </span>
               </div>
               <div className="inline-flex items-baseline gap-1.5">
@@ -1026,7 +1065,7 @@ export function AuctionStage({
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPlayerId(p.id)}
-                    className={`grid h-8 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] items-center gap-2.5 rounded-[8px] border bg-[#0B0D12] px-2 text-left transition hover:border-white/30 xl:h-9 ${
+                    className={`grid h-8 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 rounded-[8px] border bg-[#0B0D12] px-2 text-left transition hover:border-white/30 xl:h-9 ${
                       wonThisLot
                         ? 'border-[#22c55e]/60'
                         : isPlayerOpener && !auction.openerActed
@@ -1047,9 +1086,6 @@ export function AuctionStage({
                     <span className={`text-[12px] font-bold uppercase tracking-wider ${stateColor}`}>
                       {stateLabel}
                     </span>
-                    <span className="text-[12px] font-semibold tabular-nums text-[#A3ABBA]">
-                      {p.skipsLeft}sk
-                    </span>
                     <span className="font-display min-w-[36px] text-right text-[20px] leading-none tabular-nums text-[#FFC53D]">
                       ${p.budget}
                     </span>
@@ -1062,53 +1098,7 @@ export function AuctionStage({
             </div>
           </section>
 
-          {/* 3. SQUAD PICTURE TILES (Solid #151922) */}
-          <section
-            aria-label="Your Squad"
-            className="order-2 flex shrink-0 flex-col gap-1 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:order-3 xl:p-3.5"
-          >
-            <div className="hidden items-center justify-between gap-2 lg:flex">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
-                Your Squad
-              </span>
-              <span className="font-display text-[16px] leading-none tabular-nums text-[#F4F6FA]">
-                {me.squad.length} / {slotsCount}
-              </span>
-            </div>
-
-            <div className={`grid gap-1.5 ${squadColsClass}`}>
-              {Array.from({ length: Math.min(slotsCount, 10) }).map((_, idx) => {
-                const slot = me.squad[idx];
-                if (!slot) {
-                  return (
-                    <div
-                      key={`open-${idx}`}
-                      className="flex h-[54px] items-center justify-center rounded-[8px] border border-dashed border-white/15 bg-transparent text-[12px] font-semibold text-[#A3ABBA] lg:h-[70px] xl:h-[86px]"
-                    >
-                      Open
-                    </div>
-                  );
-                }
-                return <SquadTile key={slot.hero.id} hero={slot.hero} price={slot.price} />;
-              })}
-            </div>
-            {/* Squad 6 stat totals + delta from current card */}
-            <div className="grid grid-cols-6 gap-1 rounded-[8px] border border-white/10 bg-[#0B0D12] p-1.5 text-center tabular-nums">
-              {STAT_ORDER.map(({ key, label }) => {
-                const cur = myStatTotals[key];
-                const add = cardAdjStats[key];
-                return (
-                  <div key={key} className="leading-tight">
-                    <div className="text-[10px] font-bold text-[#A3ABBA]">{label}</div>
-                    <div className="font-display text-[15px] text-[#F4F6FA]">{cur}</div>
-                    <div className="text-[10px] font-semibold text-[#22c55e]">+{add}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 4. LIVE FEED (Strictly capped at 3 lines) */}
+          {/* 3. LIVE FEED (Strictly capped at 3 lines) */}
           <section
             aria-label="Live Feed"
             className="order-3 flex shrink-0 flex-col justify-between gap-1 rounded-[12px] border border-white/10 bg-[#151922] px-2 py-1.5 lg:order-4 lg:min-h-0 lg:flex-1 lg:p-3 xl:p-4"
@@ -1140,7 +1130,7 @@ export function AuctionStage({
         </aside>
       </main>
 
-      {/* Player Squad & Totals Modal */}
+      {/* Player Squad Modal (no stats, no other player's skip counts) */}
       {selectedPlayer && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
@@ -1156,8 +1146,8 @@ export function AuctionStage({
               <div>
                 <h2 className="font-display text-[28px] leading-none">{selectedPlayer.nickname}</h2>
                 <p className="mt-1 text-[12px] tabular-nums text-[#A3ABBA]">
-                  Budget: <span className="text-[#FFC53D]">${selectedPlayer.budget}</span> · Skips:{' '}
-                  {selectedPlayer.skipsLeft} · {selectedPlayer.squad.length}/{slotsCount} slots
+                  Budget: <span className="text-[#FFC53D]">${selectedPlayer.budget}</span> ·{' '}
+                  {selectedPlayer.squad.length}/{slotsCount} slots filled
                 </p>
               </div>
               <button
@@ -1170,21 +1160,6 @@ export function AuctionStage({
               </button>
             </div>
 
-            {/* 6 stat totals */}
-            {(() => {
-              const totals = computeSquadStatTotals(selectedPlayer.squad);
-              return (
-                <div className="mt-3 grid grid-cols-6 gap-1.5 rounded-[10px] border border-white/10 bg-[#0B0D12] p-2 text-center tabular-nums">
-                  {STAT_ORDER.map(({ key, label }) => (
-                    <div key={key}>
-                      <div className="text-[11px] font-bold text-[#A3ABBA]">{label}</div>
-                      <div className="font-display text-[18px] text-[#F4F6FA]">{totals[key]}</div>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-
             <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
               {selectedPlayer.squad.length === 0 ? (
                 <div className="rounded-[10px] border border-dashed border-white/15 p-4 text-center text-[13px] text-[#A3ABBA]">
@@ -1196,15 +1171,13 @@ export function AuctionStage({
                     key={slot.hero.id}
                     className="flex items-center justify-between gap-2 rounded-[10px] border border-white/10 bg-[#0B0D12] px-3 py-2"
                   >
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <HeroThumb hero={slot.hero} size="sm" />
                       <div className="truncate text-[14px] font-semibold text-[#F4F6FA]">
                         {slot.hero.name}
                       </div>
-                      <div className="text-[12px] text-[#A3ABBA]">
-                        TOTAL {slot.hero.dailyPower}
-                      </div>
                     </div>
-                    <span className="font-display text-[18px] tabular-nums text-[#FFC53D]">
+                    <span className="font-display shrink-0 text-[18px] tabular-nums text-[#FFC53D]">
                       ${slot.price}
                     </span>
                   </div>

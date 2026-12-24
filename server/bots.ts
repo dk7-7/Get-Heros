@@ -45,7 +45,7 @@ export function decideBotAction(params: {
 
   const maxBid = calculateMaxBid(bot, slotsPerPlayer);
   if (maxBid <= currentBid) {
-    if (!openerActed && isOpener && bot.skipsLeft <= 0) {
+    if (!openerActed && isOpener && (bot.skipsLeft ?? 0) <= 0) {
       return { action: 'wait' };
     }
     return { action: 'skip' };
@@ -58,7 +58,7 @@ export function decideBotAction(params: {
   const nextMinBid = currentBid + pct1;
 
   // Opener with 0 skips left MUST bid at least $1
-  if (!openerActed && isOpener && bot.skipsLeft <= 0) {
+  if (!openerActed && isOpener && (bot.skipsLeft ?? 0) <= 0) {
     return { action: 'bid', amount: Math.min(maxBid, Math.max(1, currentBid + 1)) };
   }
 
