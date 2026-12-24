@@ -137,7 +137,7 @@ export function calculateInitialBudget(budgetPerPlayer: number = DEFAULT_BUDGET_
   return clamp(Math.round(budgetPerPlayer), MIN_BUDGET_PER_PLAYER, MAX_BUDGET_PER_PLAYER);
 }
 
-export function getEmptySlots(player: Pick<RoomPlayer, 'squad'>, slotsPerPlayer: number): number {
+export function getEmptySlots(player: { squad: readonly unknown[] }, slotsPerPlayer: number): number {
   return Math.max(0, slotsPerPlayer - player.squad.length);
 }
 
@@ -146,7 +146,7 @@ export function getEmptySlots(player: Pick<RoomPlayer, 'squad'>, slotsPerPlayer:
  * maxBid = budget - (emptySlots - 1)
  */
 export function calculateMaxBid(
-  player: Pick<RoomPlayer, 'budget' | 'squad'>,
+  player: { budget: number; squad: readonly unknown[] },
   slotsPerPlayer: number
 ): number {
   const empty = getEmptySlots(player, slotsPerPlayer);
@@ -613,13 +613,4 @@ export function runRoundRobinBattle(
 
   const highlights = computeBattleHighlights(players);
   return { battleId, luckEnabled, matches, standings, highlights, utcDate };
-}
-
-export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
 }

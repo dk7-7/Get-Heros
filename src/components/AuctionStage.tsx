@@ -1,3 +1,5 @@
+import { BidStatus, Budget, BidTimer, chipSound } from './BidPanel';
+import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -206,7 +208,7 @@ export function AuctionStage({
     }
 
     if (auction.currentBid > prevBidRef.current) {
-      if (prevLeaderRef.current === me.id && auction.highBidderId !== me.id) {
+      if (!me.skippedThisLot && prevLeaderRef.current === me.id && auction.highBidderId !== me.id) {
         setOutbidFlash(true);
         sfx.outbid(prefs);
       } else {
@@ -262,6 +264,8 @@ export function AuctionStage({
       if (empty <= 0 || me.skippedThisLot || leader || waitingOpener) return;
 
       const floor = auction.currentBid + 1;
+      const step = e.key === '1' ? 1 : e.key === '2' ? 5 : e.key === '3' ? 10 : 0;
+      if (step && Math.max(floor, bidAmount) + step <= maxB) chipSound(prefs);
       if (e.key === '1') {
         setBidAmount((v) => (Math.max(floor, v) + 1 <= maxB ? Math.max(floor, v) + 1 : v));
       } else if (e.key === '2') {
@@ -346,7 +350,7 @@ export function AuctionStage({
   const isLeader = !isResolved && auction.highBidderId === me.id;
   const wasOutbid =
     !isResolved &&
-    (outbidFlash || (me.hasBidThisLot && !isLeader && !me.skippedThisLot));
+    !me.skippedThisLot && !isLeader && (outbidFlash || me.hasBidThisLot);
   const timerEnabled = snapshot.settings.timerEnabled;
   const urgent = timerEnabled && secondsLeft <= 5 && snapshot.phase === 'bidding';
   const totalSlotsFilled = snapshot.players.reduce((acc, p) => acc + p.squad.length, 0);
@@ -362,6 +366,14 @@ export function AuctionStage({
   const showHeroImg = Boolean(heroEntry.card) && !heroImgFailed;
 
   const slotsCount = snapshot.settings.slotsPerPlayer;
+  const won = resolution?.winnerId === me.id;
+  const status = me.autoSkippedThisLot ? 'limit'
+    : isResolved ? (resolution?.winnerName ? 'sold' : 'closed')
+    : isWatching ? 'watch' : isLeader ? 'lead' : me.skippedThisLot ? 'out'
+    : waitingForOpener ? 'wait' : wasOutbid ? 'outbid' : 'move';
+  const locked = snapshot.phase !== 'bidding' || waitingForOpener || me.skippedThisLot || pendingAction !== null;
+  const amount = Math.max(minValidBid, Math.min(maxBid, bidAmount));
+  const skips = me.skipsLeft ?? 0;
   const squadColsClass =
     slotsCount > 5
       ? 'lg:grid-cols-10'
@@ -519,7 +531,8 @@ export function AuctionStage({
               : pOutbid
               ? 'OUTBID'
               : p.skippedThisLot
-              ? 'OUT'
+              ? 'Out'
+              : p.squad.length >= slotsCount ? 'Watch'
               : `${p.squad.length}/${slotsCount}`;
             const stateColor = wonThisLot
               ? 'text-[#22c55e]'
@@ -816,287 +829,62 @@ export function AuctionStage({
           aria-label="Auction Command Rail"
           className="flex shrink-0 flex-col gap-2 overflow-visible lg:min-h-0 lg:overflow-hidden xl:gap-4"
         >
-          {/* 2. UNIFIED GLASS BID & TIMER DOCK (bottom on desktop, top of rail on mobile) */}
-          <section
-            aria-label="Bidding Controls"
-            className="glass-dock order-1 flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/15 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.42)] lg:order-2 lg:p-3.5"
-          >
-            <div className="grid grid-cols-[1fr_auto_auto] items-end gap-2 lg:gap-4">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                  {auction.currentBid === 0 ? 'Opening bid' : 'Current Bid'}
-                </span>
-                <span className="font-display text-[28px] leading-[0.95] tabular-nums text-[#FFC53D] lg:text-[40px]">
-                  ${auction.currentBid === 0 ? 1 : auction.currentBid}
-                </span>
+          <section aria-label="Bidding Controls" className="glass-dock bid-panel order-1 shrink-0 lg:order-2">
+            <div className="bid-head">
+              <div className="bid-balance">
+                <Budget value={me.budget} won={won} lowEffects={prefs.lowEffects} />
+                <span>Max ${maxBid}</span>
               </div>
-
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                  {resolution ? 'Winner' : 'Leader'}
-                </span>
-                <span className="font-display max-w-[120px] truncate text-[16px] leading-none text-[#F4F6FA] lg:max-w-[140px] lg:text-[20px]">
-                  {resolution ? (resolution.winnerName ?? 'Unsold') : (auction.highBidderName ?? '—')}
-                </span>
-                {wasOutbid && (
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#D62F35]">
-                    Outbid
-                  </span>
-                )}
-                {isLeader && (
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#FFC53D]">
-                    Leading
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-col items-end gap-0.5 text-right">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                  Timer
-                </span>
-                <span
-                  className={`font-display min-w-[52px] text-[36px] leading-[0.9] tabular-nums lg:min-w-[68px] lg:text-[48px] ${
-                    urgent ? 'text-[#D62F35]' : timerEnabled ? 'text-[#F4F6FA]' : 'text-[#A3ABBA]'
-                  }`}
-                >
-                  {timerEnabled ? `${String(secondsLeft).padStart(2, '0')}s` : '∞'}
-                </span>
-              </div>
+              <BidStatus state={status} maxBid={maxBid} />
+              <BidTimer enabled={timerEnabled} seconds={secondsLeft} percent={timerPct} urgent={urgent} />
             </div>
-
-            {/* Linear timer bar */}
-            {timerEnabled && (
-              <div className="h-1.5 w-full overflow-hidden rounded-[8px] bg-white/10" aria-hidden="true">
-                <div
-                  className={`h-full rounded-[8px] transition-[width,background-color] duration-200 linear ${
-                    urgent ? 'bg-[#D62F35]' : 'bg-[#F4F6FA]'
-                  }`}
-                  style={{ width: `${timerPct}%` }}
-                />
-              </div>
-            )}
-
-            {/* Opener turn banner */}
-            {openerTurnToOpen && (
-              <div className="rounded-[8px] border border-[#2ec5d3]/50 bg-[#2ec5d3]/12 px-3 py-1.5 text-center text-[13px] font-semibold text-[#2ec5d3]">
-                Your turn: open the bidding!
-                {(me.skipsLeft ?? 0) <= 0 && (
-                  <span className="ml-1.5 text-[#FFC53D]">(0 skips left — must bid $1+)</span>
-                )}
-              </div>
-            )}
-            {waitingForOpener && (
-              <div className="rounded-[8px] border border-white/15 bg-[#0B0D12]/80 px-3 py-1.5 text-center text-[13px] font-semibold text-[#A3ABBA]">
-                Waiting for <span className="text-[#F4F6FA]">{auction.openerName}</span> to open
-              </div>
-            )}
-
-            {/* Bid Actions */}
-            {isResolved ? (
-              <div className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-white/15 bg-[#0B0D12]/80 px-3 text-[14px] font-semibold text-[#F4F6FA]">
-                {resolution?.winnerName
-                  ? `${resolution.winnerName} WON for $${resolution.price}`
-                  : 'Lot closed — next hero incoming'}
-              </div>
-            ) : isWatching ? (
-              <div className="flex min-h-[44px] items-center justify-center rounded-[12px] border border-white/10 bg-[#0B0D12]/60 px-3 text-[12px] font-semibold text-[#A3ABBA]">
-                Squad full — spectating remaining lots
-              </div>
-            ) : isLeader ? (
-              <div className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[#FFC53D]/40 bg-[#FFC53D]/10 px-4 text-[14px] font-semibold text-[#FFC53D]">
-                You&apos;re leading at ${auction.currentBid}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {/* Fixed +$1, +$5, +$10 — additive only, never places a bid */}
-                <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5">
-                  {[1, 5, 10].map((step) => {
-                    const currentVal = Math.max(minValidBid, bidAmount);
-                    const disabled =
-                      snapshot.phase !== 'bidding' ||
-                      waitingForOpener ||
-                      me.skippedThisLot ||
-                      maxBid < minValidBid ||
-                      currentVal + step > maxBid ||
-                      pendingAction !== null;
-                    return (
-                      <button
-                        key={step}
-                        type="button"
-                        disabled={disabled}
-                        onClick={() =>
-                          setBidAmount((v) =>
-                            Math.min(maxBid, Math.max(minValidBid, v) + step)
-                          )
-                        }
-                        className="font-display min-h-[40px] rounded-[8px] border border-white/15 bg-[#0B0D12]/85 px-2 text-[16px] tracking-wider tabular-nums text-[#F4F6FA] transition hover:bg-white/10 active:scale-95 active:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
-                      >
-                        +${step}
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    disabled={
-                      snapshot.phase !== 'bidding' ||
-                      waitingForOpener ||
-                      me.skippedThisLot ||
-                      bidAmount <= minValidBid ||
-                      pendingAction !== null
-                    }
-                    onClick={() => setBidAmount(minValidBid)}
-                    className="min-h-[40px] rounded-[8px] border border-white/10 bg-transparent px-2.5 text-[12px] font-semibold text-[#A3ABBA] transition hover:border-white/20 hover:text-[#F4F6FA] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
-                  >
-                    Reset
+            {!isResolved && !isWatching && !isLeader && (
+              <>
+                <div className="bid-chips">
+                  {[1, 5, 10].map(step => (
+                    <button key={step} type="button" disabled={locked || maxBid < minValidBid || Math.max(minValidBid, bidAmount) + step > maxBid}
+                      onClick={() => {
+                        chipSound(prefs);
+                        setBidAmount(v => Math.min(maxBid, Math.max(minValidBid, v) + step));
+                      }}>
+                      +${step}
+                    </button>
+                  ))}
+                  <button type="button" aria-label="Reset bid" title="Reset bid" disabled={locked || bidAmount <= minValidBid} onClick={() => setBidAmount(minValidBid)}>
+                    <RotateCcw size={18} aria-hidden="true" />
                   </button>
                 </div>
-
-                {/* Minus / Amount / Plus + Bid + Use skip / No thanks */}
-                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                  <div className="flex min-w-0 flex-1 items-center rounded-[12px] border border-white/15 bg-[#0B0D12]">
-                    <button
-                      type="button"
-                      aria-label="Decrease bid"
-                      disabled={
-                        snapshot.phase !== 'bidding' ||
-                        waitingForOpener ||
-                        me.skippedThisLot ||
-                        bidAmount <= minValidBid ||
-                        pendingAction !== null
-                      }
-                      onClick={() => setBidAmount((v) => Math.max(minValidBid, v - 1))}
-                      className="font-display min-h-[44px] min-w-[36px] text-[20px] text-[#F4F6FA] transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[44px]"
-                    >
-                      −
-                    </button>
-                    <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 px-0.5 sm:px-1">
-                      <span className="text-[13px] font-semibold text-[#FFC53D]">$</span>
-                      <input
-                        type="number"
-                        aria-label="Bid amount"
-                        min={minValidBid}
-                        max={Math.max(minValidBid, maxBid)}
-                        disabled={
-                          snapshot.phase !== 'bidding' ||
-                          waitingForOpener ||
-                          me.skippedThisLot ||
-                          maxBid < minValidBid ||
-                          pendingAction !== null
-                        }
-                        value={bidAmount}
-                        onChange={(e) => {
-                          const n = Math.round(Number(e.target.value));
-                          if (Number.isFinite(n)) {
-                            setBidAmount(n);
-                          }
-                        }}
-                        onBlur={() =>
-                          setBidAmount((v) => Math.max(minValidBid, Math.min(maxBid, v)))
-                        }
-                        className="font-display w-10 bg-transparent text-center text-[18px] tabular-nums text-[#F4F6FA] focus:outline-none disabled:opacity-50 sm:w-14 sm:text-[20px]"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Increase bid"
-                      disabled={
-                        snapshot.phase !== 'bidding' ||
-                        waitingForOpener ||
-                        me.skippedThisLot ||
-                        bidAmount >= maxBid ||
-                        pendingAction !== null
-                      }
-                      onClick={() => setBidAmount((v) => Math.min(maxBid, v + 1))}
-                      className="font-display min-h-[44px] min-w-[36px] text-[20px] text-[#F4F6FA] transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[44px]"
-                    >
-                      +
-                    </button>
+                <div className="bid-actions">
+                  <div className="bid-step">
+                    <button type="button" aria-label="Decrease bid" disabled={locked || bidAmount <= minValidBid}
+                      onClick={() => setBidAmount(v => Math.max(minValidBid, v - 1))}><Minus size={17} /></button>
+                    <input type="number" aria-label="Bid amount" min={minValidBid} max={Math.max(minValidBid, maxBid)}
+                      disabled={locked || maxBid < minValidBid} value={bidAmount}
+                      onChange={e => {
+                        const n = Math.round(Number(e.target.value));
+                        if (Number.isFinite(n)) setBidAmount(n);
+                      }}
+                      onBlur={() => setBidAmount(v => Math.max(minValidBid, Math.min(maxBid, v)))} />
+                    <button type="button" aria-label="Increase bid" disabled={locked || bidAmount >= maxBid}
+                      onClick={() => setBidAmount(v => Math.min(maxBid, v + 1))}><Plus size={17} /></button>
                   </div>
-
-                  {(() => {
-                    const clampedAmount = Math.max(minValidBid, Math.min(maxBid, bidAmount));
-                    const bidDisabled =
-                      snapshot.phase !== 'bidding' ||
-                      waitingForOpener ||
-                      me.skippedThisLot ||
-                      priceLockActive ||
-                      maxBid < minValidBid ||
-                      clampedAmount <= auction.currentBid ||
-                      clampedAmount > maxBid ||
-                      pendingAction !== null;
-                    return (
-                      <button
-                        type="button"
-                        disabled={bidDisabled}
-                        onClick={() => {
-                          const now = Date.now();
-                          if (now - lastBidClickRef.current < 250) return;
-                          lastBidClickRef.current = now;
-                          onBid(clampedAmount);
-                        }}
-                        className="font-display inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-[12px] border-0 bg-[#D62F35] px-3 text-[18px] tracking-wider tabular-nums text-[#F4F6FA] transition hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] sm:min-w-[100px] sm:px-4 sm:text-[20px] lg:min-h-[48px]"
-                      >
-                        <span>{wasOutbid ? 'REBID' : 'BID'}</span>
-                        <span className="text-[15px] sm:text-[16px]">${clampedAmount}</span>
-                      </button>
-                    );
-                  })()}
-
-                  {(() => {
-                    const mySkips = me.skipsLeft ?? 0;
-                    const skipDisabled =
-                      snapshot.phase !== 'bidding' ||
-                      waitingForOpener ||
-                      me.skippedThisLot ||
-                      (openerTurnToOpen && mySkips <= 0) ||
-                      pendingAction !== null;
-                    const skipLabel = me.skippedThisLot
-                      ? 'Out'
-                      : openerTurnToOpen
-                      ? `Use skip (${mySkips} left)`
-                      : 'No thanks';
-                    return (
-                      <button
-                        type="button"
-                        disabled={skipDisabled}
-                        onClick={onSkip}
-                        className="min-h-[44px] shrink-0 whitespace-nowrap rounded-[12px] border border-white/10 bg-transparent px-2 text-[12px] font-semibold text-[#A3ABBA] transition hover:border-white/20 hover:text-[#F4F6FA] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] sm:px-3 lg:min-h-[48px] lg:text-[13px]"
-                      >
-                        {skipLabel}
-                      </button>
-                    );
-                  })()}
+                  <button type="button" className="bid-submit"
+                    disabled={locked || priceLockActive || maxBid < minValidBid || amount <= auction.currentBid || amount > maxBid}
+                    onClick={() => {
+                      const now = Date.now();
+                      if (now - lastBidClickRef.current < 250) return;
+                      lastBidClickRef.current = now;
+                      onBid(amount);
+                    }}>
+                    {'BID $' + amount}
+                  </button>
+                  <button type="button" className="bid-pass" disabled={locked || (openerTurnToOpen && skips <= 0)}
+                    onClick={onSkip} title={openerTurnToOpen ? 'Uses one skip' : 'Pass for free'}>
+                    Skip ({skips})
+                  </button>
                 </div>
-              </div>
+              </>
             )}
-
-            {/* Dock footer — always show skips left */}
-            <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[12px]">
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="font-medium text-[#A3ABBA]">Budget</span>
-                <span className="font-display text-[18px] leading-none tabular-nums text-[#FFC53D]">
-                  ${me.budget}
-                </span>
-              </div>
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="font-medium text-[#A3ABBA]">Skips</span>
-                <span className="font-display text-[18px] leading-none tabular-nums text-[#F4F6FA]">
-                  {me.skipsLeft ?? 0}
-                </span>
-              </div>
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="font-medium text-[#A3ABBA]">Slots</span>
-                <span className="font-display text-[18px] leading-none tabular-nums text-[#F4F6FA]">
-                  {emptySlots}
-                </span>
-              </div>
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="font-medium text-[#A3ABBA]">Max</span>
-                <span className="font-display text-[18px] leading-none tabular-nums text-[#F4F6FA]">
-                  ${maxBid}
-                </span>
-              </div>
-            </div>
           </section>
 
           {/* 1. COMPACT PLAYERS TABLE (Desktop top of right rail — solid #151922, internal scroll if > 6) */}
@@ -1134,6 +922,7 @@ export function AuctionStage({
                   ? 'Outbid'
                   : p.skippedThisLot
                   ? 'Out'
+                  : p.squad.length >= slotsCount ? 'Watch'
                   : 'Active';
                 const stateColor = wonThisLot
                   ? 'text-[#22c55e]'

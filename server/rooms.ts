@@ -1,9 +1,12 @@
+import { auctionDeck } from './auction-deck';
+import { getHeroImage } from '../shared/image-manifest';
 import { randomBytes } from 'node:crypto';
 import type { Server } from 'socket.io';
 import {
   IDLE_ROOM_TTL_MS,
   RECONNECT_GRACE_MS,
   calculateInitialBudget,
+  calculateMaxBid,
   computeUpdatedEndsAt,
   enrichHeroWithDailyPower,
   getUtcDateString,
@@ -13,7 +16,6 @@ import {
   sanitizeNickname,
   sanitizeRoomSettings,
   shouldCloseLotEarly,
-  shuffleArray,
   validateBid,
   validateSkipOrOut,
 } from '../shared/rules';
@@ -48,6 +50,7 @@ interface InternalRoom {
   settings: RoomSettings;
   utcDate: string;
   deck: HeroWithDailyPower[];
+  shown: Set<string>;
   poolSize: number;
   players: InternalPlayer[];
   lastOpenerIndex: number;
@@ -134,12 +137,13 @@ export class RoomManager {
     viewerId?: string,
     hideAuctionSecrets = false
   ): RoomPlayer {
-    const { sessionToken: _t, socketId: _s, ...pub } = p;
+    const { sessionToken: _t, socketId: _s, autoSkippedThisLot, ...visible } = p;
+    const pub = { ...visible, skipsLeft: viewerId === p.id ? p.skipsLeft : null };
     if (!hideAuctionSecrets) return pub;
 
     return {
       ...pub,
-      skipsLeft: viewerId && p.id === viewerId ? p.skipsLeft : null,
+      ...(viewerId === p.id && autoSkippedThisLot ? { autoSkippedThisLot: true } : {}),
       squad: p.squad.map((slot) => ({
         ...slot,
         hero: {
@@ -243,6 +247,7 @@ export class RoomManager {
       settings,
       utcDate,
       deck: [],
+      shown: new Set(),
       poolSize: this.getHeroPool(settings.universes).length,
       players: [host],
       lastOpenerIndex: -1,
@@ -489,7 +494,8 @@ export class RoomManager {
         room.settings.slotsPerPlayer
       )
     );
-    room.deck = shuffleArray(enriched);
+    room.deck = auctionDeck(enriched, room.shown);
+    room.shown.clear();
 
     const initialBudget = calculateInitialBudget(room.settings.budgetPerPlayer);
     for (const p of room.players) {
@@ -536,11 +542,13 @@ export class RoomManager {
     room.lastOpenerIndex = openerPick.openerIndex;
 
     const nextHero = room.deck.shift()!;
+    room.shown.add(nextHero.id);
     const previewHero = room.deck[0] ?? null;
 
     for (const p of room.players) {
       p.hasBidThisLot = false;
-      p.skippedThisLot = !isPlayerEligible(p, room.settings.slotsPerPlayer);
+      p.skippedThisLot = false;
+      p.autoSkippedThisLot = false;
     }
 
     const lotNumber = (room.auction?.lotNumber ?? 0) + 1;
@@ -551,14 +559,7 @@ export class RoomManager {
     room.auction = {
       lotNumber,
       currentHero: nextHero,
-      nextHeroPreview: previewHero
-        ? {
-            id: previewHero.id,
-            name: previewHero.name,
-            imageUrl: previewHero.imageUrl,
-            universe: previewHero.universe,
-          }
-        : null,
+      nextImageUrl: previewHero ? getHeroImage(previewHero.id, previewHero.imageUrl).card : null,
       currentBid: 0,
       highBidderId: null,
       highBidderName: null,
@@ -570,9 +571,20 @@ export class RoomManager {
       lastResolution: null,
     };
 
+    const openerObj = openerPick.opener;
+    this.markUnaffordable(room);
+    if (openerObj.skippedThisLot) {
+      room.auction.openerActed = true;
+    }
+
+    if (shouldCloseLotEarly(room.players, null, room.settings.slotsPerPlayer)) {
+      this.resolveLot(room, false);
+      return;
+    }
+
     this.pushFeed(
       room,
-      `Lot #${lotNumber}: ${nextHero.name} — ${openerPick.opener.nickname} to open!`,
+      `Lot #${String(lotNumber).padStart(3, '0')}: ${nextHero.name} — ${openerPick.opener.nickname} to open!`,
       'info'
     );
     this.scheduleLotTimer(room);
@@ -646,6 +658,23 @@ export class RoomManager {
     return this.applyBid(room, player, amount);
   }
 
+  private markUnaffordable(room: InternalRoom) {
+    const auction = room.auction;
+    if (!auction) return;
+    const slots = room.settings.slotsPerPlayer;
+    for (const p of room.players) {
+      if (p.id === auction.highBidderId || p.skippedThisLot || !isPlayerEligible(p, slots)) continue;
+      const maxBid = calculateMaxBid(p, slots);
+      const cantAfford = auction.highBidderId ? auction.currentBid >= maxBid : maxBid < 1;
+      if (cantAfford) {
+        // Use the existing out flag for validation, bot scheduling and early sales.
+        // Do not invoke applySkip, which can spend an opener's token.
+        p.skippedThisLot = true;
+        p.autoSkippedThisLot = true;
+      }
+    }
+  }
+
   private applyBid(room: InternalRoom, player: InternalPlayer, amount: number) {
     if (room.phase !== 'bidding' || !room.auction) {
       return { ok: false as const, error: 'Lot already closed.' };
@@ -668,6 +697,7 @@ export class RoomManager {
     room.auction.currentBid = amount;
     room.auction.highBidderId = player.id;
     room.auction.highBidderName = player.nickname;
+    this.markUnaffordable(room);
     player.hasBidThisLot = true;
     if (!room.auction.openerActed && player.id === room.auction.openerId) {
       room.auction.openerActed = true;
@@ -721,14 +751,6 @@ export class RoomManager {
       room.auction.openerActed = true;
     }
 
-    this.pushFeed(
-      room,
-      check.spendsSkip
-        ? `${player.nickname} skipped.`
-        : `${player.nickname}: No thanks.`,
-      'skip'
-    );
-
     if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
       this.resolveLot(room, false);
       return { ok: true as const };
@@ -753,20 +775,16 @@ export class RoomManager {
           opener.skipsLeft = Math.max(0, opener.skipsLeft - 1);
           opener.skippedThisLot = true;
           auction.openerActed = true;
-          this.pushFeed(
-            room,
-            `${opener.nickname} timed out and skipped.`,
-            'skip'
-          );
         } else if (opener.budget >= 1) {
           auction.currentBid = 1;
           auction.highBidderId = opener.id;
           auction.highBidderName = opener.nickname;
+          this.markUnaffordable(room);
           opener.hasBidThisLot = true;
           auction.openerActed = true;
           this.pushFeed(
             room,
-            `${opener.nickname} timed out with 0 skips — auto-bid $1!`,
+            `${opener.nickname} bids $1!`,
             'bid'
           );
         }

@@ -1,13 +1,14 @@
-import { useState, useCallback, useEffect } from 'react';
+import { io, type Socket } from 'socket.io-client';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { Gavel, Trophy, RotateCcw, Swords, Users } from 'lucide-react';
 import {
   Hero,
   heroPowerRating,
   heroSuggestedPrice,
-  pickRandomHero,
 } from '../data/heroes';
 import { HeroCard } from './HeroCard';
 import { HeroThumb } from './HeroThumb';
+import { calculateMaxBid } from '../../shared/rules';
 
 interface Player {
   id: string;
@@ -42,9 +43,7 @@ function createPlayers(humanName: string): Player[] {
 }
 
 function getMaxBid(p: Player): number {
-  const remainingSlots = MAX_SLOTS - p.squad.length;
-  if (remainingSlots <= 0) return 0;
-  return p.budget;
+  return calculateMaxBid(p, MAX_SLOTS);
 }
 
 interface AuctionGameProps {
@@ -53,9 +52,17 @@ interface AuctionGameProps {
 }
 
 export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
-  const [phase, setPhase] = useState<'lobby' | 'bidding' | 'sold' | 'battle'>('lobby');
+  const [phase, setPhase] = useState<'lobby' | 'drawing' | 'bidding' | 'sold' | 'battle'>('lobby');
   const [players, setPlayers] = useState<Player[]>(() => createPlayers(playerName));
-  const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set());
+  const socket = useRef<Socket | null>(null);
+  const [key] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join(''));
+  const [game, setGame] = useState(0);
+  const [drawError, setDrawError] = useState('');
+  useEffect(() => {
+    const client = io(import.meta.env.VITE_SOCKET_URL?.trim() || undefined, { autoConnect: false });
+    socket.current = client;
+    return () => { client.disconnect(); socket.current = null; };
+  }, []);
   const [currentHero, setCurrentHero] = useState<Hero | null>(null);
   const [currentBid, setCurrentBid] = useState(0);
   const [highBidderId, setHighBidderId] = useState<string | null>(null);
@@ -120,37 +127,56 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
     [onWinCoins, rewarded]
   );
 
-  const nextLot = useCallback(
-    (updatedPlayers: Player[], usedSet: Set<string>) => {
-      if (allFullOrBroke(updatedPlayers)) {
-        runBattles(updatedPlayers);
-        return;
-      }
-      const nextHero = pickRandomHero(usedSet);
-      const nextUsed = new Set(usedSet);
-      nextUsed.add(nextHero.id);
-      setSeenIds(nextUsed);
-      setCurrentHero(nextHero);
-      setCurrentBid(0);
-      setHighBidderId(null);
-      setRoundNum((r) => r + 1);
-      setPlayers(updatedPlayers.map((p) => ({ ...p, passed: p.squad.length >= MAX_SLOTS || p.budget <= 0 })));
-      setPhase('bidding');
-      pushLog(`Lot opened: ${nextHero.name}`);
-    },
-    [pushLog, runBattles]
-  );
+  useEffect(() => {
+    if (phase !== 'sold') return;
+    const timer = window.setTimeout(() => {
+      if (allFullOrBroke(players)) runBattles(players);
+      else setPhase('drawing');
+    }, highBidderId ? 1200 : 900);
+    return () => window.clearTimeout(timer);
+  }, [phase, players, highBidderId, runBattles]);
+
+  useEffect(() => {
+    if (phase !== 'drawing' || drawError) return;
+    const client = socket.current!;
+    if (!client.connected) client.connect();
+    let active = true;
+    client.timeout(6000).emit('solo:draw', { key, game, lot: roundNum + 1 },
+      (err: Error | null, res: { error?: string; hero: Hero | null; lotNumber: number }) => {
+        if (!active) return;
+        if (err) {
+          setDrawError('Could not reach the auction server.');
+          return;
+        }
+        if (res.error) {
+          setDrawError(res.error);
+          return;
+        }
+        if (!res.hero) {
+          runBattles(players);
+          return;
+        }
+        setCurrentHero(res.hero);
+        setCurrentBid(0);
+        setHighBidderId(null);
+        setRoundNum(res.lotNumber);
+        setPlayers(prev => prev.map(p => ({ ...p, passed: p.squad.length >= MAX_SLOTS || p.budget <= 0 })));
+        setPhase('bidding');
+        pushLog('Lot opened: ' + res.hero.name);
+      });
+    return () => { active = false; };
+  }, [phase, game, roundNum, key, drawError, players, pushLog, runBattles]);
 
   const startGame = () => {
     const fresh = createPlayers(playerName);
     setPlayers(fresh);
-    setSeenIds(new Set());
+    setGame(n => n + 1);
     setLog([]);
     setRoundNum(0);
     setMatches([]);
     setStandings([]);
     setRewarded(false);
-    nextLot(fresh, new Set());
+    setPhase('drawing');
   };
 
   const concludeLot = useCallback(
@@ -158,7 +184,6 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
       setPhase('sold');
       if (!winnerId || price <= 0) {
         pushLog(`No bids for ${hero.name}. Moving on.`);
-        setTimeout(() => nextLot(players, seenIds), 900);
         return;
       }
       const nextPlayers = players.map((p) =>
@@ -173,9 +198,8 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
       const winner = players.find((p) => p.id === winnerId);
       setPlayers(nextPlayers);
       pushLog(`Sold ${hero.name} to ${winner?.name} for $${price}.`);
-      setTimeout(() => nextLot(nextPlayers, seenIds), 1200);
     },
-    [nextLot, players, pushLog, seenIds]
+    [players, pushLog]
   );
 
   // AI bidding reaction whenever bid state changes in bidding phase
@@ -190,8 +214,8 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
     })();
 
     if (activeOthers.length === 0 && !humanCanBid) {
-      const t = setTimeout(() => concludeLot(highBidderId, currentBid, currentHero), 550);
-      return () => clearTimeout(t);
+      concludeLot(highBidderId, currentBid, currentHero);
+      return;
     }
 
     if (activeOthers.length === 0) return;
@@ -218,9 +242,13 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
   }, [phase, currentHero, players, currentBid, highBidderId, concludeLot, pushLog]);
 
   const you = players.find((p) => p.isHuman)!;
+  const pricedOut = (p: Player) => phase === 'bidding' && p.id !== highBidderId &&
+    !p.passed && p.squad.length < MAX_SLOTS && currentBid >= getMaxBid(p);
+  const locked = phase !== 'bidding' || you.passed || you.id === highBidderId ||
+    you.squad.length >= MAX_SLOTS || pricedOut(you);
 
   const placeHumanBid = (amount: number) => {
-    if (phase !== 'bidding' || !currentHero) return;
+    if (locked || !currentHero) return;
     if (amount <= currentBid || amount > getMaxBid(you)) return;
     setCurrentBid(amount);
     setHighBidderId(you.id);
@@ -229,11 +257,30 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
   };
 
   const humanPass = () => {
-    if (phase !== 'bidding' || !currentHero) return;
+    if (locked || !currentHero) return;
     const nextPlayers = players.map((p) => (p.isHuman ? { ...p, passed: true } : p));
     setPlayers(nextPlayers);
     pushLog(`${you.name} passes`);
   };
+
+  if (phase === 'drawing') {
+    return (
+      <div className="p-12 text-center" role="status">
+        {drawError || 'Drawing the next lot…'}
+        {drawError && (
+          <button className="ml-4 rounded-lg bg-red-700 px-4 py-2" onClick={() => {
+            if (drawError.includes('expired')) {
+              setGame(0);
+              setPhase('lobby');
+            }
+            setDrawError('');
+          }}>
+            {drawError.includes('expired') ? 'Back to lobby' : 'Retry'}
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (phase === 'lobby') {
     return (
@@ -400,11 +447,11 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                 isLeader
                   ? 'border-[#FFC53D]/50 bg-[#151922]'
                   : 'border-white/[0.08] bg-[#151922]'
-              } ${p.passed ? 'opacity-55' : ''}`}
+              } ${p.passed || pricedOut(p) ? 'opacity-55' : ''}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-display truncate text-[20px] leading-none text-[#F4F6FA]">
-                  {p.name}
+                  {p.name}{p.squad.length >= MAX_SLOTS ? ' · Watch' : p.passed || pricedOut(p) ? ' · Out' : ''}
                 </span>
                 <span className="rounded-[8px] bg-[#0B0D12] px-2 py-1 font-display text-[16px] leading-none text-[#FFC53D] tabular-nums">
                   ${p.budget}
@@ -446,7 +493,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
           <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-[8px] border border-white/[0.08] bg-[#0B0D12] px-3 py-1.5 font-display text-[16px] leading-none text-[#A3ABBA] tabular-nums">
-                LOT #{roundNum}
+                LOT #{String(roundNum).padStart(3, '0')}
               </span>
               <div className="text-right">
                 <div className="text-[12px] font-semibold uppercase tracking-wide text-[#A3ABBA]">
@@ -471,14 +518,15 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
             </div>
 
             {/* Bidding controls */}
+            {pricedOut(you) && (
+              <p role="status" className="mt-2 text-sm text-[#FFC53D]">
+                Price is above your max (${getMaxBid(you)}). Sitting this one out.
+              </p>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               {[1, 2, 3].map((inc) => {
                 const target = currentBid + inc;
-                const disabled =
-                  phase !== 'bidding' ||
-                  you.passed ||
-                  you.squad.length >= MAX_SLOTS ||
-                  target > getMaxBid(you);
+                const disabled = locked || target > getMaxBid(you);
                 const isPrimary = inc === 1;
                 return (
                   <button
@@ -499,7 +547,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
 
               <button
                 type="button"
-                disabled={phase !== 'bidding' || you.passed}
+                disabled={locked}
                 onClick={humanPass}
                 className="ml-auto inline-flex min-h-[48px] items-center justify-center rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-5 text-[14px] font-semibold text-[#A3ABBA] transition-colors hover:border-white/20 hover:text-[#F4F6FA] disabled:cursor-not-allowed disabled:opacity-40"
               >

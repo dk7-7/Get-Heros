@@ -270,13 +270,9 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
 
   // Preload next lot hero portrait
   useEffect(() => {
-    const preview = snapshot?.auction?.nextHeroPreview;
-    if (!preview) return;
-    const entry = getHeroImage(preview.id, preview.imageUrl);
-    if (!entry.card) return;
-    const img = new Image();
-    img.src = entry.card;
-  }, [snapshot?.auction?.nextHeroPreview?.id, snapshot?.auction?.nextHeroPreview?.imageUrl]);
+    const url = snapshot?.auction?.nextImageUrl;
+    if (url) new Image().src = url;
+  }, [snapshot?.auction?.nextImageUrl]);
 
   // Award local coins strictly once per battleId (persisted across refresh/skip/replay)
   useEffect(() => {

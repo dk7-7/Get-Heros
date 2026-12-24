@@ -79,11 +79,12 @@ export interface RoomPlayer {
   connected: boolean;
   disconnectedAt: number | null;
   budget: number;
-  skipsLeft: number | null; // null for other players during auction
+  skipsLeft: number | null; // private to the player
   squad: SquadSlot[];
   color: string;
   hasBidThisLot: boolean;
   skippedThisLot: boolean;
+  autoSkippedThisLot?: boolean; // only included for the affected viewer
 }
 
 export type RoomPhase = 'lobby' | 'bidding' | 'lot-resolved' | 'battle' | 'finished';
@@ -100,7 +101,7 @@ export interface LotResolution {
 export interface AuctionState {
   lotNumber: number;
   currentHero: HeroWithDailyPower;
-  nextHeroPreview: Pick<HeroWithDailyPower, 'id' | 'name' | 'imageUrl' | 'universe'> | null;
+  nextImageUrl: string | null;
   currentBid: number;
   highBidderId: string | null;
   highBidderName: string | null;

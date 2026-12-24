@@ -1,3 +1,4 @@
+import { SoloAuctions } from './solo';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -47,7 +48,16 @@ export function createAppServer() {
     });
   }
 
+  const solo = new SoloAuctions(ALL_HEROES);
+  const cleanup = setInterval(() => solo.cleanup(), 60_000);
+  cleanup.unref();
+  httpServer.once('close', () => clearInterval(cleanup));
+
   io.on('connection', (socket) => {
+    socket.on('solo:draw', (request, ack) => {
+      if (typeof ack === 'function') ack(solo.draw(request?.key, request?.game, request?.lot));
+    });
+
     socket.on('room:create', (payload: { nickname?: string; settings?: Partial<RoomSettings> }, ack) => {
       const res = roomManager.createRoom(socket.id, payload?.nickname, payload?.settings);
       if (res.ok) {
