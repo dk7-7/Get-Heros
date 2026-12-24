@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BID_RESET_TO_MS,
   calculateInitialBudget,
   calculateMaxBid,
   coinRewardForRank,
@@ -107,11 +106,11 @@ describe('Budget & bid limits', () => {
 });
 
 describe('Timer reset rule', () => {
-  it('resets timer back to initial room duration after every bid', () => {
-    const now = 10_000;
-    expect(computeUpdatedEndsAt(now, now + 3_000, 20_000)).toBe(now + 20_000);
-    expect(computeUpdatedEndsAt(now, now + 15_000, 20_000)).toBe(now + 20_000);
-    expect(computeUpdatedEndsAt(now, now + 19_000, 30_000)).toBe(now + 30_000);
+  it('restarts timer to full bid duration on every accepted bid (19s, 5s, 1s left)', () => {
+    const duration = 20_000;
+    expect(computeUpdatedEndsAt(1_000, duration)).toBe(21_000);
+    expect(computeUpdatedEndsAt(15_000, duration)).toBe(35_000);
+    expect(computeUpdatedEndsAt(19_000, duration)).toBe(39_000);
   });
 });
 

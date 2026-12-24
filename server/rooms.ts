@@ -650,6 +650,10 @@ export class RoomManager {
     if (room.phase !== 'bidding' || !room.auction) {
       return { ok: false as const, error: 'Lot already closed.' };
     }
+    const now = Date.now();
+    if (room.settings.timerEnabled && now >= room.auction.endsAt) {
+      return { ok: false as const, error: 'Time is up for this lot.' };
+    }
     const check = validateBid({
       player,
       amount,
@@ -661,7 +665,6 @@ export class RoomManager {
     });
     if (!check.ok) return check;
 
-    const now = Date.now();
     room.auction.currentBid = amount;
     room.auction.highBidderId = player.id;
     room.auction.highBidderName = player.nickname;
@@ -671,15 +674,8 @@ export class RoomManager {
     }
 
     if (room.settings.timerEnabled) {
-      const newEndsAt = computeUpdatedEndsAt(
-        now,
-        room.auction.endsAt,
-        room.auction.timerDurationMs
-      );
-      if (newEndsAt !== room.auction.endsAt) {
-        room.auction.endsAt = newEndsAt;
-        this.scheduleLotTimer(room);
-      }
+      room.auction.endsAt = computeUpdatedEndsAt(now, room.auction.timerDurationMs);
+      this.scheduleLotTimer(room);
     }
 
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');

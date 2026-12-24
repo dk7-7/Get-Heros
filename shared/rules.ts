@@ -16,8 +16,6 @@ import type {
 } from './types';
 import { ALL_UNIVERSES } from './types';
 
-export const BID_RESET_THRESHOLD_MS = 5000;
-export const BID_RESET_TO_MS = 5000;
 export const RECONNECT_GRACE_MS = 60_000;
 export const IDLE_ROOM_TTL_MS = 30 * 60_000;
 export const MIN_BUDGET_PER_PLAYER = 50;
@@ -225,16 +223,9 @@ export function validateBid(params: {
 }
 
 /**
- * If a valid bid lands with less than 5s remaining, reset remaining time to 5s.
+ * Every accepted bid restarts the timer to the room's full bid timer duration.
  */
-/**
- * Every valid bid resets the countdown back to the room's initial timer duration.
- */
-export function computeUpdatedEndsAt(
-  nowMs: number,
-  _currentEndsAt: number,
-  timerDurationMs: number = BID_RESET_TO_MS
-): number {
+export function computeUpdatedEndsAt(nowMs: number, timerDurationMs: number): number {
   return nowMs + timerDurationMs;
 }
 
