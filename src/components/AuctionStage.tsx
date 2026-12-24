@@ -41,12 +41,12 @@ const UNIVERSE_GLOW: Record<string, string> = {
 };
 
 const STAT_META = [
-  { key: 'intelligence', label: 'INT' },
-  { key: 'strength', label: 'STR' },
-  { key: 'speed', label: 'SPD' },
-  { key: 'durability', label: 'DUR' },
-  { key: 'power', label: 'PWR' },
-  { key: 'combat', label: 'CMB' },
+  { key: 'intelligence', label: 'INT', color: '#38BDF8' },
+  { key: 'strength', label: 'STR', color: '#EF4444' },
+  { key: 'speed', label: 'SPD', color: '#FACC15' },
+  { key: 'durability', label: 'DUR', color: '#22C55E' },
+  { key: 'power', label: 'PWR', color: '#A855F7' },
+  { key: 'combat', label: 'CMB', color: '#F97316' },
 ] as const;
 
 /** Intentional geometric card-back emblem (no emoji, no initials). */
@@ -154,6 +154,7 @@ export function AuctionStage({
   const [bidAmount, setBidAmount] = useState(1);
   const [priceLockActive, setPriceLockActive] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [statsBarReady, setStatsBarReady] = useState(true);
 
   const prevLeaderRef = useRef<string | null>(null);
   const prevLotRef = useRef<number | null>(null);
@@ -168,6 +169,28 @@ export function AuctionStage({
   useEffect(() => {
     setHeroImgFailed(false);
   }, [auction?.lotNumber, auction?.currentHero.id]);
+
+  // Animate stat bars from 0% -> value under 0.5s on each new lot (off for reduced motion)
+  useEffect(() => {
+    if (!auction) return;
+    const reduced =
+      prefs.lowEffects ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (reduced) {
+      setStatsBarReady(true);
+      return;
+    }
+    setStatsBarReady(false);
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => setStatsBarReady(true));
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, [auction?.lotNumber, prefs.lowEffects]);
 
   // Sound & key-moment triggers
   useEffect(() => {
@@ -329,6 +352,7 @@ export function AuctionStage({
   const totalSlotsFilled = snapshot.players.reduce((acc, p) => acc + p.squad.length, 0);
   const totalSlotsNeeded = snapshot.players.length * snapshot.settings.slotsPerPlayer;
   const cardAdjStats = getAdjustedHeroStats(auction.currentHero);
+  const highestStatVal = Math.max(...STAT_META.map((s) => cardAdjStats[s.key]));
   const selectedPlayer = selectedPlayerId
     ? snapshot.players.find((p) => p.id === selectedPlayerId) ?? null
     : null;
@@ -541,8 +565,8 @@ export function AuctionStage({
           })}
         </section>
 
-        {/* LEFT: WIDE EDITORIAL HERO SHOWCASE + YOUR SQUAD DIRECTLY BELOW */}
-        <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+        {/* LEFT: 1. CHARACTER CARD -> 2. STATS CARD -> 3. YOUR SQUAD (12px gap) */}
+        <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           {/* Soft collection glow ONLY behind hero card */}
           <div
             aria-hidden="true"
@@ -552,19 +576,19 @@ export function AuctionStage({
             }}
           />
 
+          {/* 1. CHARACTER CARD (no stats, no TOTAL) */}
           <article
-            className={`relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-white/10 bg-[#151922] shadow-[0_20px_56px_rgba(0,0,0,0.62)] transition-all duration-700 ${
+            className={`relative z-10 flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-[16px] border border-white/10 bg-[#0B0D12] shadow-[0_20px_56px_rgba(0,0,0,0.62)] transition-all duration-700 ${
               resolution && resolution.kind !== 'unsold' && !prefs.lowEffects
                 ? 'translate-x-4 -translate-y-2 scale-[0.97] opacity-85'
                 : ''
             }`}
           >
-            {/* Hero Art (>= 65% height) */}
-            <div className="relative flex min-h-0 w-full flex-[1_1_70%] items-center justify-center overflow-hidden bg-[#0B0D12]">
+            <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-[#0B0D12]">
               {showHeroImg && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-6 scale-110 bg-cover opacity-75 blur-[32px] brightness-[0.36]"
+                  className="pointer-events-none absolute -inset-8 scale-110 bg-cover opacity-75 blur-[36px] brightness-[0.34]"
                   style={{
                     backgroundImage: `url(${heroEntry.card})`,
                     backgroundPosition: heroEntry.focalPoint || 'center 20%',
@@ -577,15 +601,13 @@ export function AuctionStage({
                   src={heroEntry.card!}
                   alt={`${auction.currentHero.name} artwork`}
                   onError={() => setHeroImgFailed(true)}
-                  className="relative z-10 mt-3 block h-[85%] max-h-[85%] w-auto max-w-[85%] object-contain"
+                  className="relative z-10 block h-[82%] max-h-[82%] w-auto max-w-[84%] object-contain"
                   style={{
-                    objectPosition: heroEntry.focalPoint || 'center 20%',
+                    objectPosition: heroEntry.focalPoint || 'center center',
                     WebkitMaskImage:
-                      'linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 8%, #000 90%, transparent 100%)',
-                    WebkitMaskComposite: 'source-in',
+                      'radial-gradient(ellipse 78% 82% at 50% 50%, #000 62%, transparent 100%)',
                     maskImage:
-                      'linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 8%, #000 90%, transparent 100%)',
-                    maskComposite: 'intersect',
+                      'radial-gradient(ellipse 78% 82% at 50% 50%, #000 62%, transparent 100%)',
                   }}
                 />
               ) : (
@@ -603,13 +625,13 @@ export function AuctionStage({
                 </div>
               )}
 
-              {/* Crisp dark vignette */}
+              {/* Smooth edge vignette */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11,13,18,0.5) 0%, transparent 22%, transparent 56%, rgba(21,25,34,0.96) 100%), linear-gradient(90deg, rgba(11,13,18,0.55) 0%, transparent 20%, transparent 80%, rgba(11,13,18,0.55) 100%)',
+                    'linear-gradient(180deg, rgba(11,13,18,0.45) 0%, transparent 22%, transparent 58%, rgba(11,13,18,0.92) 100%), linear-gradient(90deg, rgba(11,13,18,0.55) 0%, transparent 18%, transparent 82%, rgba(11,13,18,0.55) 100%)',
                 }}
               />
 
@@ -664,10 +686,10 @@ export function AuctionStage({
                 </div>
               </div>
 
-              {/* Hero Identity anchored bottom-left + Lot # & TOTAL badge bottom-right above stats */}
+              {/* Hero Identity anchored bottom-left + Lot # bottom-right */}
               <div className="absolute inset-x-3 bottom-2 z-30 flex items-end justify-between gap-3 lg:inset-x-6 lg:bottom-3">
                 <div className="min-w-0">
-                  <h1 className="font-display text-[28px] leading-[0.92] tracking-wide text-[#F4F6FA] sm:text-[34px] lg:text-[40px] xl:text-[52px]">
+                  <h1 className="font-display text-[28px] leading-[0.92] tracking-wide text-[#F4F6FA] sm:text-[34px] lg:text-[40px] xl:text-[48px]">
                     {auction.currentHero.name}
                   </h1>
                   <p className="mt-0.5 truncate text-[12px] font-medium text-[#A3ABBA] lg:mt-1 lg:text-[14px]">
@@ -676,19 +698,9 @@ export function AuctionStage({
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-end gap-2.5">
-                  <span className="font-display pb-1 text-[16px] leading-none tabular-nums text-[#A3ABBA] lg:text-[20px]">
-                    #{String(auction.lotNumber).padStart(3, '0')}
-                  </span>
-                  <div className="flex min-w-[52px] flex-col items-center justify-center rounded-[10px] border border-white/15 bg-[#0B0D12] px-2.5 py-1 lg:min-w-[64px] lg:px-3 lg:py-1.5">
-                    <span className="text-[10px] font-semibold leading-none tracking-wider text-[#A3ABBA] lg:text-[11px]">
-                      TOTAL
-                    </span>
-                    <span className="font-display mt-0.5 text-[24px] leading-[0.95] tabular-nums text-[#F4F6FA] lg:text-[32px]">
-                      {auction.currentHero.dailyPower}
-                    </span>
-                  </div>
-                </div>
+                <span className="font-display shrink-0 pb-0.5 text-[18px] leading-none tabular-nums text-[#A3ABBA] lg:text-[22px]">
+                  #{String(auction.lotNumber).padStart(3, '0')}
+                </span>
               </div>
 
               {/* Lot resolution stamp in lower third (never covers the face) */}
@@ -709,36 +721,62 @@ export function AuctionStage({
                 </div>
               )}
             </div>
+          </article>
 
-            {/* Stat Matrix Footer: 3x2 mobile, 6x1 horizontal desktop (daily-adjusted stats) */}
-            <div
-              aria-label="Character stats"
-              className="grid shrink-0 grid-cols-3 gap-x-3 gap-y-1.5 border-t border-white/10 bg-[#151922] px-3 py-2 lg:grid-cols-6 lg:gap-x-4 lg:px-4 lg:py-2 xl:px-6 xl:py-3"
-            >
-              {STAT_META.map(({ key, label }) => {
+          {/* 2. SEPARATE STATS CARD (12px gap below Character Card) */}
+          <section
+            aria-label="Character stats"
+            className="relative z-10 flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/10 bg-[#151922] px-3 py-2.5 lg:flex-row lg:items-center lg:gap-4 lg:px-4 lg:py-2.5"
+          >
+            {/* Large TOTAL */}
+            <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-white/10 pb-1.5 lg:flex-col lg:items-start lg:justify-center lg:border-r lg:border-b-0 lg:pr-4 lg:pb-0">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+                TOTAL
+              </span>
+              <span className="font-display text-[32px] leading-[0.9] tabular-nums text-[#F4F6FA] lg:text-[40px]">
+                {auction.currentHero.dailyPower}
+              </span>
+            </div>
+
+            {/* 6 Stats: 3x2 mobile, 1 row of 6 desktop */}
+            <div className="grid flex-1 grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-2.5">
+              {STAT_META.map(({ key, label, color }) => {
                 const val = cardAdjStats[key];
-                const isMid = val < 85;
+                const isHighest = val === highestStatVal;
                 return (
-                  <div key={key} className="flex min-w-0 flex-col gap-0.5 lg:gap-1">
+                  <div
+                    key={key}
+                    className={`flex min-w-0 flex-col gap-1 rounded-[8px] px-1.5 py-1 ${
+                      isHighest ? 'bg-white/[0.06] ring-1 ring-white/30' : ''
+                    }`}
+                  >
                     <div className="flex items-baseline justify-between gap-1">
-                      <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                        {label}
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+                        <span>{label}</span>
+                        {isHighest && (
+                          <span className="rounded bg-white/15 px-1 text-[9px] font-bold text-[#F4F6FA]">
+                            TOP
+                          </span>
+                        )}
                       </span>
-                      <span className="font-display text-[20px] leading-none tabular-nums text-[#F4F6FA] xl:text-[28px]">
+                      <span className="font-display text-[20px] leading-none tabular-nums text-[#F4F6FA] xl:text-[24px]">
                         {val}
                       </span>
                     </div>
-                    <div className="h-1 w-full overflow-hidden rounded-[8px] bg-white/10 lg:h-1.5">
+                    <div className="h-1.5 w-full overflow-hidden rounded-[8px] bg-white/10">
                       <div
-                        className={`h-full rounded-[8px] ${isMid ? 'bg-[#A3ABBA]' : 'bg-[#F4F6FA]'}`}
-                        style={{ width: `${Math.max(4, Math.min(100, val))}%` }}
+                        className="h-full rounded-[8px] transition-[width] duration-300 ease-out"
+                        style={{
+                          width: statsBarReady ? `${Math.max(4, Math.min(100, val))}%` : '0%',
+                          backgroundColor: color,
+                        }}
                       />
                     </div>
                   </div>
                 );
               })}
             </div>
-          </article>
+          </section>
 
           {/* YOUR SQUAD directly below the card (same width; swipeable on mobile, 1 row on desktop) */}
           <section
