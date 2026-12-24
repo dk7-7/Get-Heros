@@ -13,7 +13,6 @@ import type { RoomPlayer, RoomSnapshot } from '../../shared/types';
 import {
   calculateMaxBid,
   getAdjustedHeroStats,
-  getBidQuickSteps,
   getEmptySlots,
 } from '../../shared/rules';
 import { getHeroImage } from '../../shared/image-manifest';
@@ -164,6 +163,7 @@ export function AuctionStage({
   const lotForBidRef = useRef<number | null>(null);
   const bidForLockRef = useRef<number>(0);
   const lockTimerRef = useRef<number | null>(null);
+  const lastBidClickRef = useRef<number>(0);
 
   useEffect(() => {
     setHeroImgFailed(false);
@@ -221,7 +221,7 @@ export function AuctionStage({
     }
   }, [secondsLeft, snapshot.phase, snapshot.settings.timerEnabled, auction, prefs]);
 
-  // Keyboard shortcuts (1/2/3 bid, S skip, M mute)
+  // Keyboard shortcuts (1/2/3 add $1/$5/$10, Enter bids, S skips, M mutes)
   useEffect(() => {
     if (!auction) return;
     const onKey = (e: KeyboardEvent) => {
@@ -238,22 +238,47 @@ export function AuctionStage({
       const waitingOpener = !auction.openerActed && auction.openerId !== me.id;
       if (empty <= 0 || me.skippedThisLot || leader || waitingOpener) return;
 
-      if (e.key === '1' && auction.currentBid + 1 <= maxB) onBid(auction.currentBid + 1);
-      if (e.key === '2' && auction.currentBid + 2 <= maxB) onBid(auction.currentBid + 2);
-      if (e.key === '3' && auction.currentBid + 3 <= maxB) onBid(auction.currentBid + 3);
-      if (e.key === 's' || e.key === 'S') {
+      const floor = auction.currentBid + 1;
+      if (e.key === '1') {
+        setBidAmount((v) => (Math.max(floor, v) + 1 <= maxB ? Math.max(floor, v) + 1 : v));
+      } else if (e.key === '2') {
+        setBidAmount((v) => (Math.max(floor, v) + 5 <= maxB ? Math.max(floor, v) + 5 : v));
+      } else if (e.key === '3') {
+        setBidAmount((v) => (Math.max(floor, v) + 10 <= maxB ? Math.max(floor, v) + 10 : v));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (priceLockActive || pendingAction !== null) return;
+        const clamped = Math.max(floor, Math.min(maxB, bidAmount));
+        if (clamped > auction.currentBid && clamped <= maxB && maxB >= floor) {
+          const now = Date.now();
+          if (now - lastBidClickRef.current < 250) return;
+          lastBidClickRef.current = now;
+          onBid(clamped);
+        }
+      } else if (e.key === 's' || e.key === 'S') {
         if (!auction.openerActed && (me.skipsLeft ?? 0) <= 0) return;
         onSkip();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [auction, me, snapshot.phase, snapshot.settings.slotsPerPlayer, onBid, onSkip, prefs.muted, updatePrefs]);
+  }, [
+    auction,
+    me,
+    snapshot.phase,
+    snapshot.settings.slotsPerPlayer,
+    bidAmount,
+    priceLockActive,
+    pendingAction,
+    onBid,
+    onSkip,
+    prefs.muted,
+    updatePrefs,
+  ]);
 
   const emptySlots = getEmptySlots(me, snapshot.settings.slotsPerPlayer);
   const maxBid = calculateMaxBid(me, snapshot.settings.slotsPerPlayer);
   const minValidBid = (auction?.currentBid ?? 0) + 1;
-  const quickSteps = getBidQuickSteps(snapshot.settings.budgetPerPlayer);
 
   useEffect(() => {
     if (!auction) return;
@@ -271,7 +296,8 @@ export function AuctionStage({
 
     if (auction.currentBid !== bidForLockRef.current) {
       bidForLockRef.current = auction.currentBid;
-      setBidAmount(Math.max(1, Math.min(Math.max(1, maxBid), auction.currentBid + 1)));
+      const floor = auction.currentBid + 1;
+      setBidAmount((prev) => Math.max(1, Math.min(Math.max(1, maxBid), Math.max(floor, prev))));
       if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
       setPriceLockActive(true);
       lockTimerRef.current = window.setTimeout(() => {
@@ -844,30 +870,47 @@ export function AuctionStage({
               </div>
             ) : (
               <div className="space-y-2">
-                {/* Quick +$1, +$5, +$10 (scaled to budget) — one-tap bid */}
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[quickSteps.pct1, quickSteps.pct5, quickSteps.pct10].map((step, i) => {
-                    const target = Math.min(maxBid, auction.currentBid + step);
+                {/* Fixed +$1, +$5, +$10 — additive only, never places a bid */}
+                <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5">
+                  {[1, 5, 10].map((step) => {
+                    const currentVal = Math.max(minValidBid, bidAmount);
                     const disabled =
                       snapshot.phase !== 'bidding' ||
                       waitingForOpener ||
                       me.skippedThisLot ||
-                      priceLockActive ||
                       maxBid < minValidBid ||
-                      target <= auction.currentBid ||
+                      currentVal + step > maxBid ||
                       pendingAction !== null;
                     return (
                       <button
-                        key={`${i}-${step}`}
+                        key={step}
                         type="button"
                         disabled={disabled}
-                        onClick={() => onBid(target)}
-                        className="font-display min-h-[40px] rounded-[8px] border border-white/15 bg-[#0B0D12]/85 px-2 text-[16px] tracking-wider tabular-nums text-[#F4F6FA] transition hover:border-[#FFC53D]/60 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                        onClick={() =>
+                          setBidAmount((v) =>
+                            Math.min(maxBid, Math.max(minValidBid, v) + step)
+                          )
+                        }
+                        className="font-display min-h-[40px] rounded-[8px] border border-white/15 bg-[#0B0D12]/85 px-2 text-[16px] tracking-wider tabular-nums text-[#F4F6FA] transition hover:bg-white/10 active:scale-95 active:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
                       >
                         +${step}
                       </button>
                     );
                   })}
+                  <button
+                    type="button"
+                    disabled={
+                      snapshot.phase !== 'bidding' ||
+                      waitingForOpener ||
+                      me.skippedThisLot ||
+                      bidAmount <= minValidBid ||
+                      pendingAction !== null
+                    }
+                    onClick={() => setBidAmount(minValidBid)}
+                    className="min-h-[40px] rounded-[8px] border border-white/10 bg-transparent px-2.5 text-[12px] font-semibold text-[#A3ABBA] transition hover:border-white/20 hover:text-[#F4F6FA] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                  >
+                    Reset
+                  </button>
                 </div>
 
                 {/* Minus / Amount / Plus + Bid + Use skip / No thanks */}
@@ -947,7 +990,12 @@ export function AuctionStage({
                       <button
                         type="button"
                         disabled={bidDisabled}
-                        onClick={() => onBid(clampedAmount)}
+                        onClick={() => {
+                          const now = Date.now();
+                          if (now - lastBidClickRef.current < 250) return;
+                          lastBidClickRef.current = now;
+                          onBid(clampedAmount);
+                        }}
                         className="font-display inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-[12px] border-0 bg-[#D62F35] px-3 text-[18px] tracking-wider tabular-nums text-[#F4F6FA] transition hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] sm:min-w-[100px] sm:px-4 sm:text-[20px] lg:min-h-[48px]"
                       >
                         <span>{wasOutbid ? 'REBID' : 'BID'}</span>
