@@ -539,3 +539,222 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Auction Card Rarity Neon System (High-Rarity Auction Card + Squad Tiles)
+   GPU-composited transform/opacity only on separate layers; glow stays outside art.
+   ========================================================================== */
+
+@keyframes auction-neon-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes auction-neon-ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  38% {
+    opacity: 0.9;
+    transform: scale(1.012);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.auction-neon-frame-legendary {
+  border-color: var(--neon-legendary) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--neon-inner-outline),
+    0 0 0 2px var(--neon-inner-outline),
+    0 0 18px 2px var(--neon-legendary-glow),
+    0 0 34px 4px rgba(255, 197, 61, 0.24) !important;
+}
+
+.auction-neon-frame-ultra {
+  border-color: var(--neon-ultra) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--neon-inner-outline),
+    inset 0 0 0 4px var(--neon-ultra),
+    0 0 0 2px var(--neon-inner-outline),
+    0 0 22px 4px var(--neon-ultra-glow),
+    0 0 44px 8px rgba(0, 245, 212, 0.3) !important;
+}
+
+.auction-neon-frame-secret {
+  border-color: var(--neon-secret) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--neon-inner-outline),
+    0 0 0 2px var(--neon-inner-outline),
+    0 0 20px 3px var(--neon-secret-glow),
+    0 0 40px 6px rgba(255, 46, 147, 0.26) !important;
+}
+
+.auction-neon-frame-rainbow {
+  border-color: #ff2e93 !important;
+  box-shadow:
+    inset 0 0 0 2px var(--neon-inner-outline),
+    0 0 0 2px var(--neon-inner-outline),
+    0 0 20px 3px rgba(255, 46, 147, 0.36),
+    0 0 38px 6px rgba(0, 245, 212, 0.28),
+    0 0 50px 8px rgba(255, 197, 61, 0.22) !important;
+}
+
+.auction-neon-tracer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  height: 220%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 282deg,
+    rgba(255, 46, 147, 0.45) 312deg,
+    #ff2e93 340deg,
+    #fff5fa 352deg,
+    transparent 360deg
+  );
+  animation: auction-neon-spin 4s linear infinite;
+  will-change: transform;
+}
+
+.auction-neon-rainbow-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  height: 220%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    #ff2e93,
+    #ff7a1a,
+    #ffd23f,
+    #b6ff3b,
+    #00f5d4,
+    #2d7dff,
+    #8b3dff,
+    #ff2e93
+  );
+  animation: auction-neon-spin 6s linear infinite;
+  will-change: transform;
+}
+
+.auction-neon-ignite {
+  animation: auction-neon-ignite 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.auction-neon-ignite-legendary {
+  box-shadow: 0 0 30px 10px var(--neon-legendary-glow);
+}
+
+.auction-neon-ignite-ultra {
+  box-shadow: 0 0 36px 12px var(--neon-ultra-glow);
+}
+
+.auction-neon-ignite-secret {
+  box-shadow: 0 0 36px 12px var(--neon-secret-glow);
+}
+
+.auction-neon-ignite-rainbow {
+  box-shadow:
+    0 0 32px 10px rgba(255, 46, 147, 0.55),
+    0 0 46px 14px rgba(0, 245, 212, 0.45);
+}
+
+/* Rarity Badge Neon */
+.auction-neon-badge-legendary {
+  background-color: var(--neon-badge-bg) !important;
+  color: var(--neon-legendary) !important;
+  border-color: var(--neon-legendary) !important;
+  box-shadow: 0 0 10px 1px var(--neon-legendary-glow), var(--arcade-shadow-sm) !important;
+}
+
+.auction-neon-badge-ultra {
+  background-color: var(--neon-badge-bg) !important;
+  color: var(--neon-ultra) !important;
+  border-color: var(--neon-ultra) !important;
+  box-shadow: 0 0 12px 1px var(--neon-ultra-glow), var(--arcade-shadow-sm) !important;
+}
+
+.auction-neon-badge-secret {
+  background-color: var(--neon-badge-bg) !important;
+  color: #ff69b4 !important;
+  border-color: var(--neon-secret) !important;
+  box-shadow: 0 0 12px 1px var(--neon-secret-glow), var(--arcade-shadow-sm) !important;
+}
+
+.auction-neon-badge-rainbow {
+  background-color: var(--neon-badge-bg) !important;
+  color: var(--neon-badge-text) !important;
+  border-color: #e879f9 !important;
+  box-shadow: 0 0 12px 1px var(--neon-rainbow-glow), var(--arcade-shadow-sm) !important;
+}
+
+/* Character Name Neon Underline */
+.auction-neon-underline-legendary {
+  background: var(--neon-legendary);
+  box-shadow: 0 0 10px 1px var(--neon-legendary-glow);
+}
+
+.auction-neon-underline-ultra {
+  background: var(--neon-ultra);
+  box-shadow: 0 0 12px 1px var(--neon-ultra-glow);
+}
+
+.auction-neon-underline-secret {
+  background: var(--neon-secret);
+  box-shadow: 0 0 12px 1px var(--neon-secret-glow);
+}
+
+.auction-neon-underline-rainbow {
+  background: linear-gradient(90deg, #ff2e93, #ffd23f, #00f5d4, #8b3dff);
+  box-shadow: 0 0 12px 1px var(--neon-rainbow-glow);
+}
+
+/* Squad Tile Smaller Static Neon Glow */
+.squad-tile-neon-legendary {
+  border-color: var(--neon-legendary) !important;
+  box-shadow: 0 0 0 1px var(--neon-inner-outline), 0 0 9px 1px var(--neon-legendary-glow);
+}
+
+.squad-tile-neon-ultra {
+  border-color: var(--neon-ultra) !important;
+  box-shadow: 0 0 0 1px var(--neon-inner-outline), 0 0 11px 2px var(--neon-ultra-glow);
+}
+
+.squad-tile-neon-secret {
+  border-color: var(--neon-secret) !important;
+  box-shadow: 0 0 0 1px var(--neon-inner-outline), 0 0 11px 2px var(--neon-secret-glow);
+}
+
+.squad-tile-neon-rainbow {
+  border-color: #e879f9 !important;
+  box-shadow: 0 0 0 1px var(--neon-inner-outline), 0 0 11px 2px var(--neon-rainbow-glow);
+}
+
+/* Reduced Motion & Low Effects: Static border only */
+[data-low-effects="true"] .auction-neon-tracer,
+[data-low-effects="true"] .auction-neon-rainbow-spinner,
+[data-low-effects="true"] .auction-neon-ignite {
+  animation: none !important;
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auction-neon-tracer,
+  .auction-neon-rainbow-spinner,
+  .auction-neon-ignite {
+    animation: none !important;
+    display: none !important;
+  }
+}

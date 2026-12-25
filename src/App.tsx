@@ -22,6 +22,7 @@ import { OwnedCard, PacksAndCollection } from './components/PacksAndCollection';
 import { HeroDraftMode } from './components/HeroDraftMode';
 import { DuelMode, HeroedleMode } from './components/HeroedleAndDuel';
 import { CreditsPage } from './components/CreditsPage';
+import { RarityPreviewPage } from './components/RarityPreviewPage';
 import { CORE_HEROES } from '../shared/data/core-heroes';
 import {
   parseRouteFromLocation,
@@ -80,6 +81,14 @@ export default function App() {
   const [mpSessionActive, setMpSessionActive] = useState<boolean>(hasActiveMpSession);
   const { mode: themeMode, resolved: resolvedTheme, cycleMode: cycleTheme } = useTheme();
   const navRef = useRef<HTMLElement>(null);
+
+  if (
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('preview') === 'rarities'
+  ) {
+    return <RarityPreviewPage />;
+  }
 
   useEffect(() => {
     try {

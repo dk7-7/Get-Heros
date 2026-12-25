@@ -3,6 +3,7 @@ import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Layers,
   LogOut,
   SlidersHorizontal,
   Vibrate,
@@ -22,6 +23,7 @@ import { UNIVERSE_META } from '../data/heroes';
 import { BidAnimQueue } from '../utils/bidEffects';
 import { sfx, useGamePreferences } from '../utils/sound';
 import { ThemeToggleButton, useTheme } from '../utils/theme';
+import { AuctionHeroCard, GeometricEmblem, isNeonRarity } from './AuctionHeroCard';
 import { HeroThumb } from './HeroThumb';
 
 interface AuctionStageProps {
@@ -53,38 +55,6 @@ const STAT_META = [
   { key: 'combat', label: 'CMB', color: '#F97316' },
 ] as const;
 
-/** Intentional geometric card-back emblem (no emoji, no initials). */
-function GeometricEmblem({ size = 36 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 112 112"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <circle cx="56" cy="56" r="48" stroke="#A3ABBA" strokeOpacity="0.4" strokeWidth="2" />
-      <circle
-        cx="56"
-        cy="56"
-        r="34"
-        stroke="#F4F6FA"
-        strokeOpacity="0.45"
-        strokeWidth="1.5"
-        strokeDasharray="6 4"
-      />
-      <polygon
-        points="56,30 61,44 76,44 64,53 68,67 56,58 44,67 48,53 36,44 51,44"
-        stroke="#F4F6FA"
-        strokeWidth="2"
-        fill="none"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /** Squad tile image with safe onError fallback to geometric CardBack emblem. */
 function SquadTile({
   hero,
@@ -96,6 +66,7 @@ function SquadTile({
   const [failed, setFailed] = useState(false);
   const entry = getHeroImage(hero.id, hero.imageUrl);
   const src = entry.thumb ?? entry.card;
+  const neonRarity = isNeonRarity(hero.rarity) ? hero.rarity : null;
 
   useEffect(() => {
     setFailed(false);
@@ -103,7 +74,10 @@ function SquadTile({
 
   return (
     <div
-      className="relative flex h-[64px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] lg:h-[60px] lg:w-auto xl:h-[70px]"
+      data-rarity={hero.rarity}
+      className={`relative flex h-[64px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] lg:h-[60px] lg:w-auto xl:h-[70px] ${
+        neonRarity ? `squad-tile-neon-${neonRarity}` : ''
+      }`}
       title={`${hero.name} — $${price}`}
     >
       {src && !failed ? (
@@ -155,7 +129,6 @@ export function AuctionStage({
   const { mode: themeMode, resolved: resolvedTheme, cycleMode: cycleTheme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [outbidFlash, setOutbidFlash] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [bidAmount, setBidAmount] = useState(1);
   const [priceLockActive, setPriceLockActive] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
@@ -226,10 +199,6 @@ export function AuctionStage({
       soldQueueRef.current.cancelAll();
     };
   }, []);
-
-  useEffect(() => {
-    setHeroImgFailed(false);
-  }, [auction?.lotNumber, auction?.currentHero.id]);
 
   // Animate stat bars from 0% -> value under 0.5s on each new lot (off for reduced motion)
   useEffect(() => {
@@ -515,8 +484,6 @@ export function AuctionStage({
     : null;
   const universeMeta = UNIVERSE_META[auction.currentHero.universe];
   const glowColor = UNIVERSE_GLOW[auction.currentHero.universe] ?? 'rgba(249, 115, 22, 0.28)';
-  const heroEntry = getHeroImage(auction.currentHero.id, auction.currentHero.imageUrl);
-  const showHeroImg = Boolean(heroEntry.card) && !heroImgFailed;
 
   const slotsCount = snapshot.settings.slotsPerPlayer;
   const won = resolution?.winnerId === me.id;
@@ -546,24 +513,44 @@ export function AuctionStage({
     >
       <div aria-hidden="true" className="arcade-pattern-layer pointer-events-none fixed inset-0 z-0" />
       {/* SLIM TOP AUCTION BAR */}
-      <header className="relative z-20 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b-[3px] border-[var(--border)] bg-[var(--surface)] px-3 lg:h-12 xl:h-14 xl:px-6">
-        <div className="flex min-w-0 items-center gap-2 lg:gap-4">
-          <div className="arcade-chip inline-flex h-8 items-center gap-2 rounded-[8px] px-2.5">
+      <header className="relative z-20 flex h-12 w-full shrink-0 items-center justify-between gap-1.5 border-b-[3px] border-[var(--border)] bg-[var(--surface)] px-2 sm:gap-2 sm:px-3 lg:h-12 xl:h-14 xl:px-6">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 lg:gap-4">
+          <div className="arcade-chip inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-1.5 sm:gap-2 sm:px-2.5">
             <span className="hidden text-[12px] font-bold uppercase tracking-wider text-[var(--muted)] sm:inline">
               Room
             </span>
-            <span className="font-display text-[16px] leading-none tracking-wider tabular-nums text-[var(--money)] lg:text-[20px]">
+            <span className="font-display text-[14px] leading-none tracking-wider tabular-nums text-[var(--money)] sm:text-[16px] lg:text-[20px]">
               {snapshot.code}
             </span>
           </div>
 
-          <div className="inline-flex items-baseline gap-1 whitespace-nowrap">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
+          <div className="inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] sm:text-[12px]">
               <span className="sm:hidden">Slots</span>
               <span className="hidden sm:inline">Slots filled</span>
             </span>
-            <span className="font-display text-[16px] leading-none tabular-nums text-[var(--text)] lg:text-[20px]">
-              {totalSlotsFilled} / {totalSlotsNeeded}
+            <span className="font-display text-[14px] leading-none tabular-nums text-[var(--text)] sm:text-[16px] lg:text-[20px]">
+              <span className="sm:hidden">{totalSlotsFilled}/{totalSlotsNeeded}</span>
+              <span className="hidden sm:inline">{totalSlotsFilled} / {totalSlotsNeeded}</span>
+            </span>
+          </div>
+
+          <div
+            aria-label={`Cards left: ${snapshot.deckRemaining}`}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap ${
+              snapshot.deckRemaining <= 10 ? 'text-[var(--urgent)]' : 'text-[var(--muted)]'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden text-[12px] font-bold uppercase tracking-wider sm:inline">
+              CARDS LEFT
+            </span>
+            <span
+              className={`font-display text-[14px] leading-none tabular-nums sm:text-[16px] lg:text-[20px] ${
+                snapshot.deckRemaining <= 10 ? 'text-[var(--urgent)]' : 'text-[var(--text)]'
+              }`}
+            >
+              {snapshot.deckRemaining}
             </span>
           </div>
 
@@ -573,7 +560,7 @@ export function AuctionStage({
           </span>
         </div>
 
-        <div ref={settingsRef} className="relative flex shrink-0 items-center gap-1.5">
+        <div ref={settingsRef} className="relative flex shrink-0 items-center gap-1 sm:gap-1.5">
           <ThemeToggleButton mode={themeMode} resolved={resolvedTheme} onCycle={cycleTheme} />
           <button
             type="button"
@@ -681,7 +668,7 @@ export function AuctionStage({
       </header>
 
       {/* MAIN TACTICAL SPLIT CONSOLE */}
-      <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_416px] lg:gap-4 lg:p-4 lg:pt-2 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-6 xl:p-6 xl:pt-4">
+      <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_416px] lg:grid-rows-[minmax(0,1fr)] lg:gap-4 lg:p-4 lg:pt-2 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-5 xl:p-5 xl:pt-3">
         {/* Error banner (only when present) */}
         {error && (
           <div className="flex shrink-0 items-center gap-2 rounded-[8px] border-2 border-[var(--border)] bg-[var(--urgent)] px-3 py-1.5 text-[12px] font-bold text-[var(--urgent-text)] lg:col-span-2">
@@ -776,191 +763,33 @@ export function AuctionStage({
           })}
         </section>
 
-        {/* LEFT: 1. CHARACTER CARD -> 2. STATS CARD -> 3. YOUR SQUAD (12px gap) */}
+        {/* LEFT: 1. CHARACTER CARD -> 2. STATS CARD -> 3. YOUR SQUAD */}
         <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-          {/* Soft collection glow ONLY behind hero card */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 z-0 rounded-[16px] opacity-80 blur-[32px] lg:-inset-3 lg:blur-[44px]"
-            style={{
-              background: `radial-gradient(ellipse 72% 68% at 50% 44%, ${glowColor}, transparent 76%)`,
-            }}
+          <AuctionHeroCard
+            hero={auction.currentHero}
+            lotNumber={auction.lotNumber}
+            totalLots={auction.lotNumber + snapshot.deckRemaining}
+            currentBid={auction.currentBid}
+            highBidderId={auction.highBidderId}
+            highBidderName={auction.highBidderName}
+            resolution={
+              resolution
+                ? {
+                    kind: resolution.kind,
+                    price: resolution.price,
+                    winnerName: resolution.winnerName,
+                  }
+                : null
+            }
+            wasOutbid={wasOutbid}
+            glowColor={glowColor}
+            cardRef={cardRef}
+            priceValRef={priceValRef}
+            bidderNameRef={bidderNameRef}
+            stampRef={stampRef}
           />
 
-          {/* 1. CHARACTER CARD (thick rarity gradient frame + 3px dark outline) */}
-          <article
-            key={auction.lotNumber}
-            ref={cardRef}
-            className={`rarity-frame-${auction.currentHero.rarity} relative z-10 flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-[18px] border-[3px] border-[var(--border)] p-[5px] shadow-[var(--arcade-shadow)]`}
-            style={{ willChange: 'transform, opacity' }}
-          >
-            <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded-[12px] border-2 border-[var(--border)] bg-[#14082E]">
-              {showHeroImg && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-8 scale-110 bg-cover opacity-75 blur-[36px] brightness-[0.34]"
-                  style={{
-                    backgroundImage: `url(${heroEntry.card})`,
-                    backgroundPosition: heroEntry.focalPoint || 'center 20%',
-                  }}
-                />
-              )}
-
-              {showHeroImg ? (
-                <img
-                  src={heroEntry.card!}
-                  alt={`${auction.currentHero.name} artwork`}
-                  onError={() => setHeroImgFailed(true)}
-                  className="relative z-10 block h-[82%] max-h-[82%] w-auto max-w-[84%] object-contain"
-                  style={{
-                    objectPosition: heroEntry.focalPoint || 'center center',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 78% 82% at 50% 50%, #000 62%, transparent 100%)',
-                    maskImage:
-                      'radial-gradient(ellipse 78% 82% at 50% 50%, #000 62%, transparent 100%)',
-                  }}
-                />
-              ) : (
-                <div
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 pb-10"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 10px)',
-                  }}
-                >
-                  <GeometricEmblem size={96} />
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                    Art Unavailable
-                  </span>
-                </div>
-              )}
-
-              {/* Smooth edge vignette */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(11,13,18,0.45) 0%, transparent 22%, transparent 58%, rgba(11,13,18,0.92) 100%), linear-gradient(90deg, rgba(11,13,18,0.55) 0%, transparent 18%, transparent 82%, rgba(11,13,18,0.55) 100%)',
-                }}
-              />
-
-              {/* Top meta sticker badges (left) + CURRENT BID sticker (top right) */}
-              <div className="absolute inset-x-2 top-2 z-30 flex items-start justify-between gap-2 lg:inset-x-4 lg:top-4">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="arcade-sticker inline-flex h-7 items-center rounded-[8px] bg-[var(--blue)] px-2.5 text-[12px] font-extrabold uppercase tracking-wider text-[var(--blue-text)]">
-                    {auction.currentHero.rarity}
-                  </span>
-                  <span className="arcade-sticker-alt inline-flex h-7 items-center rounded-[8px] bg-[var(--surface)] px-2.5 text-[12px] font-bold uppercase tracking-wider text-[var(--text)]">
-                    {auction.currentHero.role}
-                  </span>
-                  {auction.currentHero.dailyModifier !== 0 && (
-                    <span className="arcade-chip inline-flex h-7 items-center rounded-[8px] px-2 text-[12px] font-bold tabular-nums text-[var(--lead)]">
-                      {auction.currentHero.dailyModifier > 0
-                        ? `+${auction.currentHero.dailyModifier}`
-                        : auction.currentHero.dailyModifier}{' '}
-                      today
-                    </span>
-                  )}
-                </div>
-
-                {/* Top-right Bid on Card */}
-                {(() => {
-                  const shownBid =
-                    resolution && resolution.price > 0 ? resolution.price : auction.currentBid;
-                  const shownBidder =
-                    resolution && resolution.winnerName
-                      ? resolution.winnerName
-                      : auction.highBidderName;
-                  return (
-                    <div className="arcade-sticker-alt flex min-w-[104px] shrink-0 flex-col items-end rounded-[12px] bg-[var(--surface)] px-3 py-1.5 text-right lg:min-w-[128px] lg:px-3.5 lg:py-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] lg:text-[11px]">
-                        CURRENT BID
-                      </span>
-                      {shownBid > 0 ? (
-                        <>
-                          <span
-                            ref={priceValRef}
-                            className="font-display mt-0.5 inline-block text-[28px] leading-[0.95] tabular-nums text-[var(--money)] lg:text-[36px]"
-                            style={{ willChange: 'transform, opacity' }}
-                          >
-                            ${shownBid}
-                          </span>
-                          {shownBidder && (
-                            <span
-                              ref={bidderNameRef}
-                              key={`${auction.lotNumber}-${auction.highBidderId}-${shownBid}`}
-                              className="mt-0.5 max-w-[128px] truncate text-[12px] font-bold leading-tight text-[var(--text)]"
-                            >
-                              {shownBidder}
-                            </span>
-                          )}
-                          {wasOutbid && (
-                            <span className="mt-0.5 text-[11px] font-bold text-[var(--urgent)]">
-                              Outbid
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="font-display mt-1 text-[20px] leading-none tracking-wide text-[var(--muted)] lg:text-[24px]">
-                          NO BIDS
-                        </span>
-                      )}
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Hero Identity anchored bottom-left + Lot # bottom-right */}
-              <div className="absolute inset-x-3 bottom-2 z-30 flex items-end justify-between gap-3 lg:inset-x-6 lg:bottom-3">
-                <div className="min-w-0">
-                  <h1 className="font-display text-[28px] leading-[0.92] tracking-wide text-[#F4F6FA] sm:text-[34px] lg:text-[40px] xl:text-[48px]">
-                    {auction.currentHero.name}
-                  </h1>
-                  <p className="mt-0.5 truncate text-[12px] font-medium text-[#A3ABBA] lg:mt-1 lg:text-[14px]">
-                    {auction.currentHero.alias} · {auction.currentHero.species} ·{' '}
-                    {auction.currentHero.alignment}
-                  </p>
-                </div>
-
-                <span className="font-display shrink-0 pb-0.5 text-[18px] leading-none tabular-nums text-[#A3ABBA] lg:text-[22px]">
-                  #{String(auction.lotNumber).padStart(3, '0')}
-                </span>
-              </div>
-
-              {/* Gentle SOLD sticker stamp in lower third (keeps hero face visible) */}
-              {resolution && (
-                <div
-                  ref={stampRef}
-                  className="pointer-events-none absolute inset-x-0 bottom-14 z-40 flex justify-center lg:bottom-16"
-                  style={{ willChange: 'transform, opacity' }}
-                >
-                  <div
-                    className={`arcade-sticker inline-flex flex-col items-center rounded-[12px] px-5 py-2 text-center ${
-                      resolution.kind === 'unsold'
-                        ? 'bg-[var(--surface)] text-[var(--muted)]'
-                        : 'border-[var(--lead)] bg-[var(--surface)] text-[var(--text)]'
-                    }`}
-                  >
-                    <div className="font-display text-[30px] leading-none tracking-wider tabular-nums lg:text-[36px]">
-                      {resolution.kind === 'sold'
-                        ? `SOLD · $${resolution.price}`
-                        : resolution.kind === 'forced'
-                        ? 'ASSIGNED · $1'
-                        : 'UNSOLD'}
-                    </div>
-                    {resolution.winnerName && (
-                      <div className="mt-0.5 text-[12px] font-bold uppercase tracking-wider text-[var(--lead)]">
-                        to {resolution.winnerName}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </article>
-
-          {/* 2. SEPARATE STATS CARD */}
+          {/* 2. SEPARATE STATS CARD (compact single row on desktop, 3x2 on mobile) */}
           <section
             aria-label="Character stats"
             className="arcade-panel relative z-10 flex shrink-0 flex-col gap-2 rounded-[16px] px-3 py-2.5 lg:flex-row lg:items-center lg:gap-4 lg:px-4 lg:py-2.5"
@@ -1135,11 +964,7 @@ export function AuctionStage({
               </span>
             </div>
 
-            <div
-              className={`flex flex-col gap-1 ${
-                snapshot.players.length > 6 ? 'max-h-[212px] overflow-y-auto pr-1' : ''
-              }`}
-            >
+            <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
               {snapshot.players.map((p) => {
                 const wonThisLot = Boolean(resolution && resolution.winnerId === p.id);
                 const isPlayerOpener = !isResolved && auction.openerId === p.id;

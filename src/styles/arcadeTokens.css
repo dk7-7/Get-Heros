@@ -42,6 +42,18 @@
   --violet: #8b3dff;
   --focus-ring: #ffd23f;
 
+  /* Auction Card Rarity Neon Tokens */
+  --neon-legendary: #ffc53d;
+  --neon-legendary-glow: rgba(255, 197, 61, 0.55);
+  --neon-ultra: #00f5d4;
+  --neon-ultra-glow: rgba(0, 245, 212, 0.65);
+  --neon-secret: #ff2e93;
+  --neon-secret-glow: rgba(255, 46, 147, 0.62);
+  --neon-rainbow-glow: rgba(232, 121, 249, 0.55);
+  --neon-inner-outline: #0e0524;
+  --neon-badge-bg: #14082e;
+  --neon-badge-text: #fff8ec;
+
   /* Borders, Shadows & Stickers */
   --arcade-outline: 3px solid var(--border);
   --arcade-outline-sm: 2px solid var(--border);
@@ -89,6 +101,18 @@
   --orange-text: #ffffff;
   --violet: #6d28d9;
   --focus-ring: #1d5fd1;
+
+  /* Auction Card Rarity Neon Tokens (dark inner outline keeps neon visible on light surfaces) */
+  --neon-legendary: #ffc53d;
+  --neon-legendary-glow: rgba(255, 197, 61, 0.58);
+  --neon-ultra: #00f5d4;
+  --neon-ultra-glow: rgba(0, 245, 212, 0.62);
+  --neon-secret: #ff2e93;
+  --neon-secret-glow: rgba(255, 46, 147, 0.58);
+  --neon-rainbow-glow: rgba(139, 61, 255, 0.45);
+  --neon-inner-outline: #3a2416;
+  --neon-badge-bg: #2b1b12;
+  --neon-badge-text: #fff9ef;
 
   /* Borders, Shadows & Stickers */
   --arcade-outline: 3px solid var(--border);

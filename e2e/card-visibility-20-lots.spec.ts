@@ -45,7 +45,7 @@ async function bid(page: Page, amount: number) {
 }
 
 async function assertCardVisibleOpaque(page: Page, lotNumber: number) {
-  const lotLabel = `#${String(lotNumber).padStart(3, '0')}`;
+  const lotLabel = new RegExp(`^Lot ${lotNumber} of \\d+$`);
   await expect(page.getByText(lotLabel)).toBeVisible({ timeout: 5000 });
   // Wait past any 420ms entrance animation + any stale 480ms sold timeout
   await page.waitForTimeout(550);
