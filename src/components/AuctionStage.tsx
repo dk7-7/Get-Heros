@@ -19,7 +19,9 @@ import {
 } from '../../shared/rules';
 import { getHeroImage } from '../../shared/image-manifest';
 import { UNIVERSE_META } from '../data/heroes';
+import { BidAnimQueue } from '../utils/bidEffects';
 import { sfx, useGamePreferences } from '../utils/sound';
+import { ThemeToggleButton, useTheme } from '../utils/theme';
 import { HeroThumb } from './HeroThumb';
 
 interface AuctionStageProps {
@@ -101,7 +103,7 @@ function SquadTile({
 
   return (
     <div
-      className="relative flex h-[64px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border border-white/10 bg-[#0B0D12] lg:h-[60px] lg:w-auto xl:h-[70px]"
+      className="relative flex h-[64px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] lg:h-[60px] lg:w-auto xl:h-[70px]"
       title={`${hero.name} — $${price}`}
     >
       {src && !failed ? (
@@ -125,11 +127,11 @@ function SquadTile({
           <GeometricEmblem size={28} />
         </div>
       )}
-      <span className="font-display absolute top-1 right-1 rounded bg-[#0B0D12]/90 px-1.5 py-0.5 text-[12px] leading-none tabular-nums text-[#FFC53D]">
+      <span className="font-display absolute top-1 right-1 rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[12px] leading-none tabular-nums text-[var(--money)]">
         ${price}
       </span>
-      <div className="absolute inset-x-0 bottom-0 bg-[#0B0D12]/90 px-1 py-0.5 text-center">
-        <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight text-[#F4F6FA]">
+      <div className="absolute inset-x-0 bottom-0 bg-[var(--surface)]/95 px-1 py-0.5 text-center">
+        <span className="line-clamp-2 break-words text-[11px] font-bold leading-tight text-[var(--text)]">
           {hero.name}
         </span>
       </div>
@@ -150,6 +152,7 @@ export function AuctionStage({
 }: AuctionStageProps) {
   const auction = snapshot.auction;
   const { prefs, updatePrefs } = useGamePreferences();
+  const { mode: themeMode, resolved: resolvedTheme, cycleMode: cycleTheme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [outbidFlash, setOutbidFlash] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
@@ -157,6 +160,12 @@ export function AuctionStage({
   const [priceLockActive, setPriceLockActive] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [statsBarReady, setStatsBarReady] = useState(true);
+  const [intensity, setIntensity] = useState<'crisp' | 'max'>(() => {
+    if (typeof window === 'undefined') return 'max';
+    return new URLSearchParams(window.location.search).get('intensity') === 'crisp'
+      ? 'crisp'
+      : 'max';
+  });
 
   const prevLeaderRef = useRef<string | null>(null);
   const prevLotRef = useRef<number | null>(null);
@@ -167,6 +176,56 @@ export function AuctionStage({
   const bidForLockRef = useRef<number>(0);
   const lockTimerRef = useRef<number | null>(null);
   const lastBidClickRef = useRef<number>(0);
+
+  const entranceQueueRef = useRef<BidAnimQueue>(new BidAnimQueue());
+  const bidQueueRef = useRef<BidAnimQueue>(new BidAnimQueue());
+  const soldQueueRef = useRef<BidAnimQueue>(new BidAnimQueue());
+
+  const cardRef = useRef<HTMLElement | null>(null);
+  const priceValRef = useRef<HTMLSpanElement | null>(null);
+  const bidderNameRef = useRef<HTMLSpanElement | null>(null);
+  const stampRef = useRef<HTMLDivElement | null>(null);
+  const settingsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSettingsOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+        setSettingsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [settingsOpen]);
+
+  useEffect(() => {
+    if (!selectedPlayerId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedPlayerId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPlayerId]);
+
+  const isSimpleMotion = () =>
+    prefs.lowEffects ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  useEffect(() => {
+    return () => {
+      entranceQueueRef.current.cancelAll();
+      bidQueueRef.current.cancelAll();
+      soldQueueRef.current.cancelAll();
+    };
+  }, []);
 
   useEffect(() => {
     setHeroImgFailed(false);
@@ -194,27 +253,86 @@ export function AuctionStage({
     };
   }, [auction?.lotNumber, prefs.lowEffects]);
 
-  // Sound & key-moment triggers
+  // Gentle sound & animation triggers (ease-out, under 300ms)
   useEffect(() => {
     if (!auction) return;
+    const simple = isSimpleMotion();
+    const queue = bidQueueRef.current;
+
     if (prevLotRef.current !== auction.lotNumber) {
+      entranceQueueRef.current.cancelAll();
+      queue.cancelAll();
+      soldQueueRef.current.cancelAll();
+
       prevLotRef.current = auction.lotNumber;
       prevBidRef.current = auction.currentBid;
       prevLeaderRef.current = auction.highBidderId;
       prevSecondRef.current = null;
       setOutbidFlash(false);
       sfx.reveal(prefs);
+
+      if (
+        !simple &&
+        typeof document !== 'undefined' &&
+        !document.hidden &&
+        cardRef.current &&
+        typeof cardRef.current.animate === 'function'
+      ) {
+        try {
+          const anim = cardRef.current.animate([{ opacity: 0.7 }, { opacity: 1 }], {
+            duration: 300,
+            easing: 'ease-out',
+          });
+          entranceQueueRef.current.trackAnim(anim);
+        } catch {
+          // Leave live card visible
+        }
+      }
       return;
     }
 
     if (auction.currentBid > prevBidRef.current) {
-      if (!me.skippedThisLot && prevLeaderRef.current === me.id && auction.highBidderId !== me.id) {
+      queue.cancelAll();
+
+      const wasOutbidNow =
+        !me.skippedThisLot && prevLeaderRef.current === me.id && auction.highBidderId !== me.id;
+      if (wasOutbidNow) {
         setOutbidFlash(true);
-        sfx.outbid(prefs);
-      } else {
-        if (auction.highBidderId === me.id) setOutbidFlash(false);
-        sfx.bid(prefs);
+      } else if (auction.highBidderId === me.id) {
+        setOutbidFlash(false);
       }
+      sfx.bid(prefs);
+
+      if (!simple) {
+        if (priceValRef.current && typeof priceValRef.current.animate === 'function') {
+          try {
+            queue.trackAnim(
+              priceValRef.current.animate(
+                [
+                  { transform: 'translate3d(0, 6px, 0)', opacity: 0 },
+                  { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+                ],
+                { duration: 250, easing: 'ease-out' }
+              )
+            );
+          } catch {
+            // ignore
+          }
+        }
+        if (bidderNameRef.current && typeof bidderNameRef.current.animate === 'function') {
+          try {
+            queue.trackAnim(
+              bidderNameRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
+                duration: 250,
+                easing: 'ease-out',
+              })
+            );
+          } catch {
+            // ignore
+          }
+        }
+      }
+
       prevBidRef.current = auction.currentBid;
       prevLeaderRef.current = auction.highBidderId;
     }
@@ -224,11 +342,45 @@ export function AuctionStage({
       prevResLotRef.current !== auction.lastResolution.lotNumber
     ) {
       prevResLotRef.current = auction.lastResolution.lotNumber;
-      if (auction.lastResolution.kind !== 'unsold') {
+      const res = auction.lastResolution;
+      if (res.kind !== 'unsold') {
         sfx.sold(prefs);
       }
+      const sQueue = soldQueueRef.current;
+      sQueue.cancelAll();
+
+      if (!simple && stampRef.current && typeof stampRef.current.animate === 'function') {
+        try {
+          sQueue.trackAnim(
+            stampRef.current.animate(
+              [
+                { transform: 'scale(1.05)', opacity: 0 },
+                { transform: 'scale(1)', opacity: 1 },
+              ],
+              { duration: 300, easing: 'ease-out', fill: 'forwards' }
+            )
+          );
+          sQueue.trackTimeout(() => {
+            if (stampRef.current && typeof stampRef.current.animate === 'function') {
+              try {
+                sQueue.trackAnim(
+                  stampRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+                    duration: 200,
+                    easing: 'ease-out',
+                    fill: 'forwards',
+                  })
+                );
+              } catch {
+                // ignore
+              }
+            }
+          }, 1000);
+        } catch {
+          // ignore
+        }
+      }
     }
-  }, [auction, me.id, prefs]);
+  }, [auction, me.id, me.skippedThisLot, prefs]);
 
   // Timer computation
   const remainingMs = auction ? Math.max(0, auction.endsAt - (nowMs + clockOffset)) : 0;
@@ -283,7 +435,8 @@ export function AuctionStage({
           onBid(clamped);
         }
       } else if (e.key === 's' || e.key === 'S') {
-        if (!auction.openerActed && (me.skipsLeft ?? 0) <= 0) return;
+        if (pendingAction !== null) return;
+        if (auction.currentBid === 0 && !auction.openerActed && (me.skipsLeft ?? 0) <= 0) return;
         onSkip();
       }
     };
@@ -371,7 +524,9 @@ export function AuctionStage({
     : me.autoSkippedThisLot ? 'limit'
     : isWatching ? 'watch' : isLeader ? 'lead' : me.skippedThisLot ? 'out'
     : waitingForOpener ? 'wait' : wasOutbid ? 'outbid' : 'move';
+  const isOpeningTurn = auction.currentBid === 0 && !auction.openerActed && isOpener;
   const locked = snapshot.phase !== 'bidding' || waitingForOpener || me.skippedThisLot || pendingAction !== null;
+  const controlsDisabled = locked || isLeader;
   const amount = Math.max(minValidBid, Math.min(maxBid, bidAmount));
   const skips = me.skipsLeft ?? 0;
   const squadColsClass =
@@ -385,52 +540,51 @@ export function AuctionStage({
 
   return (
     <div
-      className="relative z-30 flex min-h-[100dvh] w-full flex-col bg-[#0B0D12] text-[#F4F6FA] lg:h-[100dvh] lg:overflow-hidden"
-      style={{
-        backgroundImage:
-          'linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }}
+      data-collection={auction.currentHero.universe}
+      data-intensity={intensity}
+      className="arcade-arena relative z-30 flex min-h-[100dvh] w-full flex-col lg:h-[100dvh] lg:overflow-hidden"
     >
-      {/* SLIM TOP AUCTION BAR ONLY (Liquid Glass) */}
-      <header className="glass-nav relative z-20 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 lg:h-12 xl:h-14 xl:px-6">
+      <div aria-hidden="true" className="arcade-pattern-layer pointer-events-none fixed inset-0 z-0" />
+      {/* SLIM TOP AUCTION BAR */}
+      <header className="relative z-20 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b-[3px] border-[var(--border)] bg-[var(--surface)] px-3 lg:h-12 xl:h-14 xl:px-6">
         <div className="flex min-w-0 items-center gap-2 lg:gap-4">
-          <div className="inline-flex h-8 items-center gap-2 rounded-[8px] border border-white/10 bg-[#0B0D12]/60 px-2">
-            <span className="hidden text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA] sm:inline">
+          <div className="arcade-chip inline-flex h-8 items-center gap-2 rounded-[8px] px-2.5">
+            <span className="hidden text-[12px] font-bold uppercase tracking-wider text-[var(--muted)] sm:inline">
               Room
             </span>
-            <span className="font-display text-[16px] leading-none tracking-wider tabular-nums text-[#F4F6FA] lg:text-[20px]">
+            <span className="font-display text-[16px] leading-none tracking-wider tabular-nums text-[var(--money)] lg:text-[20px]">
               {snapshot.code}
             </span>
           </div>
 
           <div className="inline-flex items-baseline gap-1 whitespace-nowrap">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
               <span className="sm:hidden">Slots</span>
               <span className="hidden sm:inline">Slots filled</span>
             </span>
-            <span className="font-display text-[16px] leading-none tabular-nums text-[#F4F6FA] lg:text-[20px]">
+            <span className="font-display text-[16px] leading-none tabular-nums text-[var(--text)] lg:text-[20px]">
               {totalSlotsFilled} / {totalSlotsNeeded}
             </span>
           </div>
 
-          <span className="hidden h-4 w-px bg-white/15 lg:inline-block" aria-hidden="true" />
-          <span className="hidden truncate text-[12px] font-medium text-[#A3ABBA] lg:inline">
+          <span className="hidden h-4 w-px bg-[var(--border)]/30 lg:inline-block" aria-hidden="true" />
+          <span className="hidden truncate rounded-[6px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-2 py-0.5 text-[12px] font-bold text-[var(--money)] lg:inline">
             {universeMeta?.label ?? auction.currentHero.universe}
           </span>
         </div>
 
-        <div className="relative flex shrink-0 items-center gap-1.5">
+        <div ref={settingsRef} className="relative flex shrink-0 items-center gap-1.5">
+          <ThemeToggleButton mode={themeMode} resolved={resolvedTheme} onCycle={cycleTheme} />
           <button
             type="button"
             onClick={() => updatePrefs({ muted: !prefs.muted })}
             aria-label={prefs.muted ? 'Unmute audio' : 'Mute audio'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-white/10 bg-transparent text-[#F4F6FA] transition hover:border-white/20 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+            className="arcade-chip inline-flex h-11 w-11 items-center justify-center rounded-[8px] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
           >
             {prefs.muted ? (
-              <VolumeX className="h-5 w-5 text-[#D62F35]" />
+              <VolumeX className="h-5 w-5 text-[var(--urgent)]" />
             ) : (
-              <Volume2 className="h-5 w-5 text-[#F4F6FA]" />
+              <Volume2 className="h-5 w-5 text-[var(--text)]" />
             )}
           </button>
 
@@ -439,7 +593,7 @@ export function AuctionStage({
             onClick={() => setSettingsOpen((o) => !o)}
             aria-label="Auction settings"
             aria-expanded={settingsOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-white/10 bg-transparent text-[#F4F6FA] transition hover:border-white/20 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+            className="arcade-chip inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
           >
             <SlidersHorizontal className="h-5 w-5" />
           </button>
@@ -447,17 +601,17 @@ export function AuctionStage({
           <button
             type="button"
             onClick={onLeave}
-            className="inline-flex h-11 items-center gap-1 rounded-[8px] border border-white/10 bg-transparent px-2 text-[12px] font-semibold text-[#F4F6FA] transition hover:border-white/20 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] sm:gap-1.5 sm:px-3 lg:px-4 lg:text-[14px]"
+            className="arcade-chip inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-[12px] font-bold text-[var(--text)] transition hover:bg-[var(--urgent)] hover:text-[var(--urgent-text)] sm:gap-1.5 sm:px-3 lg:px-4 lg:text-[14px]"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Leave</span>
           </button>
 
           {settingsOpen && (
-            <div className="glass-dialog absolute top-12 right-0 z-50 w-64 space-y-3 rounded-[12px] border border-white/15 p-4 text-[12px] shadow-[0_20px_56px_rgba(0,0,0,0.62)]">
-              <div className="flex items-center justify-between font-semibold text-[#F4F6FA]">
+            <div className="arcade-panel absolute top-12 right-0 z-50 w-64 space-y-3 rounded-[12px] p-4 text-[12px]">
+              <div className="flex items-center justify-between font-bold text-[var(--text)]">
                 <span>Volume</span>
-                <span className="tabular-nums text-[#FFC53D]">
+                <span className="tabular-nums text-[var(--money)]">
                   {prefs.muted ? 'Muted' : `${Math.round(prefs.volume * 100)}%`}
                 </span>
               </div>
@@ -472,30 +626,55 @@ export function AuctionStage({
                   updatePrefs({ volume: v, muted: v === 0 });
                 }}
                 aria-label="Sound volume"
-                className="w-full accent-[#D62F35]"
+                className="w-full accent-[var(--bid)]"
               />
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between font-semibold text-[#F4F6FA]">
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between font-bold text-[var(--text)]">
                 <span className="inline-flex items-center gap-2">
-                  <Vibrate className="h-4 w-4 text-[#A3ABBA]" /> Haptics
+                  <Vibrate className="h-4 w-4 text-[var(--muted)]" /> Haptics
                 </span>
                 <input
                   type="checkbox"
                   checked={prefs.haptics}
                   onChange={(e) => updatePrefs({ haptics: e.target.checked })}
-                  className="h-5 w-5 accent-[#D62F35]"
+                  className="h-5 w-5 accent-[var(--bid)]"
                 />
               </label>
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between font-semibold text-[#F4F6FA]">
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between font-bold text-[var(--text)]">
                 <span className="inline-flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-[#A3ABBA]" /> Low Effects
+                  <Zap className="h-4 w-4 text-[var(--muted)]" /> Low Effects
                 </span>
                 <input
                   type="checkbox"
                   checked={prefs.lowEffects}
                   onChange={(e) => updatePrefs({ lowEffects: e.target.checked })}
-                  className="h-5 w-5 accent-[#D62F35]"
+                  className="h-5 w-5 accent-[var(--bid)]"
                 />
               </label>
+              <div className="flex min-h-[44px] items-center justify-between gap-2 font-bold text-[var(--text)]">
+                <span>Arcade Intensity</span>
+                <div className="inline-flex rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] p-0.5 text-[12px]">
+                  <button
+                    type="button"
+                    aria-pressed={intensity === 'crisp'}
+                    onClick={() => setIntensity('crisp')}
+                    className={`min-h-[44px] rounded-[6px] px-2.5 py-1 font-bold ${
+                      intensity === 'crisp' ? 'bg-[var(--primary)] text-[var(--primary-text)]' : 'text-[var(--muted)]'
+                    }`}
+                  >
+                    Crisp
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={intensity === 'max'}
+                    onClick={() => setIntensity('max')}
+                    className={`min-h-[44px] rounded-[6px] px-2.5 py-1 font-bold ${
+                      intensity === 'max' ? 'bg-[var(--bid)] text-[var(--bid-text)]' : 'text-[var(--muted)]'
+                    }`}
+                  >
+                    Max
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -505,8 +684,8 @@ export function AuctionStage({
       <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_416px] lg:gap-4 lg:p-4 lg:pt-2 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-6 xl:p-6 xl:pt-4">
         {/* Error banner (only when present) */}
         {error && (
-          <div className="flex shrink-0 items-center gap-2 rounded-[8px] border border-[#D62F35]/60 bg-[#D62F35]/20 px-3 py-1.5 text-[12px] font-semibold text-[#F4F6FA] lg:col-span-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#D62F35]" />
+          <div className="flex shrink-0 items-center gap-2 rounded-[8px] border-2 border-[var(--border)] bg-[var(--urgent)] px-3 py-1.5 text-[12px] font-bold text-[var(--urgent-text)] lg:col-span-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             <span className="truncate">{error}</span>
           </div>
         )}
@@ -538,48 +717,57 @@ export function AuctionStage({
               : p.squad.length >= slotsCount ? 'Watch'
               : `${p.squad.length}/${slotsCount}`;
             const stateColor = wonThisLot
-              ? 'text-[#22c55e]'
+              ? 'text-[var(--lead)]'
               : leading
-              ? 'text-[#FFC53D]'
+              ? 'text-[var(--lead)]'
               : isAway
-              ? 'text-[#f97316]'
+              ? 'text-[var(--orange)]'
               : isPlayerOpener && !auction.openerActed
-              ? 'text-[#2ec5d3]'
+              ? 'text-[var(--blue)]'
               : pOutbid
-              ? 'text-[#D62F35]'
-              : 'text-[#A3ABBA]';
+              ? 'text-[var(--urgent)]'
+              : 'text-[var(--muted)]';
 
             return (
               <button
                 key={p.id}
                 type="button"
+                data-player-id={p.id}
                 onClick={() => setSelectedPlayerId(p.id)}
-                className={`flex min-w-[98px] shrink-0 flex-col rounded-[8px] border bg-[#151922] px-2 py-1 text-left transition hover:border-white/30 ${
-                  wonThisLot
-                    ? 'border-[#22c55e]/60'
+                className={`relative flex min-w-[98px] shrink-0 flex-col overflow-hidden rounded-[8px] border-2 bg-[var(--surface)] px-2 py-1 text-left transition ${
+                  wonThisLot || leading
+                    ? 'border-[var(--lead)]'
                     : isPlayerOpener && !auction.openerActed
-                    ? 'border-[#2ec5d3]/60'
-                    : isYou
-                    ? 'border-white/20'
-                    : 'border-white/10'
+                    ? 'border-[var(--blue)]'
+                    : 'border-[var(--border)]'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-1.5">
-                  <span className="truncate text-[12px] font-semibold text-[#F4F6FA]">
-                    {isYou ? 'You' : p.nickname}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[8px] transition-opacity duration-250 ease-out"
+                  style={{ backgroundColor: p.color, opacity: leading ? 0.16 : 0 }}
+                />
+                <div className="relative flex w-full items-center justify-between gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1 truncate text-[12px] font-bold text-[var(--text)]">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full border border-[var(--border)]"
+                      style={{ backgroundColor: p.color }}
+                    />
+                    <span className="truncate">{isYou ? 'You' : p.nickname}</span>
                     {isAway && (wonThisLot || leading) && (
-                      <span className="ml-1 rounded bg-[#f97316]/15 px-1 text-[10px] font-bold uppercase text-[#f97316]">
+                      <span className="ml-1 rounded bg-[var(--orange)] px-1 text-[10px] font-bold uppercase text-[var(--orange-text)]">
                         Away
                       </span>
                     )}
                   </span>
-                  <span className="font-display text-[16px] leading-none tabular-nums text-[#FFC53D]">
+                  <span className="font-display text-[16px] leading-none tabular-nums text-[var(--money)]">
                     ${p.budget}
                   </span>
                 </div>
-                <div className="flex w-full items-center justify-between gap-1 text-[11px] font-semibold leading-tight tabular-nums">
+                <div className="relative flex w-full items-center justify-between gap-1 text-[11px] font-bold leading-tight tabular-nums">
                   <span className={stateColor}>{stateLabel}</span>
-                  <span className="text-[#A3ABBA]">
+                  <span className="text-[var(--muted)]">
                     {p.squad.length}/{slotsCount}
                   </span>
                 </div>
@@ -599,15 +787,14 @@ export function AuctionStage({
             }}
           />
 
-          {/* 1. CHARACTER CARD (no stats, no TOTAL) */}
+          {/* 1. CHARACTER CARD (thick rarity gradient frame + 3px dark outline) */}
           <article
-            className={`relative z-10 flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-[16px] border border-white/10 bg-[#0B0D12] shadow-[0_20px_56px_rgba(0,0,0,0.62)] transition-all duration-700 ${
-              resolution && resolution.kind !== 'unsold' && !prefs.lowEffects
-                ? 'translate-x-4 -translate-y-2 scale-[0.97] opacity-85'
-                : ''
-            }`}
+            key={auction.lotNumber}
+            ref={cardRef}
+            className={`rarity-frame-${auction.currentHero.rarity} relative z-10 flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-[18px] border-[3px] border-[var(--border)] p-[5px] shadow-[var(--arcade-shadow)]`}
+            style={{ willChange: 'transform, opacity' }}
           >
-            <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-[#0B0D12]">
+            <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded-[12px] border-2 border-[var(--border)] bg-[#14082E]">
               {showHeroImg && (
                 <div
                   aria-hidden="true"
@@ -658,17 +845,17 @@ export function AuctionStage({
                 }}
               />
 
-              {/* Top meta chips (left) + CURRENT BID badge (top right, solid dark backing) */}
+              {/* Top meta sticker badges (left) + CURRENT BID sticker (top right) */}
               <div className="absolute inset-x-2 top-2 z-30 flex items-start justify-between gap-2 lg:inset-x-4 lg:top-4">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex h-7 items-center rounded-[8px] border border-white/15 bg-[#0B0D12] px-2 text-[12px] font-semibold uppercase tracking-wider text-[#F4F6FA]">
+                  <span className="arcade-sticker inline-flex h-7 items-center rounded-[8px] bg-[var(--blue)] px-2.5 text-[12px] font-extrabold uppercase tracking-wider text-[var(--blue-text)]">
                     {auction.currentHero.rarity}
                   </span>
-                  <span className="inline-flex h-7 items-center rounded-[8px] border border-white/15 bg-[#0B0D12] px-2 text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="arcade-sticker-alt inline-flex h-7 items-center rounded-[8px] bg-[var(--surface)] px-2.5 text-[12px] font-bold uppercase tracking-wider text-[var(--text)]">
                     {auction.currentHero.role}
                   </span>
                   {auction.currentHero.dailyModifier !== 0 && (
-                    <span className="inline-flex h-7 items-center rounded-[8px] border border-white/15 bg-[#0B0D12] px-2 text-[12px] font-semibold tabular-nums text-[#F4F6FA]">
+                    <span className="arcade-chip inline-flex h-7 items-center rounded-[8px] px-2 text-[12px] font-bold tabular-nums text-[var(--lead)]">
                       {auction.currentHero.dailyModifier > 0
                         ? `+${auction.currentHero.dailyModifier}`
                         : auction.currentHero.dailyModifier}{' '}
@@ -678,35 +865,50 @@ export function AuctionStage({
                 </div>
 
                 {/* Top-right Bid on Card */}
-                <div className="flex min-w-[104px] shrink-0 flex-col items-end rounded-[12px] border border-white/15 bg-[#0B0D12] px-3 py-1.5 text-right shadow-lg lg:min-w-[128px] lg:px-3.5 lg:py-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3ABBA] lg:text-[11px]">
-                    CURRENT BID
-                  </span>
-                  {auction.currentBid > 0 ? (
-                    <>
-                      <span
-                        key={auction.currentBid}
-                        className="animate-price-pop font-display mt-0.5 text-[28px] leading-[0.95] tabular-nums text-[#FFC53D] lg:text-[36px]"
-                      >
-                        ${auction.currentBid}
+                {(() => {
+                  const shownBid =
+                    resolution && resolution.price > 0 ? resolution.price : auction.currentBid;
+                  const shownBidder =
+                    resolution && resolution.winnerName
+                      ? resolution.winnerName
+                      : auction.highBidderName;
+                  return (
+                    <div className="arcade-sticker-alt flex min-w-[104px] shrink-0 flex-col items-end rounded-[12px] bg-[var(--surface)] px-3 py-1.5 text-right lg:min-w-[128px] lg:px-3.5 lg:py-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] lg:text-[11px]">
+                        CURRENT BID
                       </span>
-                      {auction.highBidderName && (
-                        <span className="mt-0.5 max-w-[128px] truncate text-[12px] font-semibold leading-tight text-[#F4F6FA]">
-                          {auction.highBidderName}
+                      {shownBid > 0 ? (
+                        <>
+                          <span
+                            ref={priceValRef}
+                            className="font-display mt-0.5 inline-block text-[28px] leading-[0.95] tabular-nums text-[var(--money)] lg:text-[36px]"
+                            style={{ willChange: 'transform, opacity' }}
+                          >
+                            ${shownBid}
+                          </span>
+                          {shownBidder && (
+                            <span
+                              ref={bidderNameRef}
+                              key={`${auction.lotNumber}-${auction.highBidderId}-${shownBid}`}
+                              className="mt-0.5 max-w-[128px] truncate text-[12px] font-bold leading-tight text-[var(--text)]"
+                            >
+                              {shownBidder}
+                            </span>
+                          )}
+                          {wasOutbid && (
+                            <span className="mt-0.5 text-[11px] font-bold text-[var(--urgent)]">
+                              Outbid
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="font-display mt-1 text-[20px] leading-none tracking-wide text-[var(--muted)] lg:text-[24px]">
+                          NO BIDS
                         </span>
                       )}
-                      {wasOutbid && (
-                        <span className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#D62F35]">
-                          OUTBID
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="font-display mt-1 text-[20px] leading-none tracking-wide text-[#A3ABBA] lg:text-[24px]">
-                      NO BIDS
-                    </span>
-                  )}
-                </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Hero Identity anchored bottom-left + Lot # bottom-right */}
@@ -726,37 +928,49 @@ export function AuctionStage({
                 </span>
               </div>
 
-              {/* Lot resolution stamp in lower third (never covers the face) */}
+              {/* Gentle SOLD sticker stamp in lower third (keeps hero face visible) */}
               {resolution && (
-                <div className="pointer-events-none absolute inset-x-6 bottom-16 z-40 rounded-[12px] border border-white/25 bg-[#D62F35]/95 px-5 py-3 text-center shadow-[0_20px_56px_rgba(0,0,0,0.62)] lg:bottom-20">
-                  <div className="font-display text-[36px] leading-none tracking-wider tabular-nums text-[#F4F6FA]">
-                    {resolution.kind === 'sold'
-                      ? `SOLD · $${resolution.price}`
-                      : resolution.kind === 'forced'
-                      ? 'ASSIGNED · $1'
-                      : 'UNSOLD'}
-                  </div>
-                  {resolution.winnerName && (
-                    <div className="mt-1 text-[12px] font-semibold uppercase tracking-wider text-[#FFC53D]">
-                      to {resolution.winnerName}
+                <div
+                  ref={stampRef}
+                  className="pointer-events-none absolute inset-x-0 bottom-14 z-40 flex justify-center lg:bottom-16"
+                  style={{ willChange: 'transform, opacity' }}
+                >
+                  <div
+                    className={`arcade-sticker inline-flex flex-col items-center rounded-[12px] px-5 py-2 text-center ${
+                      resolution.kind === 'unsold'
+                        ? 'bg-[var(--surface)] text-[var(--muted)]'
+                        : 'border-[var(--lead)] bg-[var(--surface)] text-[var(--text)]'
+                    }`}
+                  >
+                    <div className="font-display text-[30px] leading-none tracking-wider tabular-nums lg:text-[36px]">
+                      {resolution.kind === 'sold'
+                        ? `SOLD · $${resolution.price}`
+                        : resolution.kind === 'forced'
+                        ? 'ASSIGNED · $1'
+                        : 'UNSOLD'}
                     </div>
-                  )}
+                    {resolution.winnerName && (
+                      <div className="mt-0.5 text-[12px] font-bold uppercase tracking-wider text-[var(--lead)]">
+                        to {resolution.winnerName}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           </article>
 
-          {/* 2. SEPARATE STATS CARD (12px gap below Character Card) */}
+          {/* 2. SEPARATE STATS CARD */}
           <section
             aria-label="Character stats"
-            className="relative z-10 flex shrink-0 flex-col gap-2 rounded-[16px] border border-white/10 bg-[#151922] px-3 py-2.5 lg:flex-row lg:items-center lg:gap-4 lg:px-4 lg:py-2.5"
+            className="arcade-panel relative z-10 flex shrink-0 flex-col gap-2 rounded-[16px] px-3 py-2.5 lg:flex-row lg:items-center lg:gap-4 lg:px-4 lg:py-2.5"
           >
             {/* Large TOTAL */}
-            <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-white/10 pb-1.5 lg:flex-col lg:items-start lg:justify-center lg:border-r lg:border-b-0 lg:pr-4 lg:pb-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+            <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-[10px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-3 py-1.5 lg:flex-col lg:items-start lg:justify-center">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 TOTAL
               </span>
-              <span className="font-display text-[32px] leading-[0.9] tabular-nums text-[#F4F6FA] lg:text-[40px]">
+              <span className="font-display text-[32px] leading-[0.9] tabular-nums text-[var(--money)] lg:text-[40px]">
                 {auction.currentHero.dailyPower}
               </span>
             </div>
@@ -769,24 +983,24 @@ export function AuctionStage({
                 return (
                   <div
                     key={key}
-                    className={`flex min-w-0 flex-col gap-1 rounded-[8px] px-1.5 py-1 ${
-                      isHighest ? 'bg-white/[0.06] ring-1 ring-white/30' : ''
+                    className={`flex min-w-0 flex-col gap-1 rounded-[10px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-2 py-1 ${
+                      isHighest ? 'ring-2 ring-[var(--money)]' : ''
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-1">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
                         <span>{label}</span>
                         {isHighest && (
-                          <span className="rounded bg-white/15 px-1 text-[9px] font-bold text-[#F4F6FA]">
+                          <span className="rounded border border-[var(--border)] bg-[var(--primary)] px-1 text-[9px] font-bold text-[var(--primary-text)]">
                             TOP
                           </span>
                         )}
                       </span>
-                      <span className="font-display text-[20px] leading-none tabular-nums text-[#F4F6FA] xl:text-[24px]">
+                      <span className="font-display text-[20px] leading-none tabular-nums text-[var(--text)] xl:text-[24px]">
                         {val}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-[8px] bg-white/10">
+                    <div className="h-1.5 w-full overflow-hidden rounded-[8px] border border-[var(--border)]/40 bg-[var(--surface)]">
                       <div
                         className="h-full rounded-[8px] transition-[width] duration-300 ease-out"
                         style={{
@@ -801,16 +1015,16 @@ export function AuctionStage({
             </div>
           </section>
 
-          {/* YOUR SQUAD directly below the card (same width; swipeable on mobile, 1 row on desktop) */}
+          {/* YOUR SQUAD */}
           <section
             aria-label="Your Squad"
-            className="relative z-10 flex shrink-0 flex-col gap-1 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:p-2.5"
+            className="arcade-panel relative z-10 flex shrink-0 flex-col gap-1 rounded-[14px] p-2 lg:p-2.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 Your Squad
               </span>
-              <span className="font-display text-[14px] leading-none tabular-nums text-[#F4F6FA]">
+              <span className="font-display text-[14px] leading-none tabular-nums text-[var(--text)]">
                 {me.squad.length} / {slotsCount}
               </span>
             </div>
@@ -822,13 +1036,18 @@ export function AuctionStage({
                   return (
                     <div
                       key={`open-${idx}`}
-                      className="flex h-[64px] w-[78px] shrink-0 items-center justify-center rounded-[8px] border border-dashed border-white/15 bg-transparent text-[12px] font-semibold text-[#A3ABBA] lg:h-[60px] lg:w-auto xl:h-[70px]"
+                      data-squad-open
+                      className="flex h-[64px] w-[78px] shrink-0 items-center justify-center rounded-[8px] border-2 border-dashed border-[var(--border)]/40 bg-[var(--surface-deep)] text-[12px] font-bold text-[var(--muted)] lg:h-[60px] lg:w-auto xl:h-[70px]"
                     >
                       Open
                     </div>
                   );
                 }
-                return <SquadTile key={slot.hero.id} hero={slot.hero} price={slot.price} />;
+                return (
+                  <div key={slot.hero.id} data-squad-slot className="shrink-0 lg:w-auto">
+                    <SquadTile hero={slot.hero} price={slot.price} />
+                  </div>
+                );
               })}
             </div>
           </section>
@@ -839,7 +1058,7 @@ export function AuctionStage({
           aria-label="Auction Command Rail"
           className="flex shrink-0 flex-col gap-2 overflow-visible lg:min-h-0 lg:overflow-hidden xl:gap-4"
         >
-          <section aria-label="Bidding Controls" className="glass-dock bid-panel order-1 shrink-0 lg:order-2">
+          <section aria-label="Bidding Controls" className="glass-dock bid-panel relative order-1 shrink-0 overflow-hidden lg:order-2">
             <div className="bid-head">
               <div className="bid-balance">
                 <Budget value={me.budget} won={won} lowEffects={prefs.lowEffects} />
@@ -848,11 +1067,11 @@ export function AuctionStage({
               <BidStatus state={status} maxBid={maxBid} />
               <BidTimer enabled={timerEnabled} seconds={secondsLeft} percent={timerPct} urgent={urgent} />
             </div>
-            {!isResolved && !isWatching && !isLeader && !me.skippedThisLot && (
+            {!isResolved && !isWatching && !me.skippedThisLot && (
               <>
                 <div className="bid-chips">
                   {[1, 5, 10].map(step => (
-                    <button key={step} type="button" disabled={locked || maxBid < minValidBid || Math.max(minValidBid, bidAmount) + step > maxBid}
+                    <button key={step} type="button" disabled={controlsDisabled || maxBid < minValidBid || Math.max(minValidBid, bidAmount) + step > maxBid}
                       onClick={() => {
                         chipSound(prefs);
                         setBidAmount(v => Math.min(maxBid, Math.max(minValidBid, v) + step));
@@ -860,26 +1079,26 @@ export function AuctionStage({
                       +${step}
                     </button>
                   ))}
-                  <button type="button" aria-label="Reset bid" title="Reset bid" disabled={locked || bidAmount <= minValidBid} onClick={() => setBidAmount(minValidBid)}>
+                  <button type="button" aria-label="Reset bid" title="Reset bid" disabled={controlsDisabled || bidAmount <= minValidBid} onClick={() => setBidAmount(minValidBid)}>
                     <RotateCcw size={18} aria-hidden="true" />
                   </button>
                 </div>
                 <div className="bid-actions">
                   <div className="bid-step">
-                    <button type="button" aria-label="Decrease bid" disabled={locked || bidAmount <= minValidBid}
+                    <button type="button" aria-label="Decrease bid" disabled={controlsDisabled || bidAmount <= minValidBid}
                       onClick={() => setBidAmount(v => Math.max(minValidBid, v - 1))}><Minus size={17} /></button>
                     <input type="number" aria-label="Bid amount" min={minValidBid} max={Math.max(minValidBid, maxBid)}
-                      disabled={locked || maxBid < minValidBid} value={bidAmount}
+                      disabled={controlsDisabled || maxBid < minValidBid} value={bidAmount}
                       onChange={e => {
                         const n = Math.round(Number(e.target.value));
                         if (Number.isFinite(n)) setBidAmount(n);
                       }}
                       onBlur={() => setBidAmount(v => Math.max(minValidBid, Math.min(maxBid, v)))} />
-                    <button type="button" aria-label="Increase bid" disabled={locked || bidAmount >= maxBid}
+                    <button type="button" aria-label="Increase bid" disabled={controlsDisabled || bidAmount >= maxBid}
                       onClick={() => setBidAmount(v => Math.min(maxBid, v + 1))}><Plus size={17} /></button>
                   </div>
                   <button type="button" className="bid-submit"
-                    disabled={locked || priceLockActive || maxBid < minValidBid || amount <= auction.currentBid || amount > maxBid}
+                    disabled={controlsDisabled || priceLockActive || maxBid < minValidBid || amount <= auction.currentBid || amount > maxBid}
                     onClick={() => {
                       const now = Date.now();
                       if (now - lastBidClickRef.current < 250) return;
@@ -888,30 +1107,30 @@ export function AuctionStage({
                     }}>
                     {'BID $' + amount}
                   </button>
-                  <button type="button" className="bid-pass" disabled={locked || (openerTurnToOpen && skips <= 0)}
-                    onClick={onSkip} title={openerTurnToOpen ? 'Uses one skip' : 'Pass for free'}>
-                    Skip ({skips})
+                  <button type="button" className="bid-pass" disabled={controlsDisabled || (isOpeningTurn && skips <= 0)}
+                    onClick={onSkip} title={isOpeningTurn ? 'Uses one skip' : 'Pass for free'}>
+                    {isOpeningTurn ? `Skip (${skips})` : 'No thanks'}
                   </button>
                 </div>
               </>
             )}
             {!isResolved && !isWatching && !isLeader && me.skippedThisLot && (
-              <div className="rounded-[8px] border border-white/10 bg-[#0B0D12]/60 px-3 py-2 text-center text-[13px] font-semibold text-[#A3ABBA]">
+              <div className="rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-3 py-2 text-center text-[13px] font-semibold text-[var(--muted)]">
                 Waiting for next character
               </div>
             )}
           </section>
 
-          {/* 1. COMPACT PLAYERS TABLE (Desktop top of right rail — solid #151922, internal scroll if > 6) */}
+          {/* 1. COMPACT PLAYERS TABLE */}
           <section
             aria-label="Players"
-            className="order-2 hidden shrink-0 flex-col gap-1.5 rounded-[12px] border border-white/10 bg-[#151922] p-2 lg:order-1 lg:flex lg:min-h-0 lg:flex-1 xl:p-4"
+            className="arcade-panel order-2 hidden shrink-0 flex-col gap-1.5 rounded-[16px] p-2 lg:order-1 lg:flex lg:min-h-0 lg:flex-1 xl:p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 Players ({snapshot.players.length})
               </span>
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#A3ABBA]">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 Budget / Won
               </span>
             </div>
@@ -943,52 +1162,61 @@ export function AuctionStage({
                   : p.squad.length >= slotsCount ? 'Watch'
                   : 'Active';
                 const stateColor = wonThisLot
-                  ? 'text-[#22c55e]'
+                  ? 'text-[var(--lead)]'
                   : leading
-                  ? 'text-[#FFC53D]'
+                  ? 'text-[var(--lead)]'
                   : isAway
-                  ? 'text-[#f97316]'
+                  ? 'text-[var(--orange)]'
                   : isPlayerOpener && !auction.openerActed
-                  ? 'text-[#2ec5d3]'
+                  ? 'text-[var(--blue)]'
                   : pOutbid
-                  ? 'text-[#D62F35]'
-                  : 'text-[#A3ABBA]';
+                  ? 'text-[var(--urgent)]'
+                  : 'text-[var(--muted)]';
 
                 return (
                   <button
                     key={p.id}
                     type="button"
+                    data-player-id={p.id}
                     onClick={() => setSelectedPlayerId(p.id)}
-                    className={`grid h-8 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 rounded-[8px] border bg-[#0B0D12] px-2 text-left transition hover:border-white/30 xl:h-9 ${
-                      wonThisLot
-                        ? 'border-[#22c55e]/60'
+                    className={`relative grid h-8 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 overflow-hidden rounded-[8px] border-2 bg-[var(--surface-deep)] px-2 text-left transition xl:h-9 ${
+                      wonThisLot || leading
+                        ? 'border-[var(--lead)]'
                         : isPlayerOpener && !auction.openerActed
-                        ? 'border-[#2ec5d3]/60'
-                        : isYou
-                        ? 'border-white/20'
-                        : 'border-white/10'
+                        ? 'border-[var(--blue)]'
+                        : 'border-[var(--border)]'
                     }`}
                   >
-                    <span className="truncate text-[14px] font-semibold text-[#F4F6FA]">
-                      {isYou ? `${p.nickname} (You)` : p.nickname}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[8px] transition-opacity duration-250 ease-out"
+                      style={{ backgroundColor: p.color, opacity: leading ? 0.16 : 0 }}
+                    />
+                    <span className="relative flex min-w-0 items-center gap-1.5 truncate text-[14px] font-bold text-[var(--text)]">
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--border)]"
+                        style={{ backgroundColor: p.color }}
+                      />
+                      <span className="truncate">{isYou ? `${p.nickname} (You)` : p.nickname}</span>
                       {isPlayerOpener && (
-                        <span className="ml-1.5 rounded bg-[#2ec5d3]/15 px-1 py-0.5 text-[10px] font-bold uppercase text-[#2ec5d3]">
+                        <span className="rounded bg-[var(--blue)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--blue-text)]">
                           Open
                         </span>
                       )}
                       {isAway && (wonThisLot || leading) && (
-                        <span className="ml-1.5 rounded bg-[#f97316]/15 px-1 py-0.5 text-[10px] font-bold uppercase text-[#f97316]">
+                        <span className="rounded bg-[var(--orange)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--orange-text)]">
                           Away
                         </span>
                       )}
                     </span>
-                    <span className={`text-[12px] font-bold uppercase tracking-wider ${stateColor}`}>
+                    <span className={`relative text-[12px] font-bold uppercase tracking-wider ${stateColor}`}>
                       {stateLabel}
                     </span>
-                    <span className="font-display min-w-[36px] text-right text-[20px] leading-none tabular-nums text-[#FFC53D]">
+                    <span className="font-display relative min-w-[36px] text-right text-[20px] leading-none tabular-nums text-[var(--money)]">
                       ${p.budget}
                     </span>
-                    <span className="font-display min-w-[28px] text-right text-[16px] leading-none tabular-nums text-[#A3ABBA]">
+                    <span className="font-display relative min-w-[28px] text-right text-[16px] leading-none tabular-nums text-[var(--muted)]">
                       {p.squad.length}/{slotsCount}
                     </span>
                   </button>
@@ -1008,15 +1236,16 @@ export function AuctionStage({
         >
           <div
             role="dialog"
+            aria-modal="true"
             aria-label={`${selectedPlayer.nickname} squad`}
-            className="w-full max-w-md rounded-[16px] border border-white/15 bg-[#151922] p-5 text-[#F4F6FA] shadow-2xl"
+            className="arcade-panel w-full max-w-md rounded-[16px] p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-3">
               <div>
-                <h2 className="font-display text-[28px] leading-none">{selectedPlayer.nickname}</h2>
-                <p className="mt-1 text-[12px] tabular-nums text-[#A3ABBA]">
-                  Budget: <span className="text-[#FFC53D]">${selectedPlayer.budget}</span> ·{' '}
+                <h2 className="font-display text-[28px] leading-none text-[var(--text)]">{selectedPlayer.nickname}</h2>
+                <p className="mt-1 text-[12px] tabular-nums text-[var(--muted)]">
+                  Budget: <span className="font-bold text-[var(--money)]">${selectedPlayer.budget}</span> ·{' '}
                   {selectedPlayer.squad.length}/{slotsCount} slots filled
                 </p>
               </div>
@@ -1024,7 +1253,7 @@ export function AuctionStage({
                 type="button"
                 aria-label="Close squad modal"
                 onClick={() => setSelectedPlayerId(null)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-white/15 text-[#A3ABBA] hover:text-[#F4F6FA]"
+                className="arcade-chip inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] text-[var(--muted)] hover:text-[var(--text)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1032,22 +1261,22 @@ export function AuctionStage({
 
             <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
               {selectedPlayer.squad.length === 0 ? (
-                <div className="rounded-[10px] border border-dashed border-white/15 p-4 text-center text-[13px] text-[#A3ABBA]">
+                <div className="rounded-[10px] border-2 border-dashed border-[var(--border)] p-4 text-center text-[13px] text-[var(--muted)]">
                   No heroes drafted yet.
                 </div>
               ) : (
                 selectedPlayer.squad.map((slot) => (
                   <div
                     key={slot.hero.id}
-                    className="flex items-center justify-between gap-2 rounded-[10px] border border-white/10 bg-[#0B0D12] px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-[10px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-3 py-2"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <HeroThumb hero={slot.hero} size="sm" />
-                      <div className="truncate text-[14px] font-semibold text-[#F4F6FA]">
+                      <div className="truncate text-[14px] font-bold text-[var(--text)]">
                         {slot.hero.name}
                       </div>
                     </div>
-                    <span className="font-display shrink-0 text-[18px] tabular-nums text-[#FFC53D]">
+                    <span className="font-display shrink-0 text-[18px] tabular-nums text-[var(--money)]">
                       ${slot.price}
                     </span>
                   </div>

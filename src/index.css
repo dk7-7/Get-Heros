@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/arcadeTokens.css";
 
 @theme {
   --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
@@ -39,47 +40,25 @@
 }
 
 :root {
-  color-scheme: dark;
-
-  /* Strict Direction B Palette */
-  --bg: #0b0d12;
-  --surface: #151922;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #f4f6fa;
-  --muted: #a3abba;
-  --red: #d62f35;
-  --gold: #ffc53d;
-
-  /* Dynamic collection glow (subtle radial behind hero card ONLY) */
-  --arena-accent: #d62f35;
-  --arena-accent-2: #151922;
-  --collection-glow: rgba(249, 115, 22, 0.28);
-
-  /* 3 corner radii */
+  /* Compatibility aliases mapped to semantic theme tokens in arcadeTokens.css */
+  --red: var(--urgent);
+  --gold: var(--money);
+  --border-strong: var(--border);
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
-
-  /* 2 shadow levels */
-  --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.42);
-  --shadow-2: 0 20px 56px rgba(0, 0, 0, 0.62);
-
-  /* 8px spacing scale */
+  --shadow-1: var(--arcade-shadow-sm);
+  --shadow-2: var(--arcade-shadow);
   --s-1: 8px;
   --s-2: 16px;
   --s-3: 24px;
   --s-4: 32px;
-
-  /* Font stacks */
   --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-
-  /* Solid surface aliases */
-  --glass-bg: #151922;
-  --glass-bg-elevated: #151922;
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-bg: var(--surface);
+  --glass-bg-elevated: var(--surface);
+  --glass-border: var(--border);
+  --glass-border-strong: var(--border);
 }
 
 html,
@@ -89,21 +68,11 @@ body {
   overflow-y: auto;
   background-color: var(--bg);
   color: var(--text);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
 }
 
 * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neutral) transparent;
 }
 
 body {
@@ -119,15 +88,12 @@ body {
   outline-offset: 2px;
 }
 
-/* Subtle tactical grid arena background */
+/* Subtle arcade pattern arena background */
 .arena-bg {
   position: relative;
   min-height: 100vh;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    var(--bg);
-  background-size: 48px 48px;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 .font-display {
@@ -141,30 +107,27 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== LIQUID GLASS: STRICTLY 3 CHROME LAYERS ==================== */
+/* ==================== ARCADE SURFACES ==================== */
 .glass-nav {
-  background: rgba(21, 25, 34, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: var(--arcade-outline);
 }
 
 .glass-dock {
-  background: rgba(21, 25, 34, 0.78);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border: var(--arcade-outline);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--arcade-shadow);
 }
 
 .glass-dialog {
-  background: rgba(21, 25, 34, 0.86);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border: var(--arcade-outline);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--arcade-shadow);
 }
 
 /* Fallbacks when backdrop-filter is unsupported or reduced transparency is requested */
@@ -199,24 +162,24 @@ body {
 .glass-panel {
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: var(--arcade-outline);
   border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--arcade-shadow-sm);
 }
 
 .glass-panel-elevated {
   position: relative;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border-strong);
+  border: var(--arcade-outline);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--arcade-shadow);
 }
 
 .glass-chip {
-  background: var(--bg);
+  background: var(--surface-deep);
   color: var(--text);
-  border: 1px solid var(--border-strong);
+  border: var(--arcade-outline-sm);
   border-radius: var(--r-sm);
   font-size: 12px;
   font-weight: 600;
@@ -277,9 +240,10 @@ body {
 .glass-btn {
   font-family: var(--font-display);
   letter-spacing: 0.04em;
-  color: var(--text);
-  background: var(--red);
-  border: 1px solid transparent;
+  color: var(--primary-text);
+  background: var(--primary);
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow-sm);
   border-radius: var(--r-md);
   cursor: pointer;
   user-select: none;
@@ -293,12 +257,12 @@ body {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: filter 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+  transition: background-color 150ms ease, transform 100ms ease;
 }
 
 .btn:hover:not(:disabled),
 .glass-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background: var(--primary-hover);
 }
 
 .btn:active:not(:disabled),
@@ -308,61 +272,62 @@ body {
 
 .btn:focus-visible,
 .glass-btn:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .btn:disabled,
 .glass-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
 .btn-red,
 .glass-btn-red {
-  background: var(--red);
-  color: var(--text);
-  border-color: transparent;
+  background: var(--bid);
+  color: var(--bid-text);
+  border: var(--arcade-outline);
+}
+
+.btn-red:hover:not(:disabled),
+.glass-btn-red:hover:not(:disabled) {
+  background: var(--bid-hover);
 }
 
 .btn-cyan,
 .glass-btn-cyan {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--blue);
+  color: var(--blue-text);
+  border: var(--arcade-outline);
 }
 
 .btn-cyan:hover:not(:disabled),
 .glass-btn-cyan:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  filter: none;
+  filter: brightness(1.08);
 }
 
 .btn-green,
 .glass-btn-green {
-  background: var(--surface);
-  color: var(--gold);
-  border-color: var(--border-strong);
+  background: var(--lead);
+  color: var(--lead-text);
+  border: var(--arcade-outline);
 }
 
 .btn-green:hover:not(:disabled),
 .glass-btn-green:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  filter: none;
+  filter: brightness(1.06);
 }
 
 .btn-paper,
 .glass-btn-ghost {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
+  background: var(--neutral);
+  color: var(--neutral-text);
+  border: var(--arcade-outline-sm);
 }
 
 .btn-paper:hover:not(:disabled),
 .glass-btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--border-strong);
-  filter: none;
+  background: var(--neutral-hover);
 }
 
 .btn-sm {
@@ -556,6 +521,12 @@ body {
 
 .animate-outbid {
   animation: 0.3s ease-out both outbid-shake;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-low-effects="true"]) .circular-timer-ring {
+    transition: stroke-dashoffset 180ms linear, stroke 180ms ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

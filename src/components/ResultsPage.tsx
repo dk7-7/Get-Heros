@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Crown,
   Flame,
@@ -40,7 +40,7 @@ function HeroArtCard({
   const src = entry.card ?? entry.thumb;
 
   return (
-    <div className="relative mx-auto flex h-56 w-full max-w-[240px] flex-col justify-end overflow-hidden rounded-[12px] border border-white/15 bg-[#0B0D12]">
+    <div className="relative mx-auto flex h-56 w-full max-w-[240px] flex-col justify-end overflow-hidden rounded-[12px] border-2 border-[var(--border)] bg-[var(--surface-deep)] shadow-[var(--arcade-shadow-sm)]">
       {src && failedId !== hero.id ? (
         <img
           src={src}
@@ -55,14 +55,14 @@ function HeroArtCard({
           className="absolute inset-0 flex items-center justify-center pb-12"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 10px)',
+              'repeating-linear-gradient(45deg, rgba(128,128,128,0.08) 0, rgba(128,128,128,0.08) 2px, transparent 2px, transparent 10px)',
           }}
         >
           <svg width="72" height="72" viewBox="0 0 112 112" fill="none" aria-hidden="true">
-            <circle cx="56" cy="56" r="48" stroke="#A3ABBA" strokeOpacity="0.4" strokeWidth="2" />
+            <circle cx="56" cy="56" r="48" stroke="var(--muted)" strokeOpacity="0.45" strokeWidth="2" />
             <polygon
               points="56,30 61,44 76,44 64,53 68,67 56,58 44,67 48,53 36,44 51,44"
-              stroke="#F4F6FA"
+              stroke="var(--text)"
               strokeWidth="2"
               fill="none"
               strokeLinejoin="round"
@@ -109,6 +109,15 @@ export function ResultsPage({
   const [activeTab, setActiveTab] = useState<ResultsTab>('overview');
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
 
+  useEffect(() => {
+    if (!confirmEndOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmEndOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmEndOpen]);
+
   const champions = useMemo(
     () => results.standings.filter((s) => s.rank === 1),
     [results.standings]
@@ -135,30 +144,30 @@ export function ResultsPage({
   const { mvp, bestBargain, biggestSpend } = results.highlights;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 px-4 py-5 text-[#F4F6FA]">
+    <div className="mx-auto max-w-5xl space-y-4 px-4 py-5 text-[var(--text)]">
       {/* Winner Banner + Your Rank FIRST */}
-      <section className="rounded-[16px] border border-white/10 bg-[#151922] p-5 sm:p-6">
+      <section className="arcade-panel rounded-[16px] p-5 sm:p-6">
         <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#FFC53D]/40 bg-[#FFC53D]/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#FFC53D]">
+            <div className="arcade-chip inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[var(--money)]">
               <Trophy className="h-3.5 w-3.5" />
               {champions.length > 1 ? 'Co-Champions' : 'Champion'} · {results.utcDate} ·{' '}
               {results.luckEnabled ? 'Luck On' : 'No Luck'}
             </div>
 
-            <h1 className="font-display mt-3 text-[40px] leading-[0.95] tracking-wide text-[#F4F6FA] sm:text-[64px]">
+            <h1 className="font-display mt-3 text-[40px] leading-[0.95] tracking-wide text-[var(--text)] sm:text-[64px]">
               {champions.map((c) => c.nickname).join(' & ')}{' '}
-              <span className="text-[#FFC53D]">
+              <span className="text-[var(--lead)]">
                 {champions.length > 1 ? 'TIE' : 'WINS'}
               </span>
             </h1>
 
             {myStanding && (
-              <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-3 rounded-[8px] border border-white/10 bg-[#0B0D12] px-3 py-2 text-[14px] tabular-nums md:justify-start">
-                <span className="font-display text-[20px] leading-none text-[#FFC53D]">
+              <div className="arcade-panel-deep mt-3 inline-flex flex-wrap items-center justify-center gap-3 rounded-[8px] px-3 py-2 text-[14px] tabular-nums md:justify-start">
+                <span className="font-display text-[20px] leading-none text-[var(--money)]">
                   Your Rank #{myStanding.rank}
                 </span>
-                <span className="text-[#A3ABBA]">
+                <span className="font-semibold text-[var(--muted)]">
                   {formatRecord(myStanding.wins, myStanding.draws, myStanding.losses)} ·{' '}
                   {myStanding.totalDailyPower} PWR
                 </span>
@@ -169,7 +178,7 @@ export function ResultsPage({
               <button
                 type="button"
                 onClick={onWatchReplay}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-white/15 bg-[#0B0D12] px-4 text-[14px] font-semibold text-[#F4F6FA] transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                className="arcade-btn-neutral inline-flex min-h-[44px] items-center gap-2 rounded-[12px] px-4 text-[14px] font-bold transition"
               >
                 <Play className="h-4 w-4" /> Replay Battle
               </button>
@@ -178,12 +187,12 @@ export function ResultsPage({
                 <button
                   type="button"
                   onClick={onRematch}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] bg-[#D62F35] px-5 text-[14px] font-semibold text-[#F4F6FA] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                  className="arcade-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-[12px] px-5 text-[14px] font-bold transition"
                 >
                   <RotateCcw className="h-4 w-4" /> Play Again
                 </button>
               ) : (
-                <span className="inline-flex min-h-[44px] items-center rounded-[12px] border border-white/10 bg-[#0B0D12] px-4 text-[14px] text-[#A3ABBA]">
+                <span className="arcade-chip inline-flex min-h-[44px] items-center rounded-[12px] px-4 text-[14px] font-semibold text-[var(--muted)]">
                   Waiting for host to play again
                 </span>
               )}
@@ -192,7 +201,7 @@ export function ResultsPage({
                 <button
                   type="button"
                   onClick={() => setConfirmEndOpen(true)}
-                  className="inline-flex min-h-[44px] items-center rounded-[12px] border border-[#D62F35]/50 bg-[#D62F35]/10 px-4 text-[14px] font-semibold text-[#F4F6FA] transition hover:bg-[#D62F35]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                  className="inline-flex min-h-[44px] items-center rounded-[12px] border-2 border-[var(--border)] bg-[var(--urgent)] px-4 text-[14px] font-bold text-[var(--urgent-text)] transition hover:brightness-110"
                 >
                   End Game
                 </button>
@@ -201,7 +210,7 @@ export function ResultsPage({
               <button
                 type="button"
                 onClick={onBackToRooms}
-                className="inline-flex min-h-[44px] items-center rounded-[12px] border border-white/10 bg-transparent px-4 text-[14px] font-semibold text-[#A3ABBA] transition hover:border-white/20 hover:text-[#F4F6FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                className="arcade-chip inline-flex min-h-[44px] items-center rounded-[12px] px-4 text-[14px] font-bold text-[var(--muted)] transition hover:text-[var(--text)]"
               >
                 Back to Rooms
               </button>
@@ -211,23 +220,23 @@ export function ResultsPage({
               <div
                 role="alertdialog"
                 aria-label="Confirm end game"
-                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D62F35]/60 bg-[#0B0D12] px-3.5 py-2.5 text-[14px]"
+                className="arcade-panel-deep mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border-[var(--urgent)] px-3.5 py-2.5 text-[14px]"
               >
-                <span className="text-[#F4F6FA]">
+                <span className="font-bold text-[var(--text)]">
                   End this room for all players?
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmEndOpen(false)}
-                    className="min-h-[36px] rounded-[8px] border border-white/15 px-3 text-[12px] font-semibold text-[#A3ABBA] hover:text-[#F4F6FA]"
+                    className="arcade-btn-neutral min-h-[44px] rounded-[8px] px-3 text-[12px] font-bold"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={onEndGame}
-                    className="min-h-[36px] rounded-[8px] bg-[#D62F35] px-3 text-[12px] font-semibold text-[#F4F6FA] hover:brightness-110"
+                    className="min-h-[44px] rounded-[8px] border-2 border-[var(--border)] bg-[var(--urgent)] px-3 text-[12px] font-bold text-[var(--urgent-text)]"
                   >
                     Confirm End Game
                   </button>
@@ -244,7 +253,7 @@ export function ResultsPage({
       <div
         role="tablist"
         aria-label="Results sections"
-        className="flex gap-2 rounded-[12px] border border-white/10 bg-[#151922] p-1"
+        className="arcade-panel flex gap-2 rounded-[12px] p-1"
       >
         {(
           [
@@ -252,19 +261,35 @@ export function ResultsPage({
             { id: 'squads', label: `Squads (${results.standings.length})` },
             { id: 'matches', label: `Matches (${results.matches.length})` },
           ] as { id: ResultsTab; label: string }[]
-        ).map((tab) => {
+        ).map((tab, idx, arr) => {
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={active ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] flex-1 rounded-[8px] px-3 text-[14px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] ${
+              onKeyDown={(e) => {
+                let nextIdx: number | null = null;
+                if (e.key === 'ArrowRight') nextIdx = (idx + 1) % arr.length;
+                else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + arr.length) % arr.length;
+                else if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = arr.length - 1;
+                if (nextIdx !== null) {
+                  e.preventDefault();
+                  const nextTab = arr[nextIdx].id;
+                  setActiveTab(nextTab);
+                  document.getElementById(`tab-${nextTab}`)?.focus();
+                }
+              }}
+              className={`min-h-[44px] flex-1 rounded-[8px] px-3 text-[14px] font-bold transition ${
                 active
-                  ? 'bg-[#0B0D12] text-[#F4F6FA] ring-1 ring-white/20'
-                  : 'text-[#A3ABBA] hover:text-[#F4F6FA]'
+                  ? 'arcade-btn-primary'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
               }`}
             >
               {tab.label}
@@ -275,7 +300,12 @@ export function ResultsPage({
 
       {/* TAB: OVERVIEW */}
       {activeTab === 'overview' && (
-        <div className="space-y-4">
+        <div
+          id="panel-overview"
+          role="tabpanel"
+          aria-labelledby="tab-overview"
+          className="space-y-4"
+        >
           {/* Podium */}
           <div
             className={`grid gap-3 ${
@@ -288,32 +318,28 @@ export function ResultsPage({
               return (
                 <div
                   key={s.playerId}
-                  className={`flex flex-col justify-between rounded-[12px] border bg-[#151922] p-4 text-center ${
-                    isFirst
-                      ? 'order-first border-[#FFC53D]/60 sm:order-none'
-                      : isMe
-                      ? 'border-white/25'
-                      : 'border-white/10'
+                  className={`arcade-panel flex flex-col justify-between rounded-[12px] p-4 text-center ${
+                    isFirst ? 'order-first ring-2 ring-[var(--money)] sm:order-none' : ''
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-center gap-1.5">
                       <Crown
-                        className={`h-5 w-5 ${isFirst ? 'text-[#FFC53D]' : 'text-[#A3ABBA]'}`}
+                        className={`h-5 w-5 ${isFirst ? 'text-[var(--money)]' : 'text-[var(--muted)]'}`}
                       />
                       <span
                         className={`font-display text-[28px] leading-none tabular-nums ${
-                          isFirst ? 'text-[#FFC53D]' : 'text-[#F4F6FA]'
+                          isFirst ? 'text-[var(--money)]' : 'text-[var(--text)]'
                         }`}
                       >
                         #{s.rank}
                       </span>
                     </div>
-                    <div className="font-display mt-1 truncate text-[28px] leading-none text-[#F4F6FA]">
+                    <div className="font-display mt-1 truncate text-[28px] leading-none text-[var(--text)]">
                       {s.nickname}
                       {isMe ? ' (You)' : ''}
                     </div>
-                    <div className="mt-1.5 text-[12px] tabular-nums text-[#A3ABBA]">
+                    <div className="mt-1.5 text-[12px] font-semibold tabular-nums text-[var(--muted)]">
                       {formatRecord(s.wins, s.draws, s.losses)} · {s.totalDailyPower} PWR
                     </div>
                   </div>
@@ -323,32 +349,32 @@ export function ResultsPage({
           </div>
 
           {/* Standings Table */}
-          <div className="overflow-x-auto rounded-[16px] border border-white/10 bg-[#151922] p-4">
+          <div className="arcade-panel overflow-x-auto rounded-[16px] p-4">
             <table className="w-full text-left text-[14px] tabular-nums">
               <thead>
-                <tr className="border-b border-white/10 text-[12px] uppercase tracking-wider text-[#A3ABBA]">
+                <tr className="border-b-2 border-[var(--border)] text-[12px] uppercase tracking-wider text-[var(--muted)]">
                   <th className="pb-2 pr-3">Rank</th>
                   <th className="pb-2 pr-3">Player</th>
                   <th className="pb-2 pr-3">W-D-L</th>
                   <th className="pb-2 text-right">Power</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[var(--border)]/30">
                 {results.standings.map((s) => {
                   const isMe = s.playerId === myPlayerId;
                   return (
-                    <tr key={s.playerId} className={isMe ? 'bg-white/[0.04]' : ''}>
-                      <td className="font-display py-2.5 pr-3 text-[20px] leading-none text-[#FFC53D]">
+                    <tr key={s.playerId} className={isMe ? 'bg-[var(--surface-deep)]' : ''}>
+                      <td className="font-display py-2.5 pr-3 text-[20px] leading-none text-[var(--money)]">
                         #{s.rank}
                       </td>
-                      <td className="py-2.5 pr-3 font-semibold text-[#F4F6FA]">
+                      <td className="py-2.5 pr-3 font-bold text-[var(--text)]">
                         {s.nickname}
                         {isMe ? ' (You)' : ''}
                       </td>
-                      <td className="py-2.5 pr-3 text-[#A3ABBA]">
+                      <td className="py-2.5 pr-3 text-[var(--muted)]">
                         {formatRecord(s.wins, s.draws, s.losses)}
                       </td>
-                      <td className="py-2.5 text-right text-[#F4F6FA]">{s.totalDailyPower}</td>
+                      <td className="py-2.5 text-right font-bold text-[var(--text)]">{s.totalDailyPower}</td>
                     </tr>
                   );
                 })}
@@ -366,21 +392,21 @@ export function ResultsPage({
               data ? (
                 <div
                   key={label}
-                  className="flex items-center gap-3 rounded-[12px] border border-white/10 bg-[#151922] p-3.5"
+                  className="arcade-panel flex items-center gap-3 rounded-[12px] p-3.5"
                 >
                   <HeroThumb hero={data.hero} size="md" />
                   <div className="min-w-0 flex-1">
-                    <div className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
-                      <Icon className="h-3.5 w-3.5 text-[#FFC53D]" /> {label}
+                    <div className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                      <Icon className="h-3.5 w-3.5 text-[var(--money)]" /> {label}
                     </div>
-                    <div className="font-display truncate text-[20px] leading-tight text-[#F4F6FA]">
+                    <div className="font-display truncate text-[20px] leading-tight text-[var(--text)]">
                       {data.hero.name}
                     </div>
-                    <div className="truncate text-[12px] tabular-nums text-[#A3ABBA]">
+                    <div className="truncate text-[12px] font-semibold tabular-nums text-[var(--muted)]">
                       {data.ownerName} · ${data.price}
                     </div>
                   </div>
-                  <div className="font-display shrink-0 rounded-[8px] border border-white/10 bg-[#0B0D12] px-2.5 py-1 text-[20px] leading-none tabular-nums text-[#FFC53D]">
+                  <div className="arcade-chip font-display shrink-0 rounded-[8px] px-2.5 py-1 text-[20px] leading-none tabular-nums text-[var(--money)]">
                     {data.metricLabel}
                   </div>
                 </div>
@@ -392,35 +418,40 @@ export function ResultsPage({
 
       {/* TAB: SQUADS */}
       {activeTab === 'squads' && (
-        <section className="space-y-3 rounded-[16px] border border-white/10 bg-[#151922] p-4">
+        <section
+          id="panel-squads"
+          role="tabpanel"
+          aria-labelledby="tab-squads"
+          className="arcade-panel space-y-3 rounded-[16px] p-4"
+        >
           {results.standings.map((s) => {
             const isMe = s.playerId === myPlayerId;
             return (
               <div
                 key={s.playerId}
-                className={`rounded-[12px] border bg-[#0B0D12] p-3.5 ${
-                  isMe ? 'border-white/30' : 'border-white/10'
+                className={`arcade-panel-deep rounded-[12px] p-3.5 ${
+                  isMe ? 'ring-2 ring-[var(--primary)]' : ''
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <span
-                      className={`font-display flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/10 bg-[#151922] text-[20px] leading-none tabular-nums ${
-                        s.rank === 1 ? 'text-[#FFC53D]' : 'text-[#F4F6FA]'
+                      className={`arcade-chip font-display flex h-9 w-9 items-center justify-center rounded-[8px] text-[20px] leading-none tabular-nums ${
+                        s.rank === 1 ? 'text-[var(--money)]' : 'text-[var(--text)]'
                       }`}
                     >
                       #{s.rank}
                     </span>
                     <div>
-                      <div className="font-display text-[20px] leading-none text-[#F4F6FA]">
+                      <div className="font-display text-[20px] leading-none text-[var(--text)]">
                         {s.nickname}
                         {isMe && (
-                          <span className="ml-2 rounded-[8px] border border-white/20 px-1.5 py-0.5 font-sans text-[12px] font-semibold text-[#F4F6FA]">
+                          <span className="ml-2 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-sans text-[12px] font-bold text-[var(--text)]">
                             You
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 text-[12px] tabular-nums text-[#A3ABBA]">
+                      <div className="mt-0.5 text-[12px] font-semibold tabular-nums text-[var(--muted)]">
                         {formatRecord(s.wins, s.draws, s.losses)} · {s.totalDailyPower} PWR
                       </div>
                     </div>
@@ -431,16 +462,16 @@ export function ResultsPage({
                   {s.squad.map((slot) => (
                     <div
                       key={slot.hero.id}
-                      className="flex items-center gap-2 rounded-[8px] border border-white/10 bg-[#151922] p-2"
+                      className="flex items-center gap-2 rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface)] p-2"
                     >
                       <HeroThumb hero={slot.hero} size="sm" />
                       <div className="min-w-0">
-                        <div className="truncate text-[12px] font-semibold text-[#F4F6FA]">
+                        <div className="truncate text-[12px] font-bold text-[var(--text)]">
                           {slot.hero.name}
                         </div>
-                        <div className="text-[12px] tabular-nums text-[#A3ABBA]">
+                        <div className="text-[12px] font-semibold tabular-nums text-[var(--muted)]">
                           {slot.hero.dailyPower} PWR ·{' '}
-                          <span className="text-[#FFC53D]">${slot.price}</span>
+                          <span className="text-[var(--money)]">${slot.price}</span>
                         </div>
                       </div>
                     </div>
@@ -454,33 +485,48 @@ export function ResultsPage({
 
       {/* TAB: MATCHES */}
       {activeTab === 'matches' && (
-        <section className="rounded-[16px] border border-white/10 bg-[#151922] p-4">
-          <div className="mb-3 flex items-center gap-2 text-[14px] font-semibold text-[#F4F6FA]">
-            <Swords className="h-4 w-4 text-[#A3ABBA]" />
+        <section
+          id="panel-matches"
+          role="tabpanel"
+          aria-labelledby="tab-matches"
+          className="arcade-panel rounded-[16px] p-4"
+        >
+          <div className="mb-3 flex items-center gap-2 text-[14px] font-bold text-[var(--text)]">
+            <Swords className="h-4 w-4 text-[var(--muted)]" />
             <span>Match Breakdown ({results.matches.length})</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {results.matches.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-col gap-2 rounded-[10px] border border-white/10 bg-[#0B0D12] p-3 text-[12px] tabular-nums"
+                className="arcade-panel-deep flex flex-col gap-2 rounded-[10px] p-3 text-[12px] tabular-nums"
               >
-                <div className="flex items-center justify-between gap-2 font-semibold text-[#F4F6FA]">
-                  <span>
-                    <span style={{ color: m.playerAColor }}>{m.playerAName}</span>{' '}
-                    <span className="text-[#FFC53D]">{m.pointsA}</span>
+                <div className="flex items-center justify-between gap-2 font-bold text-[var(--text)]">
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--border)]"
+                      style={{ backgroundColor: m.playerAColor }}
+                    />
+                    <span>{m.playerAName}</span>{' '}
+                    <span className="text-[var(--money)]">{m.pointsA}</span>
                     {' – '}
-                    <span className="text-[#FFC53D]">{m.pointsB}</span>{' '}
-                    <span style={{ color: m.playerBColor }}>{m.playerBName}</span>
+                    <span className="text-[var(--money)]">{m.pointsB}</span>{' '}
+                    <span>{m.playerBName}</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--border)]"
+                      style={{ backgroundColor: m.playerBColor }}
+                    />
                   </span>
-                  <span className="shrink-0 rounded-[8px] border border-[#FFC53D]/40 bg-[#FFC53D]/10 px-2 py-0.5 text-[12px] font-semibold text-[#FFC53D]">
+                  <span className="arcade-chip shrink-0 rounded-[8px] px-2 py-0.5 text-[12px] font-bold text-[var(--lead)]">
                     {m.isDraw ? 'Draw' : m.winnerName}
                   </span>
                 </div>
-                <div className="grid grid-cols-6 gap-1 text-center text-[11px] text-[#A3ABBA]">
+                <div className="grid grid-cols-6 gap-1 text-center text-[11px] text-[var(--muted)]">
                   {m.statRows.map((row) => (
-                    <div key={row.stat} className="rounded bg-[#151922] px-1 py-1">
-                      <div className="font-bold text-[#F4F6FA]">{row.label}</div>
+                    <div key={row.stat} className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-1">
+                      <div className="font-bold text-[var(--text)]">{row.label}</div>
                       <div>
                         {row.finalA}/{row.finalB}
                       </div>

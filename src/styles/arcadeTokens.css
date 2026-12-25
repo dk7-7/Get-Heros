@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Colorful Maximalism — Collectible Trading-Card Arcade Design Tokens
+   Light (Sandal) & Dark (Deep Indigo) Themes via [data-theme] on <html>
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Semantic Surfaces & Ink */
+  --bg: #1a0b3b;
+  --surface: #261252;
+  --surface-deep: #14082e;
+  --border: #0e0524;
+  --ink: #0e0524;
+  --text: #fff8ec;
+  --muted: #d5ccf2;
+
+  /* Primary Action (Dark theme = Hot Pink with dark ink) */
+  --primary: #ff2e93;
+  --primary-hover: #e01e7c;
+  --primary-text: #0e0524;
+
+  /* Consistent Colour Roles */
+  --money: #ffd23f;
+  --bid: #ff2e93;
+  --bid-hover: #e01e7c;
+  --bid-text: #0e0524;
+  --lead: #b6ff3b;
+  --lead-text: #0e0524;
+  --urgent: #ff5a36;
+  --urgent-text: #0e0524;
+  --neutral: #463278;
+  --neutral-hover: #584094;
+  --neutral-text: #fff8ec;
+
+  /* Accents */
+  --blue: #5ca4ff;
+  --blue-text: #0e0524;
+  --orange: #ff7a1a;
+  --orange-text: #0e0524;
+  --violet: #8b3dff;
+  --focus-ring: #ffd23f;
+
+  /* Borders, Shadows & Stickers */
+  --arcade-outline: 3px solid var(--border);
+  --arcade-outline-sm: 2px solid var(--border);
+  --arcade-shadow: 4px 4px 0 var(--border);
+  --arcade-shadow-sm: 2px 2px 0 var(--border);
+  --pattern-opacity: 0.18;
+  --sticker-tilt: -2.5deg;
+  --sticker-tilt-alt: 2deg;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Semantic Surfaces & Ink (Sandal Primary) */
+  --bg: #fbf3e4;
+  --surface: #fff9ef;
+  --surface-deep: #f2e4cb;
+  --border: #3a2416;
+  --ink: #3a2416;
+  --text: #2b1b12;
+  --muted: #6b5443;
+
+  /* Primary Action (Light theme = Sandal with dark ink) */
+  --primary: #d9b382;
+  --primary-hover: #c99c66;
+  --primary-text: #2b1b12;
+
+  /* Consistent Colour Roles */
+  --money: #7a4f00;
+  --bid: #c2185b;
+  --bid-hover: #a6134d;
+  --bid-text: #ffffff;
+  --lead: #356a0f;
+  --lead-text: #ffffff;
+  --urgent: #b71c1c;
+  --urgent-text: #ffffff;
+  --neutral: #e8d8be;
+  --neutral-hover: #d9c4a3;
+  --neutral-text: #2b1b12;
+
+  /* Accents */
+  --blue: #1d5fd1;
+  --blue-text: #ffffff;
+  --orange: #b84400;
+  --orange-text: #ffffff;
+  --violet: #6d28d9;
+  --focus-ring: #1d5fd1;
+
+  /* Borders, Shadows & Stickers */
+  --arcade-outline: 3px solid var(--border);
+  --arcade-outline-sm: 2px solid var(--border);
+  --arcade-shadow: 4px 4px 0 var(--border);
+  --arcade-shadow-sm: 2px 2px 0 var(--border);
+  --pattern-opacity: 0.14;
+  --sticker-tilt: -2.5deg;
+  --sticker-tilt-alt: 2deg;
+}
+
+/* Collection Theme Defaults */
+:root {
+  --col-1: var(--violet);
+  --col-2: var(--bid);
+  --col-3: var(--money);
+  --col-pattern: radial-gradient(circle, var(--col-2) 1.5px, transparent 1.7px);
+  --col-pattern-size: 18px 18px;
+}
+
+/* Per-Collection 3-Colour Themes & Original Patterns */
+[data-collection="marvel"] {
+  --col-1: #ff2e93;
+  --col-2: #ffd23f;
+  --col-3: #2d7dff;
+  --col-pattern: radial-gradient(circle, var(--col-2) 2px, transparent 2.2px),
+    radial-gradient(circle, var(--col-1) 1.5px, transparent 1.7px);
+  --col-pattern-size: 18px 18px;
+}
+
+[data-collection="pokemon"] {
+  --col-1: #ffd23f;
+  --col-2: #2d7dff;
+  --col-3: #ff2e93;
+  --col-pattern: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    var(--col-1) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  --col-pattern-size: 100% 100%;
+}
+
+[data-collection="dragon-ball"] {
+  --col-1: #ff7a1a;
+  --col-2: #ffd23f;
+  --col-3: #2d7dff;
+  --col-pattern: repeating-linear-gradient(
+    -45deg,
+    var(--col-1) 0 10px,
+    transparent 10px 24px
+  );
+  --col-pattern-size: 34px 34px;
+}
+
+[data-collection="naruto"] {
+  --col-1: #ff7a1a;
+  --col-2: #8b3dff;
+  --col-3: #b6ff3b;
+  --col-pattern: radial-gradient(circle at 20% 30%, var(--col-1) 2.5px, transparent 2.8px),
+    radial-gradient(circle at 75% 20%, var(--col-3) 2px, transparent 2.3px),
+    radial-gradient(circle at 50% 75%, var(--col-2) 2.5px, transparent 2.8px);
+  --col-pattern-size: 28px 28px;
+}
+
+[data-collection="ben-10"] {
+  --col-1: #b6ff3b;
+  --col-2: #2d7dff;
+  --col-3: #8b3dff;
+  --col-pattern: linear-gradient(45deg, var(--col-1) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--col-1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--col-2) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--col-2) 75%);
+  --col-pattern-size: 24px 24px;
+}
+
+/* Arcade Surface & Component Helpers */
+.arcade-arena {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.arcade-pattern-layer {
+  background-image: var(--col-pattern);
+  background-size: var(--col-pattern-size);
+  opacity: var(--pattern-opacity);
+}
+
+.arcade-panel {
+  background-color: var(--surface);
+  color: var(--text);
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow);
+}
+
+.arcade-panel-deep {
+  background-color: var(--surface-deep);
+  color: var(--text);
+  border: var(--arcade-outline-sm);
+  box-shadow: var(--arcade-shadow-sm);
+}
+
+.arcade-chip {
+  background-color: var(--surface-deep);
+  color: var(--text);
+  border: var(--arcade-outline-sm);
+  box-shadow: var(--arcade-shadow-sm);
+}
+
+.arcade-sticker {
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow-sm);
+  transform: rotate(var(--sticker-tilt));
+}
+
+.arcade-sticker-alt {
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow-sm);
+  transform: rotate(var(--sticker-tilt-alt));
+}
+
+.arcade-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-text);
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow-sm);
+}
+.arcade-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.arcade-btn-bid {
+  background-color: var(--bid);
+  color: var(--bid-text);
+  border: var(--arcade-outline);
+  box-shadow: var(--arcade-shadow-sm);
+}
+.arcade-btn-bid:hover:not(:disabled) {
+  background-color: var(--bid-hover);
+}
+
+.arcade-btn-neutral {
+  background-color: var(--neutral);
+  color: var(--neutral-text);
+  border: var(--arcade-outline-sm);
+  box-shadow: var(--arcade-shadow-sm);
+}
+.arcade-btn-neutral:hover:not(:disabled) {
+  background-color: var(--neutral-hover);
+}
+
+.arcade-input {
+  background-color: var(--surface-deep);
+  color: var(--text);
+  border: var(--arcade-outline-sm);
+}
+.arcade-input::placeholder {
+  color: var(--muted);
+}
+
+/* Rarity Gradient Frames */
+.rarity-frame-common { background: linear-gradient(135deg, #64748b, #94a3b8); }
+.rarity-frame-rare { background: linear-gradient(135deg, #2d7dff, #38bdf8); }
+.rarity-frame-epic { background: linear-gradient(135deg, #8b3dff, #ff2e93); }
+.rarity-frame-legendary { background: linear-gradient(135deg, #ffd23f, #ff7a1a); }
+.rarity-frame-ultra { background: linear-gradient(135deg, #ff2e93, #ffd23f, #2d7dff); }
+.rarity-frame-secret { background: linear-gradient(135deg, #b6ff3b, #2d7dff, #8b3dff); }
+.rarity-frame-rainbow {
+  background: linear-gradient(135deg, #ff2e93, #ff7a1a, #ffd23f, #b6ff3b, #2d7dff, #8b3dff);
+}
+
+/* Low Effects: removes patterns & gradients, keeps solid high-contrast surfaces */
+[data-low-effects="true"] .arcade-pattern-layer {
+  display: none !important;
+}
+
+[data-low-effects="true"] [class*="rarity-frame-"] {
+  background: var(--surface) !important;
+}
+
+[data-low-effects="true"] .arcade-sticker,
+[data-low-effects="true"] .arcade-sticker-alt {
+  transform: none !important;
+}

@@ -285,7 +285,7 @@ export function validateSkipOrOut(params: {
   if (highBidderId === player.id) {
     return { ok: false, error: 'You cannot leave while you are the high bidder.' };
   }
-  if (!openerActed) {
+  if (!openerActed && highBidderId === null) {
     if (player.id !== openerId) {
       return { ok: false, error: 'Wait for the opener to act first.' };
     }

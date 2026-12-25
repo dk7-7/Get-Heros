@@ -53,9 +53,9 @@ test('2 players: bk ($6 budget, 3/5 slots, max $5) is auto-skipped when Nova bid
     await expect(nova.getByText(/SOLD!/i).first()).toBeVisible({ timeout: 2000 });
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
-    // Lot 2 (bk opens): bk bids $1, Nova skips -> bk budget $7, 2/5 slots
+    // Lot 2 (bk opens): bk bids $1, Nova says No thanks -> bk budget $7, 2/5 slots
     await placeExactBid(bk, 1);
-    await nova.getByRole('button', { name: /^Skip \(/ }).click();
+    await nova.getByRole('button', { name: 'No thanks' }).click();
     await expect(nova.getByText(/SOLD!/i).first()).toBeVisible({ timeout: 2000 });
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
@@ -75,7 +75,7 @@ test('2 players: bk ($6 budget, 3/5 slots, max $5) is auto-skipped when Nova bid
       placeExactBid(nova, 6),
     ]);
     expect(Date.now() - t0).toBeLessThan(2000);
-    await expect(bk.getByRole('button', { name: /^Skip \(/ })).toBeHidden();
+    await expect(bk.getByRole('button', { name: /No thanks|Skip \(/ })).toBeHidden();
 
     // Next lot opens and bk is back in play
     await expect(bk.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
@@ -100,21 +100,21 @@ test('3 players: auto-skipped player sees "Waiting for next character" and no Sk
     await joinRoom(diana, 'Diana', code);
     await nova.getByRole('button', { name: /Start Auction/i }).click();
 
-    // Lot 1 (Nova opens): Nova skips, bk bids $42, Diana skips
+    // Lot 1 (Nova opens): Nova skips, bk bids $42, Diana says No thanks
     await nova.getByRole('button', { name: /^Skip \(/ }).click();
     await placeExactBid(bk, 42);
-    await diana.getByRole('button', { name: /^Skip \(/ }).click();
+    await diana.getByRole('button', { name: 'No thanks' }).click();
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
-    // Lot 2 (bk opens): bk bids $1, Diana skips, Nova skips
+    // Lot 2 (bk opens): bk bids $1, Diana says No thanks, Nova says No thanks
     await placeExactBid(bk, 1);
-    await diana.getByRole('button', { name: /^Skip \(/ }).click();
-    await nova.getByRole('button', { name: /^Skip \(/ }).click();
+    await diana.getByRole('button', { name: 'No thanks' }).click();
+    await nova.getByRole('button', { name: 'No thanks' }).click();
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
-    // Lot 3 (Diana opens): Diana skips, Nova skips, bk bids $1 -> bk budget $6, 3/5 slots, maxBid $5
+    // Lot 3 (Diana opens): Diana skips, Nova says No thanks, bk bids $1 -> bk budget $6, 3/5 slots, maxBid $5
     await diana.getByRole('button', { name: /^Skip \(/ }).click();
-    await nova.getByRole('button', { name: /^Skip \(/ }).click();
+    await nova.getByRole('button', { name: 'No thanks' }).click();
     await placeExactBid(bk, 1);
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
@@ -124,12 +124,12 @@ test('3 players: auto-skipped player sees "Waiting for next character" and no Sk
     await placeExactBid(nova, 6);
     await expect(bk.getByRole('status')).toHaveText(/Can't afford, auto-skipped/);
     await expect(bk.getByText('Waiting for next character')).toBeVisible();
-    await expect(bk.getByRole('button', { name: /^Skip \(/ })).toBeHidden();
+    await expect(bk.getByRole('button', { name: /No thanks|Skip \(/ })).toBeHidden();
     await expect(nova.getByText(/SOLD!/i).first()).toBeHidden();
 
     // Diana passes -> SOLD immediately within 2s
     const t0 = Date.now();
-    await diana.getByRole('button', { name: /^Skip \(/ }).click();
+    await diana.getByRole('button', { name: 'No thanks' }).click();
     await expect(nova.getByText(/SOLD!/i).first()).toBeVisible({ timeout: 2000 });
     expect(Date.now() - t0).toBeLessThan(2000);
   } finally {
@@ -169,7 +169,7 @@ test('bot bid auto-skips human who cannot afford and sells immediately within 2s
       }),
     ]);
     await expect(soldBadge).toBeVisible({ timeout: 5000 });
-    await expect(nova.getByRole('button', { name: /^Skip \(/ })).toBeHidden();
+    await expect(nova.getByRole('button', { name: /No thanks|Skip \(/ })).toBeHidden();
   } finally {
     await ctxNova.close();
   }

@@ -33,7 +33,7 @@ export function CardBack({ label, size = 'md', className = '' }: CardBackProps) 
           cx="24"
           cy="24"
           r="20"
-          stroke="#A3ABBA"
+          stroke="var(--muted)"
           strokeOpacity="0.45"
           strokeWidth="1.5"
         />
@@ -41,21 +41,21 @@ export function CardBack({ label, size = 'md', className = '' }: CardBackProps) 
           cx="24"
           cy="24"
           r="14"
-          stroke="#F4F6FA"
+          stroke="var(--text)"
           strokeOpacity="0.25"
           strokeWidth="1"
           strokeDasharray="3 3"
         />
         <path
           d="M24 12 L27 20 L35 20 L28.5 25 L31 33 L24 28 L17 33 L19.5 25 L13 20 L21 20 Z"
-          stroke="#F4F6FA"
+          stroke="var(--text)"
           strokeWidth="1.5"
           fill="none"
           strokeLinejoin="round"
         />
       </svg>
       {label && size !== 'sm' && (
-        <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A3ABBA]">
+        <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
           {label}
         </span>
       )}

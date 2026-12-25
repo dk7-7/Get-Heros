@@ -8,7 +8,23 @@
       name="description"
       content="Real-time multiplayer auction card game for 2–10 players across Marvel, Star Wars, Middle-earth, Invincible, Pokémon, Dragon Ball, Naruto and Ben 10."
     />
-    <meta name="theme-color" content="#0B0D12" />
+    <meta name="theme-color" content="#1A0B3B" />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('hero-drafts-theme-v1') || 'system';
+          var resolved =
+            mode === 'light' || mode === 'dark'
+              ? mode
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themeMode = mode;
+          document.documentElement.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -23,7 +23,7 @@ export function HeroThumb({ hero, size = 'sm', className = '' }: HeroThumbProps)
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-white/[0.08] bg-[#0B0D12] ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--surface-deep)] ${SIZE_CLASSES[size]} ${className}`}
       title={hero.name}
     >
       {showImg ? (

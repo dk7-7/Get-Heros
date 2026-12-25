@@ -69,18 +69,14 @@ interface MultiplayerRoomsProps {
 function CoverEmblem() {
   return (
     <div
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-[#0B0D12]"
-      style={{
-        backgroundImage:
-          'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px)',
-      }}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)]"
       aria-hidden="true"
     >
       <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="19" stroke="#A3ABBA" strokeOpacity="0.45" strokeWidth="2" />
+        <circle cx="24" cy="24" r="19" stroke="var(--muted)" strokeOpacity="0.5" strokeWidth="2" />
         <polygon
           points="24,11 27,20 36,20 29,26 31.5,35 24,29.5 16.5,35 19,26 12,20 21,20"
-          stroke="#F4F6FA"
+          stroke="var(--text)"
           strokeWidth="2"
           fill="none"
           strokeLinejoin="round"
@@ -112,10 +108,11 @@ function CollectionTile({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-[48px] items-center gap-2 rounded-[8px] border p-1.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] ${
+      data-collection={universe}
+      className={`relative flex min-h-[48px] items-center gap-2 overflow-hidden rounded-[10px] border-2 p-1.5 text-left transition ${
         selected
-          ? 'border-[#F4F6FA]/70 bg-white/10'
-          : 'border-white/10 bg-[#0B0D12] hover:border-white/20'
+          ? 'border-[var(--border)] bg-[var(--primary)] text-[var(--primary-text)] shadow-[var(--arcade-shadow-sm)]'
+          : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--text)] hover:bg-[var(--surface)]'
       } disabled:cursor-default`}
     >
       {src && !imgFailed ? (
@@ -124,14 +121,20 @@ function CollectionTile({
           alt=""
           loading="lazy"
           onError={() => setImgFailed(true)}
-          className="h-9 w-9 shrink-0 rounded-[8px] bg-[#151922] object-cover object-top"
+          className="h-9 w-9 shrink-0 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] object-cover object-top"
         />
       ) : (
         <CoverEmblem />
       )}
       <div className="min-w-0 leading-tight">
-        <div className="truncate text-[12px] font-semibold text-[#F4F6FA]">{meta.label}</div>
-        <div className="text-[12px] tabular-nums text-[#A3ABBA]">{meta.count} cards</div>
+        <div className="truncate text-[12px] font-bold">{meta.label}</div>
+        <div
+          className={`text-[12px] tabular-nums ${
+            selected ? 'text-[var(--primary-text)]/80' : 'text-[var(--muted)]'
+          }`}
+        >
+          {meta.count} cards
+        </div>
       </div>
     </button>
   );
@@ -497,29 +500,33 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
   };
 
   const copyInvite = () => {
-    if (!snapshot) return;
+    if (!snapshot || !navigator.clipboard?.writeText) return;
     const url = `${window.location.origin}/room/${snapshot.code}`;
-    navigator.clipboard?.writeText(url).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      })
+      .catch(() => {});
   };
 
   // --- ENTRY VIEW (Create or Join) ---
   if (!snapshot || !session) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8 text-[#F4F6FA]">
+      <div className="mx-auto max-w-4xl px-4 py-8 text-[var(--text)]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-[40px] leading-none tracking-wide text-[#F4F6FA]">
+            <h1 className="font-display text-[40px] leading-none tracking-wide text-[var(--text)]">
               Multiplayer Rooms
             </h1>
-            <p className="mt-1 text-[14px] text-[#A3ABBA]">
+            <p className="mt-1 text-[14px] text-[var(--muted)]">
               Live auctions for 2–10 players across {ALL_UNIVERSES.length} collections.
             </p>
           </div>
           <span
-            className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-white/10 bg-[#151922] px-3 text-[12px] font-semibold ${
-              connected ? 'text-[#F4F6FA]' : 'text-[#D62F35]'
+            className={`arcade-chip inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-bold ${
+              connected ? 'text-[var(--lead)]' : 'text-[var(--urgent)]'
             }`}
           >
             {connected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -528,19 +535,19 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
         </div>
 
         {error && (
-          <div className="mb-4 rounded-[12px] border border-[#D62F35]/60 bg-[#D62F35]/15 px-4 py-3 text-[14px] font-medium text-[#F4F6FA]">
+          <div className="mb-4 rounded-[12px] border-2 border-[var(--border)] bg-[var(--urgent)] px-4 py-3 text-[14px] font-bold text-[var(--urgent-text)]">
             {error}
           </div>
         )}
 
         {rejoinCandidate && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#FFC53D]/40 bg-[#151922] p-5">
+          <div className="arcade-panel mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] p-5">
             <div>
-              <div className="font-display text-[24px] leading-none tracking-wide text-[#F4F6FA]">
+              <div className="font-display text-[24px] leading-none tracking-wide text-[var(--text)]">
                 Rejoin Room {rejoinCandidate.code}
               </div>
-              <p className="mt-1 text-[14px] text-[#A3ABBA]">
-                Saved seat for <span className="font-semibold text-[#F4F6FA]">{rejoinCandidate.nickname}</span>
+              <p className="mt-1 text-[14px] text-[var(--muted)]">
+                Saved seat for <span className="font-bold text-[var(--text)]">{rejoinCandidate.nickname}</span>
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -548,7 +555,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 type="button"
                 disabled={!connected || rejoining}
                 onClick={handleRejoin}
-                className="min-h-[44px] rounded-[8px] bg-[#FFC53D] px-5 text-[14px] font-bold text-[#0B0D12] transition hover:bg-[#ffd262] disabled:opacity-50"
+                className="arcade-btn-primary min-h-[44px] rounded-[10px] px-5 text-[14px] font-bold transition disabled:opacity-50"
               >
                 {rejoining ? 'Rejoining...' : 'Rejoin game'}
               </button>
@@ -558,7 +565,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   removeMpSession(rejoinCandidate.code);
                   setRejoinCandidate(null);
                 }}
-                className="min-h-[44px] rounded-[8px] border border-white/15 bg-[#0B0D12] px-4 text-[14px] font-semibold text-[#A3ABBA] transition hover:text-[#F4F6FA]"
+                className="arcade-btn-neutral min-h-[44px] rounded-[10px] px-4 text-[14px] font-bold transition"
               >
                 Dismiss
               </button>
@@ -568,17 +575,17 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
 
         <div className="grid gap-4 md:grid-cols-2">
           {/* Create Room */}
-          <section className="rounded-[16px] border border-white/10 bg-[#151922] p-6">
-            <h2 className="font-display text-[28px] leading-none tracking-wide text-[#F4F6FA]">
+          <section className="arcade-panel rounded-[16px] p-6">
+            <h2 className="font-display text-[28px] leading-none tracking-wide text-[var(--text)]">
               Create a Room
             </h2>
-            <p className="mt-1 text-[14px] text-[#A3ABBA]">
+            <p className="mt-1 text-[14px] text-[var(--muted)]">
               Get a 6-character code and host controls.
             </p>
 
             <form onSubmit={handleCreate} className="mt-5 space-y-4">
               <label className="block">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                   Nickname
                 </span>
                 <input
@@ -588,13 +595,13 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                   placeholder="Your name"
-                  className="mt-1.5 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] text-[#F4F6FA] placeholder-[#A3ABBA]/60 focus:border-white/40 focus:outline-none"
+                  className="arcade-input mt-1.5 min-h-[44px] w-full rounded-[8px] px-3 text-[14px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </label>
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     Max Players
                   </span>
                   <input
@@ -605,11 +612,11 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     onChange={(e) =>
                       setDraftSettings((s) => ({ ...s, maxPlayers: Number(e.target.value) }))
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] tabular-nums text-[#F4F6FA] focus:border-white/40 focus:outline-none"
+                    className="arcade-input mt-1.5 min-h-[44px] w-full rounded-[8px] px-3 text-[14px] font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     Slots / Player
                   </span>
                   <input
@@ -620,18 +627,18 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     onChange={(e) =>
                       setDraftSettings((s) => ({ ...s, slotsPerPlayer: Number(e.target.value) }))
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] tabular-nums text-[#F4F6FA] focus:border-white/40 focus:outline-none"
+                    className="arcade-input mt-1.5 min-h-[44px] w-full rounded-[8px] px-3 text-[14px] font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </label>
               </div>
 
-              <div className="space-y-3 rounded-[10px] border border-white/10 bg-[#0B0D12] p-3">
+              <div className="arcade-panel-deep space-y-3 rounded-[10px] p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     Budget / Player
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[14px] font-semibold text-[#FFC53D]">$</span>
+                    <span className="text-[14px] font-bold text-[var(--money)]">$</span>
                     <input
                       type="number"
                       aria-label="Budget per player"
@@ -648,7 +655,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                         );
                         setDraftSettings((s) => ({ ...s, budgetPerPlayer: clamped }));
                       }}
-                      className="min-h-[38px] w-24 rounded-[8px] border border-white/15 bg-[#151922] px-2.5 text-right text-[14px] font-semibold tabular-nums text-[#FFC53D] focus:border-white/40 focus:outline-none"
+                      className="min-h-[38px] w-24 rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface)] px-2.5 text-right text-[14px] font-bold tabular-nums text-[var(--money)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                     />
                   </div>
                 </div>
@@ -662,14 +669,14 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   onChange={(e) =>
                     setDraftSettings((s) => ({ ...s, budgetPerPlayer: Number(e.target.value) }))
                   }
-                  className="h-2 w-full cursor-pointer accent-[#FFC53D]"
+                  className="h-2 w-full cursor-pointer accent-[var(--primary)]"
                 />
                 <div className="flex items-center justify-between pt-1">
                   <div>
-                    <div className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                    <div className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                       Bid Timer
                     </div>
-                    <div className="text-[12px] text-[#A3ABBA]">
+                    <div className="text-[12px] text-[var(--muted)]">
                       {draftSettings.timerEnabled
                         ? `On (${draftSettings.bidTimerSeconds}s per lot)`
                         : 'Off (no countdown)'}
@@ -682,10 +689,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     onClick={() =>
                       setDraftSettings((s) => ({ ...s, timerEnabled: !s.timerEnabled }))
                     }
-                    className={`min-h-[38px] min-w-[68px] rounded-[8px] border px-3 text-[12px] font-semibold transition ${
+                    className={`min-h-[44px] min-w-[68px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
                       draftSettings.timerEnabled
-                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
-                        : 'border-white/15 bg-[#151922] text-[#A3ABBA]'
+                        ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
                     }`}
                   >
                     {draftSettings.timerEnabled ? 'On' : 'Off'}
@@ -693,10 +700,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <div>
-                    <div className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                    <div className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                       Battle Luck
                     </div>
-                    <div className="text-[12px] text-[#A3ABBA]">
+                    <div className="text-[12px] text-[var(--muted)]">
                       {draftSettings.luckEnabled ? 'On (-10% to +10% per stat)' : 'Off (pure stat totals)'}
                     </div>
                   </div>
@@ -707,10 +714,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     onClick={() =>
                       setDraftSettings((s) => ({ ...s, luckEnabled: !s.luckEnabled }))
                     }
-                    className={`min-h-[38px] min-w-[68px] rounded-[8px] border px-3 text-[12px] font-semibold transition ${
+                    className={`min-h-[44px] min-w-[68px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
                       draftSettings.luckEnabled
-                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
-                        : 'border-white/15 bg-[#151922] text-[#A3ABBA]'
+                        ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
                     }`}
                   >
                     {draftSettings.luckEnabled ? 'On' : 'Off'}
@@ -721,7 +728,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
               <button
                 type="submit"
                 disabled={!connected}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#D62F35] px-4 text-[16px] font-semibold text-[#F4F6FA] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                className="arcade-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] px-4 text-[16px] font-bold transition disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Plus className="h-5 w-5" /> Create Room
               </button>
@@ -729,18 +736,18 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
           </section>
 
           {/* Join Room */}
-          <section className="flex flex-col justify-between rounded-[16px] border border-white/10 bg-[#151922] p-6">
+          <section className="arcade-panel flex flex-col justify-between rounded-[16px] p-6">
             <div>
-              <h2 className="font-display text-[28px] leading-none tracking-wide text-[#F4F6FA]">
+              <h2 className="font-display text-[28px] leading-none tracking-wide text-[var(--text)]">
                 Join with Code
               </h2>
-              <p className="mt-1 text-[14px] text-[#A3ABBA]">
+              <p className="mt-1 text-[14px] text-[var(--muted)]">
                 Enter the 6-character code from your host.
               </p>
 
               <form onSubmit={handleJoin} id="join-room-form" className="mt-5 space-y-4">
                 <label className="block">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     Nickname
                   </span>
                   <input
@@ -750,12 +757,12 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     placeholder="Your name"
-                    className="mt-1.5 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] text-[#F4F6FA] placeholder-[#A3ABBA]/60 focus:border-white/40 focus:outline-none"
+                    className="arcade-input mt-1.5 min-h-[44px] w-full rounded-[8px] px-3 text-[14px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                     Room Code
                   </span>
                   <input
@@ -765,7 +772,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="ABC123"
-                    className="font-display mt-1.5 min-h-[48px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[28px] uppercase tracking-[0.2em] tabular-nums text-[#FFC53D] placeholder-[#A3ABBA]/40 focus:border-white/40 focus:outline-none"
+                    className="arcade-input font-display mt-1.5 min-h-[48px] w-full rounded-[8px] px-3 text-[28px] uppercase tracking-[0.2em] tabular-nums text-[var(--money)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </label>
               </form>
@@ -775,7 +782,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
               type="submit"
               form="join-room-form"
               disabled={!connected}
-              className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] border border-white/15 bg-[#0B0D12] px-4 text-[16px] font-semibold text-[#F4F6FA] transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+              className="arcade-btn-neutral mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] px-4 text-[16px] font-bold transition disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Users className="h-5 w-5" /> Join Room
             </button>
@@ -797,24 +804,24 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
       (snapshot.settings.universes.length === 1 ? snapshot.settings.universes[0] : 'mixed');
 
     return (
-      <div className="mx-auto max-w-5xl px-4 py-4 text-[#F4F6FA]">
+      <div className="mx-auto max-w-5xl px-4 py-4 text-[var(--text)]">
         {/* Top Lobby Bar with ALWAYS-VISIBLE Start Auction */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-[#151922] p-4">
+        <div className="arcade-panel mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] p-4">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <div className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+              <div className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
                 Room Code
               </div>
-              <div className="font-display text-[40px] leading-none tracking-widest tabular-nums text-[#FFC53D]">
+              <div className="font-display text-[40px] leading-none tracking-widest tabular-nums text-[var(--money)]">
                 {snapshot.code}
               </div>
             </div>
             <button
               type="button"
               onClick={copyInvite}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] font-semibold text-[#F4F6FA] transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+              className="arcade-chip inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-bold text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
             >
-              {copied ? <Check className="h-4 w-4 text-[#FFC53D]" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-[var(--lead)]" /> : <Copy className="h-4 w-4" />}
               <span>{copied ? 'Copied' : 'Copy Link'}</span>
             </button>
           </div>
@@ -825,7 +832,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 type="button"
                 disabled={snapshot.players.length < 2 || !enoughHeroes}
                 onClick={handleStart}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] bg-[#D62F35] px-5 text-[16px] font-semibold text-[#F4F6FA] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                className="arcade-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-[12px] px-5 text-[16px] font-bold transition disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Gavel className="h-5 w-5" /> Start Auction
               </button>
@@ -833,10 +840,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
               <button
                 type="button"
                 onClick={() => socketRef.current?.emit('room:toggle-ready', {})}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] ${
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border-2 px-4 text-[14px] font-bold transition ${
                   me?.isReady
-                    ? 'border-[#FFC53D]/60 bg-[#FFC53D]/15 text-[#FFC53D]'
-                    : 'border-white/15 bg-[#0B0D12] text-[#F4F6FA] hover:bg-white/10'
+                    ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                    : 'arcade-chip hover:bg-[var(--surface-deep)]'
                 }`}
               >
                 {me?.isReady ? 'Ready' : 'Mark Ready'}
@@ -846,7 +853,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
             <button
               type="button"
               onClick={handleLeave}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-white/10 bg-transparent px-3 text-[14px] font-semibold text-[#A3ABBA] transition hover:border-white/20 hover:text-[#F4F6FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+              className="arcade-btn-neutral inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-bold transition"
             >
               <LogOut className="h-4 w-4" /> Leave
             </button>
@@ -854,13 +861,13 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
         </div>
 
         {error && (
-          <div className="mb-4 rounded-[12px] border border-[#D62F35]/60 bg-[#D62F35]/15 px-4 py-2.5 text-[14px] font-medium text-[#F4F6FA]">
+          <div className="mb-4 rounded-[12px] border-2 border-[var(--border)] bg-[var(--urgent)] px-4 py-2.5 text-[14px] font-bold text-[var(--urgent-text)]">
             {error}
           </div>
         )}
 
         {!enoughHeroes && (
-          <div className="mb-4 rounded-[12px] border border-[#D62F35]/60 bg-[#D62F35]/15 px-4 py-2.5 text-[14px] font-medium text-[#F4F6FA]">
+          <div className="mb-4 rounded-[12px] border-2 border-[var(--border)] bg-[var(--urgent)] px-4 py-2.5 text-[14px] font-bold text-[var(--urgent-text)]">
             Not enough cards: need {requiredHeroes} ({snapshot.players.length} ×{' '}
             {snapshot.settings.slotsPerPlayer}), pool has {snapshot.poolSize}. Max slots:{' '}
             <strong>{maxSlotsPossible}</strong>.
@@ -869,11 +876,11 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           {/* Players Panel */}
-          <section className="rounded-[16px] border border-white/10 bg-[#151922] p-4">
+          <section className="arcade-panel rounded-[16px] p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-[28px] leading-none text-[#F4F6FA]">Players</h2>
-                <span className="rounded-[8px] border border-white/10 bg-[#0B0D12] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#A3ABBA]">
+                <h2 className="font-display text-[28px] leading-none text-[var(--text)]">Players</h2>
+                <span className="arcade-chip rounded-[8px] px-2 py-0.5 text-[12px] font-bold tabular-nums text-[var(--muted)]">
                   {snapshot.players.length}/{snapshot.settings.maxPlayers}
                 </span>
               </div>
@@ -881,7 +888,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 <button
                   type="button"
                   onClick={() => socketRef.current?.emit('room:add-bot', {})}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-white/15 bg-[#0B0D12] px-3 text-[14px] font-semibold text-[#F4F6FA] transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+                  className="arcade-chip inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-bold text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
                 >
                   <Bot className="h-4 w-4" /> Add Bot
                 </button>
@@ -892,26 +899,26 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
               {snapshot.players.map((p) => (
                 <div
                   key={p.id}
-                  className="flex min-h-[56px] items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-[#0B0D12] px-3 py-2"
+                  className="arcade-panel-deep flex min-h-[56px] items-center justify-between gap-2 rounded-[10px] px-3 py-2"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] font-display text-[16px] text-[#0B0D12]"
+                      className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-2 border-[var(--border)] text-[16px] text-[#0E0524]"
                       style={{ backgroundColor: p.color }}
                     >
                       {p.isBot ? <Bot className="h-4 w-4" /> : p.nickname[0].toUpperCase()}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-[#F4F6FA]">
+                      <div className="flex items-center gap-1.5 truncate text-[14px] font-bold text-[var(--text)]">
                         <span className="truncate">{p.nickname}</span>
-                        {p.isHost && <Crown className="h-3.5 w-3.5 shrink-0 text-[#FFC53D]" />}
+                        {p.isHost && <Crown className="h-3.5 w-3.5 shrink-0 text-[var(--money)]" />}
                         {p.isBot && (
-                          <span className="rounded-[8px] border border-white/15 px-1.5 text-[12px] font-medium text-[#A3ABBA]">
+                          <span className="rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-1.5 text-[11px] font-bold text-[var(--muted)]">
                             Bot
                           </span>
                         )}
                       </div>
-                      <div className="text-[12px] text-[#A3ABBA]">
+                      <div className="text-[12px] font-semibold text-[var(--muted)]">
                         {p.connected ? (p.isReady ? 'Ready' : 'Waiting') : 'Away'}
                       </div>
                     </div>
@@ -922,7 +929,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                       type="button"
                       onClick={() => socketRef.current?.emit('room:remove-bot', { botId: p.id })}
                       aria-label={`Remove ${p.nickname}`}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#A3ABBA] transition hover:bg-[#D62F35]/20 hover:text-[#F4F6FA]"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[var(--muted)] transition hover:bg-[var(--urgent)] hover:text-[var(--urgent-text)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -933,17 +940,17 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
           </section>
 
           {/* Single Clean Settings Panel */}
-          <section className="rounded-[16px] border border-white/10 bg-[#151922] p-4">
+          <section className="arcade-panel rounded-[16px] p-4">
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h2 className="font-display text-[28px] leading-none text-[#F4F6FA]">Settings</h2>
-              <span className="text-[12px] text-[#A3ABBA]">
+              <h2 className="font-display text-[28px] leading-none text-[var(--text)]">Settings</h2>
+              <span className="text-[12px] font-bold text-[var(--muted)]">
                 {isHost ? 'Host controls' : 'Read only'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <label>
-                <span className="text-[12px] font-semibold text-[#A3ABBA]">Players (2–10)</span>
+                <span className="text-[12px] font-bold text-[var(--muted)]">Players (2–10)</span>
                 <input
                   type="number"
                   min={2}
@@ -951,11 +958,11 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   disabled={!isHost}
                   value={snapshot.settings.maxPlayers}
                   onChange={(e) => updateSettings({ maxPlayers: Number(e.target.value) })}
-                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-55"
+                  className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-55"
                 />
               </label>
               <label>
-                <span className="text-[12px] font-semibold text-[#A3ABBA]">Slots (2–10)</span>
+                <span className="text-[12px] font-bold text-[var(--muted)]">Slots (2–10)</span>
                 <input
                   type="number"
                   min={2}
@@ -963,11 +970,11 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   disabled={!isHost}
                   value={snapshot.settings.slotsPerPlayer}
                   onChange={(e) => updateSettings({ slotsPerPlayer: Number(e.target.value) })}
-                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-55"
+                  className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-55"
                 />
               </label>
               <label>
-                <span className="text-[12px] font-semibold text-[#A3ABBA]">Skips (1–10)</span>
+                <span className="text-[12px] font-bold text-[var(--muted)]">Skips (1–10)</span>
                 <input
                   type="number"
                   min={1}
@@ -975,12 +982,12 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   disabled={!isHost}
                   value={snapshot.settings.skipsPerPlayer}
                   onChange={(e) => updateSettings({ skipsPerPlayer: Number(e.target.value) })}
-                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-55"
+                  className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-55"
                 />
               </label>
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-semibold text-[#A3ABBA]">
+                  <span className="text-[12px] font-bold text-[var(--muted)]">
                     Timer {snapshot.settings.timerEnabled ? '(10–60s)' : '(Off)'}
                   </span>
                   <button
@@ -990,10 +997,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     aria-checked={snapshot.settings.timerEnabled}
                     disabled={!isHost}
                     onClick={() => updateSettings({ timerEnabled: !snapshot.settings.timerEnabled })}
-                    className={`rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold transition ${
+                    className={`min-h-[44px] min-w-[56px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
                       snapshot.settings.timerEnabled
-                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
-                        : 'border-white/15 bg-[#0B0D12] text-[#A3ABBA]'
+                        ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                        : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--muted)]'
                     } disabled:cursor-default disabled:opacity-60`}
                   >
                     {snapshot.settings.timerEnabled ? 'On' : 'Off'}
@@ -1007,15 +1014,15 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   disabled={!isHost || !snapshot.settings.timerEnabled}
                   value={snapshot.settings.bidTimerSeconds}
                   onChange={(e) => updateSettings({ bidTimerSeconds: Number(e.target.value) })}
-                  className="mt-1 min-h-[44px] w-full rounded-[8px] border border-white/15 bg-[#0B0D12] px-2.5 text-[14px] tabular-nums text-[#F4F6FA] disabled:opacity-45"
+                  className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-45"
                 />
               </div>
             </div>
 
             <div className="mt-4">
-              <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-[#A3ABBA]">
+              <div className="mb-2 flex items-center justify-between text-[12px] font-bold text-[var(--muted)]">
                 <span>Collection</span>
-                <span className="tabular-nums text-[#F4F6FA]">{snapshot.poolSize} cards</span>
+                <span className="tabular-nums text-[var(--text)]">{snapshot.poolSize} cards</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {ALL_UNIVERSES.map((u) => (
@@ -1032,16 +1039,22 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   type="button"
                   disabled={!isHost}
                   onClick={() => selectCollectionMode('mixed')}
-                  className={`flex min-h-[48px] items-center gap-2 rounded-[8px] border p-1.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D] ${
+                  className={`flex min-h-[48px] items-center gap-2 rounded-[10px] border-2 p-1.5 text-left transition ${
                     activeMode === 'mixed'
-                      ? 'border-[#F4F6FA]/70 bg-white/10'
-                      : 'border-white/10 bg-[#0B0D12] hover:border-white/20'
+                      ? 'border-[var(--border)] bg-[var(--primary)] text-[var(--primary-text)] shadow-[var(--arcade-shadow-sm)]'
+                      : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--text)] hover:bg-[var(--surface)]'
                   } disabled:cursor-default`}
                 >
                   <CoverEmblem />
                   <div className="min-w-0 leading-tight">
-                    <div className="truncate text-[12px] font-semibold text-[#F4F6FA]">Mixed</div>
-                    <div className="text-[12px] text-[#A3ABBA]">Custom set</div>
+                    <div className="truncate text-[12px] font-bold">Mixed</div>
+                    <div
+                      className={`text-[12px] ${
+                        activeMode === 'mixed' ? 'text-[var(--primary-text)]/80' : 'text-[var(--muted)]'
+                      }`}
+                    >
+                      Custom set
+                    </div>
                   </div>
                 </button>
               </div>
@@ -1056,10 +1069,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                         type="button"
                         disabled={!isHost}
                         onClick={() => toggleUniverse(u)}
-                        className={`min-h-[44px] rounded-[8px] border px-3 text-[12px] font-semibold transition ${
+                        className={`min-h-[44px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
                           active
-                            ? 'border-white/40 bg-white/15 text-[#F4F6FA]'
-                            : 'border-white/10 bg-[#0B0D12] text-[#A3ABBA]'
+                            ? 'border-[var(--border)] bg-[var(--primary)] text-[var(--primary-text)]'
+                            : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--muted)]'
                         } disabled:cursor-default`}
                       >
                         {UNIVERSE_META[u].label}
@@ -1070,11 +1083,11 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
               )}
             </div>
 
-            <div className="mt-3 space-y-2.5 rounded-[8px] border border-white/10 bg-[#0B0D12] p-3 text-[12px]">
+            <div className="arcade-panel-deep mt-3 space-y-2.5 rounded-[10px] p-3 text-[12px]">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#A3ABBA]">Budget ($50–$1000)</span>
+                <span className="font-bold text-[var(--muted)]">Budget ($50–$1000)</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-[#FFC53D]">$</span>
+                  <span className="font-bold text-[var(--money)]">$</span>
                   <input
                     type="number"
                     aria-label="Lobby budget per player"
@@ -1092,7 +1105,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                       );
                       updateSettings({ budgetPerPlayer: snapped });
                     }}
-                    className="min-h-[36px] w-24 rounded-[8px] border border-white/15 bg-[#151922] px-2 text-right text-[14px] font-semibold tabular-nums text-[#FFC53D] disabled:opacity-55"
+                    className="min-h-[36px] w-24 rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface)] px-2 text-right text-[14px] font-bold tabular-nums text-[var(--money)] disabled:opacity-55"
                   />
                 </div>
               </div>
@@ -1105,12 +1118,12 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 disabled={!isHost}
                 value={snapshot.settings.budgetPerPlayer}
                 onChange={(e) => updateSettings({ budgetPerPlayer: Number(e.target.value) })}
-                className="h-2 w-full cursor-pointer accent-[#FFC53D] disabled:cursor-default disabled:opacity-55"
+                className="h-2 w-full cursor-pointer accent-[var(--primary)] disabled:cursor-default disabled:opacity-55"
               />
               <div className="flex items-center justify-between pt-1">
-                <span className="font-semibold text-[#A3ABBA]">
+                <span className="font-bold text-[var(--muted)]">
                   Battle Luck:{' '}
-                  <span className="text-[#F4F6FA]">
+                  <span className="text-[var(--text)]">
                     {snapshot.settings.luckEnabled ? 'On (±10%)' : 'Off'}
                   </span>
                 </span>
@@ -1121,15 +1134,15 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                     aria-checked={snapshot.settings.luckEnabled}
                     disabled={!isHost}
                     onClick={() => updateSettings({ luckEnabled: !snapshot.settings.luckEnabled })}
-                    className={`min-h-[36px] min-w-[64px] rounded-[8px] border px-3 text-[12px] font-semibold transition ${
+                    className={`min-h-[44px] min-w-[64px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
                       snapshot.settings.luckEnabled
-                        ? 'border-[#FFC53D]/60 bg-[#FFC53D]/20 text-[#FFC53D]'
-                        : 'border-white/15 bg-[#151922] text-[#A3ABBA]'
+                        ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
                     } disabled:cursor-default disabled:opacity-60`}
                   >
                     {snapshot.settings.luckEnabled ? 'On' : 'Off'}
                   </button>
-                  <span className="tabular-nums text-[#A3ABBA]">{snapshot.utcDate}</span>
+                  <span className="tabular-nums text-[var(--muted)]">{snapshot.utcDate}</span>
                 </div>
               </div>
             </div>

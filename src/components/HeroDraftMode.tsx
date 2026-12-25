@@ -48,30 +48,30 @@ export function HeroDraftMode({ onComplete }: { onComplete: (coins: number) => v
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-5">
+      <div className="arcade-panel flex flex-wrap items-center justify-between gap-4 rounded-[16px] p-5">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-[28px] leading-none text-[#F4F6FA] sm:text-[40px]">
-            <Crown className="h-6 w-6 text-[#FFC53D]" aria-hidden="true" />
+          <h1 className="font-display flex items-center gap-2 text-[28px] leading-none text-[var(--text)] sm:text-[40px]">
+            <Crown className="h-6 w-6 text-[var(--money)]" aria-hidden="true" />
             <span>HERO DRAFT</span>
           </h1>
-          <p className="mt-1 text-[14px] text-[#A3ABBA]">
+          <p className="mt-1 text-[14px] text-[var(--muted)]">
             Pick 1 of 5 random heroes per slot to build a 9-card squad.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-4 py-2 text-center">
-            <div className="text-[12px] font-semibold uppercase tracking-wide text-[#A3ABBA]">
+          <div className="arcade-panel-deep rounded-[12px] px-4 py-2 text-center">
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
               Team Power
             </div>
-            <div className="font-display text-[28px] leading-none text-[#FFC53D] tabular-nums">
+            <div className="font-display text-[28px] leading-none text-[var(--money)] tabular-nums">
               {totalPower}
             </div>
           </div>
           <button
             type="button"
             onClick={restart}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-4 text-[14px] font-semibold text-[#F4F6FA] transition-colors hover:border-white/20"
+            className="arcade-btn-neutral inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] px-4 text-[14px] font-bold transition"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -88,14 +88,14 @@ export function HeroDraftMode({ onComplete }: { onComplete: (coins: number) => v
               key={idx}
               className={`flex min-h-[96px] flex-col items-center justify-center gap-1 rounded-[12px] border p-2 text-center ${
                 h
-                  ? 'border-white/[0.16] bg-[#151922] text-[#F4F6FA]'
-                  : 'border-white/[0.08] bg-[#0B0D12] text-[#A3ABBA]'
+                  ? 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
+                  : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--muted)]'
               }`}
             >
               {h ? (
                 <HeroThumb hero={h} size="md" />
               ) : (
-                <span className="font-display text-[20px] leading-none text-[#A3ABBA] tabular-nums">
+                <span className="font-display text-[20px] leading-none text-[var(--muted)] tabular-nums">
                   {idx + 1}
                 </span>
               )}
@@ -103,7 +103,7 @@ export function HeroDraftMode({ onComplete }: { onComplete: (coins: number) => v
                 {h ? h.name : 'Empty'}
               </span>
               {h && (
-                <span className="text-[12px] font-semibold text-[#FFC53D] tabular-nums">
+                <span className="text-[12px] font-semibold text-[var(--money)] tabular-nums">
                   {heroPowerRating(h)}
                 </span>
               )}
@@ -115,7 +115,7 @@ export function HeroDraftMode({ onComplete }: { onComplete: (coins: number) => v
       {/* Choices or finished */}
       {team.length < TEAM_SIZE ? (
         <div className="mt-6">
-          <h2 className="font-display text-[20px] leading-none text-[#F4F6FA] sm:text-[28px]">
+          <h2 className="font-display text-[20px] leading-none text-[var(--text)] sm:text-[28px]">
             SLOT {team.length + 1} OF {TEAM_SIZE} — PICK ONE HERO
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5">
@@ -125,18 +125,18 @@ export function HeroDraftMode({ onComplete }: { onComplete: (coins: number) => v
           </div>
         </div>
       ) : (
-        <div className="mt-6 rounded-[16px] border border-white/[0.08] bg-[#151922] p-6 text-center">
-          <h2 className="font-display text-[40px] leading-none text-[#FFC53D]">
+        <div className="arcade-panel mt-6 rounded-[16px] p-6 text-center">
+          <h2 className="font-display text-[40px] leading-none text-[var(--money)]">
             DRAFT COMPLETE
           </h2>
-          <p className="mt-2 text-[14px] text-[#A3ABBA] tabular-nums">
-            Total Squad Power: <strong className="text-[#F4F6FA]">{totalPower}</strong> · Average
-            Rating: <strong className="text-[#F4F6FA]">{avgPower}</strong>
+          <p className="mt-2 text-[14px] text-[var(--muted)] tabular-nums">
+            Total Squad Power: <strong className="text-[var(--text)]">{totalPower}</strong> · Average
+            Rating: <strong className="text-[var(--text)]">{avgPower}</strong>
           </p>
           <button
             type="button"
             onClick={restart}
-            className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#D62F35] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+            className="arcade-btn-primary mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[12px] px-6 text-[16px] font-bold transition"
           >
             Draft another squad
           </button>

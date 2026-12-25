@@ -126,8 +126,14 @@ export const sfx = {
     playTone({ freq: 440, endFreq: 660, duration: 0.18, type: 'triangle', gain: 0.08, delay: 0.06, prefs });
   },
   bid(prefs: GamePreferences) {
-    playTone({ freq: 520, endFreq: 780, duration: 0.12, type: 'triangle', gain: 0.18, prefs });
-    triggerHaptic(18, prefs);
+    playTone({
+      freq: 620,
+      endFreq: 420,
+      duration: 0.045,
+      type: 'sine',
+      gain: 0.07,
+      prefs,
+    });
   },
   outbid(prefs: GamePreferences) {
     playTone({ freq: 340, endFreq: 210, duration: 0.18, type: 'sawtooth', gain: 0.1, prefs });
@@ -146,10 +152,8 @@ export const sfx = {
     if (urgent) triggerHaptic(12, prefs);
   },
   sold(prefs: GamePreferences) {
-    playTone({ freq: 180, endFreq: 72, duration: 0.18, type: 'square', gain: 0.16, prefs });
-    playTone({ freq: 523.25, duration: 0.2, type: 'triangle', gain: 0.14, delay: 0.08, prefs });
-    playTone({ freq: 659.25, duration: 0.28, type: 'triangle', gain: 0.15, delay: 0.15, prefs });
-    triggerHaptic([35, 30, 55], prefs);
+    playTone({ freq: 523.25, duration: 0.22, type: 'sine', gain: 0.08, prefs });
+    playTone({ freq: 659.25, duration: 0.28, type: 'sine', gain: 0.08, delay: 0.08, prefs });
   },
   win(prefs: GamePreferences) {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {

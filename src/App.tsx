@@ -29,6 +29,7 @@ import {
   ROUTE_TITLES,
 } from './utils/router';
 import { hasActiveMpSession } from './utils/mpSession';
+import { ThemeToggleButton, useTheme } from './utils/theme';
 
 const STORAGE_KEY = 'hero-drafts-state-v1';
 
@@ -77,6 +78,7 @@ export default function App() {
   const [nameInput, setNameInput] = useState('');
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [mpSessionActive, setMpSessionActive] = useState<boolean>(hasActiveMpSession);
+  const { mode: themeMode, resolved: resolvedTheme, cycleMode: cycleTheme } = useTheme();
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -121,6 +123,16 @@ export default function App() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [openMenu]);
+
+  // Close auth dialog on Escape
+  useEffect(() => {
+    if (!authModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAuthModal(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [authModal]);
 
   // Sync browser Back / Forward buttons and document title
   useEffect(() => {
@@ -200,36 +212,38 @@ export default function App() {
   const hideGlobalNav = route === 'multiplayer' && mpSessionActive;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0B0D12] text-[#F4F6FA]">
-      {/* Global Navigation (Liquid Glass) — hidden during active multiplayer room */}
+    <div className="arcade-arena relative min-h-screen overflow-x-hidden">
+      <div aria-hidden="true" className="arcade-pattern-layer pointer-events-none fixed inset-0 z-0" />
+      {/* Global Navigation — hidden during active multiplayer room */}
       {!hideGlobalNav && (
         <header
           ref={navRef}
-          className="glass-nav sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0D12]/80 backdrop-blur-xl"
+          className="sticky top-0 z-40 border-b-[3px] border-[var(--border)] bg-[var(--surface)]"
         >
           <div className="mx-auto max-w-6xl px-3 sm:px-4">
-            {/* Desktop: single row. Mobile: compact brand row + 4 equal buttons (zero clipping at 390px) */}
+            {/* Desktop: single row. Mobile: compact brand row + 4 equal buttons */}
             <div className="flex flex-col sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              {/* Brand + Coins (top strip on mobile, split left/right on desktop) */}
+              {/* Brand + Theme + Sign in */}
               <div className="flex h-12 items-center justify-between gap-2 sm:h-auto sm:contents">
                 <button
                   type="button"
                   onClick={() => navigate('home')}
-                  className="font-display inline-flex min-h-[44px] shrink-0 items-center text-[24px] leading-none tracking-wide text-[#F4F6FA] sm:order-1 sm:text-[28px]"
+                  className="font-display inline-flex min-h-[44px] shrink-0 items-center text-[24px] leading-none tracking-wide text-[var(--text)] sm:order-1 sm:text-[28px]"
                 >
-                  GET&nbsp;<span className="text-[#D62F35]">HEROS</span>
+                  GET&nbsp;<span className="text-[var(--bid)]">HEROS</span>
                 </button>
 
                 <div className="flex shrink-0 items-center gap-2 sm:order-3">
+                  <ThemeToggleButton mode={themeMode} resolved={resolvedTheme} onCycle={cycleTheme} />
                   <button
                     type="button"
                     onClick={() => {
                       setOpenMenu(null);
                       setAuthModal('register');
                     }}
-                    className="hidden min-h-[44px] items-center gap-1.5 rounded-[12px] border border-white/[0.08] bg-[#151922] px-3 text-[14px] font-semibold text-[#F4F6FA] transition-colors hover:border-white/20 sm:inline-flex"
+                    className="arcade-chip hidden min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 text-[14px] font-bold text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)] sm:inline-flex"
                   >
-                    <User className="h-4 w-4 text-[#A3ABBA]" aria-hidden="true" />
+                    <User className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
                     <span>{state.playerName ?? 'Sign in'}</span>
                   </button>
                 </div>
@@ -245,10 +259,10 @@ export default function App() {
                   onClick={() => setOpenMenu((m) => (m === 'play' ? null : 'play'))}
                   aria-expanded={openMenu === 'play'}
                   aria-haspopup="menu"
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border px-2 text-[14px] font-semibold whitespace-nowrap transition-colors sm:px-4 ${
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[10px] border-2 px-2 text-[14px] font-bold whitespace-nowrap transition sm:px-4 ${
                     openMenu === 'play' || isPlayRoute
-                      ? 'border-[#D62F35] bg-[#D62F35] text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+                      ? 'arcade-btn-primary'
+                      : 'arcade-chip hover:bg-[var(--surface-deep)]'
                   }`}
                 >
                   <span>Play</span>
@@ -263,10 +277,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('collection')}
-                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[12px] border px-1.5 text-[14px] font-semibold whitespace-nowrap transition-colors sm:px-4 ${
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[10px] border-2 px-1.5 text-[14px] font-bold whitespace-nowrap transition sm:px-4 ${
                     route === 'collection'
-                      ? 'border-[#D62F35] bg-[#D62F35] text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+                      ? 'arcade-btn-primary'
+                      : 'arcade-chip hover:bg-[var(--surface-deep)]'
                   }`}
                 >
                   Collection
@@ -275,10 +289,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('packs')}
-                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[12px] border px-2 text-[14px] font-semibold whitespace-nowrap transition-colors sm:px-4 ${
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[10px] border-2 px-2 text-[14px] font-bold whitespace-nowrap transition sm:px-4 ${
                     route === 'packs'
-                      ? 'border-[#D62F35] bg-[#D62F35] text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+                      ? 'arcade-btn-primary'
+                      : 'arcade-chip hover:bg-[var(--surface-deep)]'
                   }`}
                 >
                   Packs
@@ -289,10 +303,10 @@ export default function App() {
                   onClick={() => setOpenMenu((m) => (m === 'more' ? null : 'more'))}
                   aria-expanded={openMenu === 'more'}
                   aria-haspopup="menu"
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border px-2 text-[14px] font-semibold whitespace-nowrap transition-colors sm:px-4 ${
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[10px] border-2 px-2 text-[14px] font-bold whitespace-nowrap transition sm:px-4 ${
                     openMenu === 'more' || isMoreRoute
-                      ? 'border-white/25 bg-[#1E2431] text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+                      ? 'arcade-btn-primary'
+                      : 'arcade-chip hover:bg-[var(--surface-deep)]'
                   }`}
                 >
                   <span>More</span>
@@ -304,11 +318,11 @@ export default function App() {
                   />
                 </button>
 
-                {/* Play Dropdown (.glass-dialog) */}
+                {/* Play Dropdown */}
                 {openMenu === 'play' && (
                   <div
                     role="menu"
-                    className="glass-dialog absolute top-[calc(100%+4px)] left-0 z-50 w-full min-w-[260px] rounded-[16px] border border-white/[0.08] bg-[#151922]/95 p-2 shadow-2xl backdrop-blur-xl sm:w-72"
+                    className="arcade-panel absolute top-[calc(100%+4px)] left-0 z-50 w-full min-w-[260px] rounded-[16px] p-2 sm:w-72"
                   >
                     {playItems.map((item) => {
                       const Icon = item.icon;
@@ -319,23 +333,27 @@ export default function App() {
                           role="menuitem"
                           type="button"
                           onClick={() => navigate(item.id)}
-                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left transition-colors ${
+                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left transition ${
                             active
-                              ? 'bg-[#D62F35]/20 text-[#F4F6FA]'
-                              : 'text-[#F4F6FA] hover:bg-white/[0.06]'
+                              ? 'bg-[var(--primary)] text-[var(--primary-text)]'
+                              : 'text-[var(--text)] hover:bg-[var(--surface-deep)]'
                           }`}
                         >
                           <Icon
                             className={`h-4 w-4 shrink-0 ${
-                              active ? 'text-[#D62F35]' : 'text-[#A3ABBA]'
+                              active ? 'text-[var(--primary-text)]' : 'text-[var(--muted)]'
                             }`}
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <div className="text-[14px] font-semibold leading-tight">
+                            <div className="text-[14px] font-bold leading-tight">
                               {item.label}
                             </div>
-                            <div className="text-[12px] text-[#A3ABBA] leading-tight">
+                            <div
+                              className={`text-[12px] leading-tight ${
+                                active ? 'text-[var(--primary-text)]/80' : 'text-[var(--muted)]'
+                              }`}
+                            >
                               {item.desc}
                             </div>
                           </div>
@@ -345,11 +363,11 @@ export default function App() {
                   </div>
                 )}
 
-                {/* More Dropdown (.glass-dialog) */}
+                {/* More Dropdown */}
                 {openMenu === 'more' && (
                   <div
                     role="menu"
-                    className="glass-dialog absolute top-[calc(100%+4px)] right-0 z-50 w-full min-w-[220px] rounded-[16px] border border-white/[0.08] bg-[#151922]/95 p-2 shadow-2xl backdrop-blur-xl sm:w-60"
+                    className="arcade-panel absolute top-[calc(100%+4px)] right-0 z-50 w-full min-w-[220px] rounded-[16px] p-2 sm:w-60"
                   >
                     {moreItems.map((item) => {
                       const Icon = item.icon;
@@ -360,18 +378,23 @@ export default function App() {
                           role="menuitem"
                           type="button"
                           onClick={() => navigate(item.id)}
-                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left text-[14px] font-semibold transition-colors ${
+                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] font-bold transition ${
                             active
-                              ? 'bg-white/[0.10] text-[#F4F6FA]'
-                              : 'text-[#F4F6FA] hover:bg-white/[0.06]'
+                              ? 'bg-[var(--primary)] text-[var(--primary-text)]'
+                              : 'text-[var(--text)] hover:bg-[var(--surface-deep)]'
                           }`}
                         >
-                          <Icon className="h-4 w-4 shrink-0 text-[#A3ABBA]" aria-hidden="true" />
+                          <Icon
+                            className={`h-4 w-4 shrink-0 ${
+                              active ? 'text-[var(--primary-text)]' : 'text-[var(--muted)]'
+                            }`}
+                            aria-hidden="true"
+                          />
                           <span>{item.label}</span>
                         </button>
                       );
                     })}
-                    <div className="my-1 border-t border-white/[0.08] sm:hidden" />
+                    <div className="my-1 border-t-2 border-[var(--border)] sm:hidden" />
                     <button
                       role="menuitem"
                       type="button"
@@ -379,9 +402,9 @@ export default function App() {
                         setOpenMenu(null);
                         setAuthModal('register');
                       }}
-                      className="flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left text-[14px] font-semibold text-[#F4F6FA] hover:bg-white/[0.06] sm:hidden"
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] font-bold text-[var(--text)] hover:bg-[var(--surface-deep)] sm:hidden"
                     >
-                      <User className="h-4 w-4 shrink-0 text-[#A3ABBA]" aria-hidden="true" />
+                      <User className="h-4 w-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
                       <span>{state.playerName ? `Player: ${state.playerName}` : 'Sign in'}</span>
                     </button>
                   </div>
@@ -393,7 +416,7 @@ export default function App() {
       )}
 
       {/* Active Route */}
-      <main>
+      <main className="relative z-10">
         {route === 'home' && (
           <LandingPage
             onNavigate={navigate}
@@ -437,17 +460,17 @@ export default function App() {
 
         {route === 'how-to-play' && (
           <div className="mx-auto max-w-3xl px-4 py-8">
-            <div className="space-y-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-6">
-              <h1 className="font-display text-[40px] leading-none text-[#F4F6FA]">
+            <div className="arcade-panel space-y-4 rounded-[16px] p-6">
+              <h1 className="font-display text-[40px] leading-none text-[var(--text)]">
                 HOW TO PLAY
               </h1>
-              <p className="text-[16px] text-[#A3ABBA]">
+              <p className="text-[16px] text-[var(--muted)]">
                 Every player starts with{' '}
-                <strong className="text-[#FFC53D] tabular-nums">$20</strong> and{' '}
-                <strong className="text-[#F4F6FA]">empty squad slots</strong>. Heroes from up to 9
-                collections appear one by one on the auction block.
+                <strong className="text-[var(--money)] tabular-nums">$100</strong> and{' '}
+                <strong className="text-[var(--text)]">empty squad slots</strong>. Heroes from up to{' '}
+                {ALL_UNIVERSES.length} collections appear one by one on the auction block.
               </p>
-              <ul className="list-disc space-y-2 pl-5 text-[14px] text-[#F4F6FA]">
+              <ul className="list-disc space-y-2 pl-5 text-[14px] text-[var(--text)]">
                 <li>
                   Bid higher than the current price to take the lead, or skip to save your budget
                   for the next hero.
@@ -468,7 +491,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('multiplayer')}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#D62F35] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+                className="arcade-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-[12px] px-6 text-[16px] font-bold transition"
               >
                 Create or Join Room
               </button>
@@ -478,26 +501,26 @@ export default function App() {
 
         {route === 'about' && (
           <div className="mx-auto max-w-3xl px-4 py-8">
-            <div className="space-y-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-6">
-              <h1 className="font-display text-[40px] leading-none text-[#F4F6FA]">ABOUT</h1>
-              <p className="text-[16px] text-[#A3ABBA]">
+            <div className="arcade-panel space-y-4 rounded-[16px] p-6">
+              <h1 className="font-display text-[40px] leading-none text-[var(--text)]">ABOUT</h1>
+              <p className="text-[16px] text-[var(--muted)]">
                 Get Heros features real-time Socket.IO multiplayer rooms (2–10 players) across
-                <strong className="text-[#F4F6FA]"> {HEROES.length} cards in {ALL_UNIVERSES.length} collections</strong>. Packs,
+                <strong className="text-[var(--text)]"> {HEROES.length} cards in {ALL_UNIVERSES.length} collections</strong>. Packs,
                 Collection, Hero Draft, Duel 1v1, and Heroedle share the same roster.
               </p>
-              <div className="rounded-[12px] border border-white/[0.08] bg-[#0B0D12] p-4 text-[14px] text-[#A3ABBA]">
-                <h2 className="font-display text-[20px] text-[#F4F6FA]">Artwork Sources</h2>
+              <div className="arcade-panel-deep rounded-[12px] p-4 text-[14px] text-[var(--muted)]">
+                <h2 className="font-display text-[20px] text-[var(--text)]">Artwork Sources</h2>
                 <ul className="mt-2 list-disc space-y-1 pl-5">
                   <li>
-                    <strong className="text-[#F4F6FA]">Pokémon:</strong> Remote HTTPS official
+                    <strong className="text-[var(--text)]">Pokémon:</strong> Remote HTTPS official
                     artwork URLs from PokéAPI (<code>pokeapi.co</code>).
                   </li>
                   <li>
-                    <strong className="text-[#F4F6FA]">Dragon Ball &amp; Naruto:</strong> Remote HTTPS
+                    <strong className="text-[var(--text)]">Dragon Ball &amp; Naruto:</strong> Remote HTTPS
                     portrait URLs from AniList GraphQL API (<code>anilist.co</code>).
                   </li>
                   <li>
-                    <strong className="text-[#F4F6FA]">Missing / Local Assets:</strong> Optional
+                    <strong className="text-[var(--text)]">Missing / Local Assets:</strong> Optional
                     local WebPs in <code>public/heroes/</code> take priority; otherwise an original
                     geometric SVG card-back placeholder is shown. Core pack heroes:{' '}
                     {CORE_HEROES.map((h) => h.name).join(', ')}.
@@ -507,7 +530,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('credits')}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-5 text-[14px] font-semibold text-[#F4F6FA] hover:border-white/20"
+                className="arcade-btn-neutral inline-flex min-h-[44px] items-center justify-center rounded-[12px] px-5 text-[14px] font-bold"
               >
                 View Image Credits
               </button>
@@ -517,9 +540,9 @@ export default function App() {
 
         {route === 'privacy' && (
           <div className="mx-auto max-w-3xl px-4 py-8">
-            <div className="space-y-3 rounded-[16px] border border-white/[0.08] bg-[#151922] p-6">
-              <h1 className="font-display text-[40px] leading-none text-[#F4F6FA]">PRIVACY</h1>
-              <p className="text-[16px] text-[#A3ABBA]">
+            <div className="arcade-panel space-y-3 rounded-[16px] p-6">
+              <h1 className="font-display text-[40px] leading-none text-[var(--text)]">PRIVACY</h1>
+              <p className="text-[16px] text-[var(--muted)]">
                 This local build collects no analytics, uses no tracking cookies, and never sends
                 personal data off your device. Your nickname, coin balance, and card collection live
                 exclusively in your browser&apos;s local storage.
@@ -529,45 +552,52 @@ export default function App() {
         )}
       </main>
 
-      {/* Sign In / Create Hero Dialog (.glass-dialog) */}
+      {/* Sign In / Create Hero Dialog */}
       {authModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="auth-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAuthModal(null);
+          }}
         >
-          <div className="glass-dialog relative w-full max-w-md rounded-[16px] border border-white/[0.08] bg-[#151922]/95 p-6 backdrop-blur-xl">
+          <div className="arcade-panel relative w-full max-w-md rounded-[16px] p-6">
             <button
               type="button"
               onClick={() => setAuthModal(null)}
               aria-label="Close"
-              className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-white/[0.08] bg-[#0B0D12] text-[#F4F6FA] hover:border-white/20"
+              className="arcade-chip absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--text)] hover:bg-[var(--surface-deep)]"
             >
               <X className="h-5 w-5" />
             </button>
             <h2
               id="auth-dialog-title"
-              className="font-display text-[28px] leading-none text-[#F4F6FA]"
+              className="font-display text-[28px] leading-none text-[var(--text)]"
             >
               {authModal === 'register' ? 'SET YOUR NICKNAME' : 'SIGN IN'}
             </h2>
-            <p className="mt-2 text-[14px] text-[#A3ABBA]">
+            <p className="mt-2 text-[14px] text-[var(--muted)]">
               Pick a nickname — no email, no password, no ads. Saved locally in your browser.
             </p>
             <form onSubmit={submitAuth} className="mt-4 space-y-3">
+              <label htmlFor="auth-nickname" className="sr-only">
+                Nickname
+              </label>
               <input
+                id="auth-nickname"
                 type="text"
                 autoFocus
                 maxLength={18}
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 placeholder="e.g. Nova, Stark, JediAce"
-                className="min-h-[44px] w-full rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-4 text-[14px] font-medium text-[#F4F6FA] placeholder-[#A3ABBA]/60 outline-none focus:border-[#FFC53D]"
+                className="arcade-input min-h-[44px] w-full rounded-[12px] px-4 text-[14px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               />
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[12px] bg-[#D62F35] px-5 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+                className="arcade-btn-primary inline-flex min-h-[44px] w-full items-center justify-center rounded-[12px] px-5 text-[16px] font-bold transition"
               >
                 {authModal === 'register' ? 'Save & Play Solo' : 'Continue'}
               </button>

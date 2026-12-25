@@ -58,19 +58,19 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:py-12">
       {/* Compact Hero */}
-      <section className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-6 sm:p-10">
+      <section className="arcade-panel rounded-[16px] p-6 sm:p-10">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-[8px] border border-white/[0.08] bg-[#0B0D12] px-3 py-1.5 text-[12px] font-semibold tracking-wide text-[#A3ABBA] uppercase tabular-nums">
+          <div className="arcade-chip inline-flex items-center gap-2 rounded-[8px] px-3 py-1.5 text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase tabular-nums">
             {HEROES.length} cards across {ALL_UNIVERSES.length} collections
           </div>
 
-          <h1 className="font-display mt-4 text-[40px] leading-[1.02] tracking-wide text-[#F4F6FA] sm:text-[64px]">
-            BID. BUILD. <span className="text-[#FFC53D]">BATTLE.</span>
+          <h1 className="font-display mt-4 text-[40px] leading-[1.02] tracking-wide text-[var(--text)] sm:text-[64px]">
+            BID. BUILD. <span className="text-[var(--money)]">BATTLE.</span>
           </h1>
 
-          <p className="mt-3 text-[16px] leading-relaxed text-[#A3ABBA]">
+          <p className="mt-3 text-[16px] leading-relaxed text-[var(--muted)]">
             Real-time multiplayer auction drafts for 2 to 10 players. Manage your{' '}
-            <span className="font-semibold text-[#FFC53D] tabular-nums">$20</span> budget, outbid
+            <span className="font-bold text-[var(--money)] tabular-nums">$100</span> budget, outbid
             your friends before the timer hits zero, and pit your squad against theirs.
           </p>
 
@@ -78,7 +78,7 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
             <button
               type="button"
               onClick={() => onNavigate('multiplayer')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#D62F35] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+              className="arcade-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] px-6 text-[16px] font-bold transition"
             >
               <Users className="h-5 w-5" aria-hidden="true" />
               <span>Create room</span>
@@ -87,14 +87,14 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
             <button
               type="button"
               onClick={() => onNavigate('multiplayer')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:border-white/20"
+              className="arcade-btn-neutral inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] px-6 text-[16px] font-bold transition"
             >
-              <KeyRound className="h-5 w-5 text-[#A3ABBA]" aria-hidden="true" />
+              <KeyRound className="h-5 w-5" aria-hidden="true" />
               <span>Join with code</span>
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#A3ABBA]">
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-semibold text-[var(--muted)]">
             <span className="tabular-nums">2–10 live players</span>
             <span className="tabular-nums">{HEROES.length} cards</span>
             <span>{ALL_UNIVERSES.length} collections</span>
@@ -108,16 +108,16 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
         <div className="flex items-center justify-between gap-3">
           <h2
             id="modes-heading"
-            className="font-display text-[28px] leading-none tracking-wide text-[#F4F6FA]"
+            className="font-display text-[28px] leading-none tracking-wide text-[var(--text)]"
           >
             MORE WAYS TO PLAY
           </h2>
           <button
             type="button"
             onClick={() => onNavigate('heroedle')}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-white/[0.08] bg-[#151922] px-4 text-[14px] font-semibold text-[#F4F6FA] transition-colors hover:border-white/20"
+            className="arcade-chip inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-[14px] font-bold text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
           >
-            <HelpCircle className="h-4 w-4 text-[#A3ABBA]" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
             <span>Heroedle</span>
           </button>
         </div>
@@ -129,23 +129,17 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
               <button
                 key={card.route}
                 type="button"
-                onClick={() => {
-                  if (card.route === 'auction' && !playerName) {
-                    onNavigate('auction');
-                    return;
-                  }
-                  onNavigate(card.route);
-                }}
-                className="group flex min-h-[88px] items-center gap-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-5 text-left transition-colors hover:border-white/20"
+                onClick={() => onNavigate(card.route)}
+                className="arcade-panel group flex min-h-[88px] items-center gap-4 rounded-[16px] p-5 text-left transition hover:bg-[var(--surface-deep)]"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-white/[0.08] bg-[#0B0D12] text-[#F4F6FA]">
+                <div className="arcade-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] text-[var(--blue)]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-display text-[20px] leading-tight tracking-wide text-[#F4F6FA]">
+                  <div className="font-display text-[20px] leading-tight tracking-wide text-[var(--text)]">
                     {card.title}
                   </div>
-                  <div className="mt-0.5 text-[14px] text-[#A3ABBA]">{card.subtitle}</div>
+                  <div className="mt-0.5 text-[14px] text-[var(--muted)]">{card.subtitle}</div>
                 </div>
               </button>
             );
@@ -154,7 +148,7 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
       </section>
 
       {/* Compact Footer */}
-      <footer className="border-t border-white/[0.08] pt-6">
+      <footer className="border-t-2 border-[var(--border)] pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-1">
             {(
@@ -170,7 +164,7 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
                 key={route}
                 type="button"
                 onClick={() => onNavigate(route)}
-                className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-medium text-[#A3ABBA] transition-colors hover:bg-[#151922] hover:text-[#F4F6FA]"
+                className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-bold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--text)]"
               >
                 {label}
               </button>
@@ -180,13 +174,13 @@ export function LandingPage({ onNavigate, onOpenAuth, playerName }: LandingPageP
           <button
             type="button"
             onClick={() => onOpenAuth('signin')}
-            className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-medium text-[#A3ABBA] transition-colors hover:bg-[#151922] hover:text-[#F4F6FA]"
+            className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-bold text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--text)]"
           >
             {playerName ? `Nickname: ${playerName}` : 'Set nickname'}
           </button>
         </div>
 
-        <p className="mt-2 px-3 text-[12px] text-[#A3ABBA]">
+        <p className="mt-2 px-3 text-[12px] text-[var(--muted)]">
           Unofficial fan project. Not affiliated with or endorsed by Marvel, Disney, Lucasfilm,
           Skybound, Nintendo, Shueisha, or Cartoon Network.
         </p>

@@ -16,13 +16,11 @@ export function CircularTimer({ remainingMs, durationMs, size = 80 }: CircularTi
   const offset = circumference * (1 - progress);
 
   const urgent = seconds <= 5;
-  const ringColor = urgent ? '#D62F35' : '#F4F6FA';
+  const ringColor = urgent ? 'var(--urgent)' : 'var(--blue)';
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center ${
-        urgent ? 'animate-leader-pulse' : ''
-      }`}
+      className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
       aria-label={`${seconds} seconds remaining${urgent ? ' (final countdown)' : ''}`}
       role="timer"
@@ -32,8 +30,8 @@ export function CircularTimer({ remainingMs, durationMs, size = 80 }: CircularTi
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          fill="#0B0D12"
-          stroke="rgba(255,255,255,0.08)"
+          fill="var(--surface-deep)"
+          stroke="var(--surface)"
           strokeWidth={stroke}
         />
         <circle
@@ -46,19 +44,19 @@ export function CircularTimer({ remainingMs, durationMs, size = 80 }: CircularTi
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 180ms linear, stroke 180ms ease' }}
+          className="circular-timer-ring"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <span
           className={`font-display tabular-nums leading-none ${
             size < 72 ? 'text-[28px]' : 'text-[40px]'
-          } ${urgent ? 'text-[#D62F35]' : 'text-[#F4F6FA]'}`}
+          } ${urgent ? 'text-[var(--urgent)]' : 'text-[var(--text)]'}`}
         >
           {String(seconds).padStart(2, '0')}
         </span>
         {size >= 72 && (
-          <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#A3ABBA]">
+          <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             sec
           </span>
         )}

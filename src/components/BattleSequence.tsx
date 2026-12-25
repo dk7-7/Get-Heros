@@ -80,17 +80,17 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
     onFinish();
   };
 
-  // Reduced motion -> skip straight to results with simple fade
+  // Reduced motion or low-effects mode -> skip straight to results with simple fade
   useEffect(() => {
-    if (
+    const reducedMotion =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || prefs.lowEffects) {
       const id = window.setTimeout(stopAllAndFinish, 180);
       timersRef.current.push(id);
       return () => window.clearTimeout(id);
     }
-  }, []);
+  }, [prefs.lowEffects]);
 
   // Esc key skips to results immediately
   useEffect(() => {
@@ -180,17 +180,17 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
     : `${(currentMatch.winnerName ?? 'WINNER').toUpperCase()} WINS!`;
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-68px)] items-center justify-center overflow-hidden bg-[#0B0D12] px-4 py-6 text-[#F4F6FA]">
-      {/* Skip to results — always visible from frame 1 */}
-      <div className="fixed right-4 top-20 z-50">
+    <div className="relative flex min-h-[calc(100dvh-68px)] flex-col items-center justify-center gap-3 overflow-hidden px-4 py-6 text-[var(--text)]">
+      {/* Skip to results — always visible above the card in normal flow */}
+      <div className="flex w-full max-w-2xl justify-end">
         <button
           type="button"
           onClick={stopAllAndFinish}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-white/15 bg-[#151922]/90 px-4 text-[14px] font-semibold text-[#F4F6FA] backdrop-blur-md transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC53D]"
+          className="arcade-chip inline-flex min-h-[44px] items-center gap-2 rounded-[12px] px-4 text-[14px] font-bold text-[var(--text)] transition hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
         >
-          <FastForward className="h-4 w-4 text-[#FFC53D]" />
+          <FastForward className="h-4 w-4 text-[var(--money)]" />
           <span>Skip to results</span>
-          <span className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[12px] text-[#A3ABBA] sm:inline">
+          <span className="hidden rounded border border-[var(--border)] px-1.5 py-0.5 text-[12px] text-[var(--muted)] sm:inline">
             Esc
           </span>
         </button>
@@ -199,25 +199,25 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
       {/* One centred battle card */}
       <section
         aria-label="Final Battle"
-        className="relative w-full max-w-2xl rounded-[16px] border border-white/12 bg-[#151922] p-5 shadow-2xl sm:p-6"
+        className="arcade-panel relative w-full max-w-2xl rounded-[16px] p-5 sm:p-6"
       >
         {/* Header: Title, match number, Luck on / No luck */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
-            <Swords className="h-5 w-5 text-[#D62F35]" />
-            <h1 className="font-display text-[28px] leading-none tracking-wide text-[#F4F6FA]">
+            <Swords className="h-5 w-5 text-[var(--bid)]" />
+            <h1 className="font-display text-[28px] leading-none tracking-wide text-[var(--text)]">
               Final Battle
             </h1>
           </div>
-          <div className="flex items-center gap-2 text-[12px] font-semibold">
-            <span className="rounded-[8px] border border-white/10 bg-[#0B0D12] px-2.5 py-1 tabular-nums text-[#A3ABBA]">
+          <div className="flex items-center gap-2 text-[12px] font-bold">
+            <span className="arcade-chip rounded-[8px] px-2.5 py-1 tabular-nums text-[var(--muted)]">
               Match {matchIdx + 1} of {featured.length}
             </span>
             <span
-              className={`inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1 ${
+              className={`inline-flex items-center gap-1 rounded-[8px] border-2 px-2.5 py-1 ${
                 results.luckEnabled
-                  ? 'border-[#FFC53D]/40 bg-[#FFC53D]/10 text-[#FFC53D]'
-                  : 'border-white/10 bg-[#0B0D12] text-[#A3ABBA]'
+                  ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                  : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--muted)]'
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -226,15 +226,17 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
           </div>
         </div>
 
-        {/* Players + thumbnails + VS + live score in each player's colour */}
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-[12px] border border-white/10 bg-[#0B0D12] p-3.5">
+        {/* Players + thumbnails + VS + live score */}
+        <div className="arcade-panel-deep mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-[12px] p-3.5">
           {/* Player A */}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className="font-display truncate text-[20px] leading-none sm:text-[24px]"
-                style={{ color: currentMatch.playerAColor }}
-              >
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 rounded-full border-2 border-[var(--border)]"
+                style={{ backgroundColor: currentMatch.playerAColor }}
+              />
+              <span className="font-display truncate text-[20px] leading-none text-[var(--text)] sm:text-[24px]">
                 {currentMatch.playerAName}
               </span>
             </div>
@@ -247,25 +249,27 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
 
           {/* Live Score & VS */}
           <div className="flex flex-col items-center px-2 text-center">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#A3ABBA]">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
               VS
             </span>
-            <div className="font-display mt-1 flex items-center gap-2 text-[40px] leading-none tabular-nums">
-              <span style={{ color: currentMatch.playerAColor }}>{livePointsA}</span>
-              <span className="text-[20px] text-[#A3ABBA]">–</span>
-              <span style={{ color: currentMatch.playerBColor }}>{livePointsB}</span>
+            <div className="font-display mt-1 flex items-center gap-2 text-[40px] leading-none tabular-nums text-[var(--text)]">
+              <span>{livePointsA}</span>
+              <span className="text-[20px] text-[var(--muted)]">–</span>
+              <span>{livePointsB}</span>
             </div>
           </div>
 
           {/* Player B */}
           <div className="min-w-0 text-right">
             <div className="flex items-center justify-end gap-2">
-              <span
-                className="font-display truncate text-[20px] leading-none sm:text-[24px]"
-                style={{ color: currentMatch.playerBColor }}
-              >
+              <span className="font-display truncate text-[20px] leading-none text-[var(--text)] sm:text-[24px]">
                 {currentMatch.playerBName}
               </span>
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 rounded-full border-2 border-[var(--border)]"
+                style={{ backgroundColor: currentMatch.playerBColor }}
+              />
             </div>
             <div className="mt-2 flex flex-wrap justify-end gap-1">
               {(standingB?.squad ?? []).slice(0, 5).map((slot) => (
@@ -286,22 +290,18 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
             return (
               <div
                 key={row.stat}
-                className={`grid grid-cols-[minmax(0,1fr)_84px_minmax(0,1fr)] items-center rounded-[10px] border px-3 py-2.5 transition-all duration-200 ${
+                className={`grid grid-cols-[minmax(0,1fr)_84px_minmax(0,1fr)] items-center rounded-[10px] border-2 px-3 py-2.5 transition-all duration-200 ${
                   isCurrent
-                    ? 'border-[#FFC53D]/60 bg-white/[0.06] ring-1 ring-[#FFC53D]/30'
+                    ? 'border-[var(--border)] bg-[var(--primary)]/25 ring-2 ring-[var(--money)]'
                     : revealed
-                    ? 'border-white/10 bg-[#0B0D12]'
-                    : 'border-white/5 bg-[#0B0D12]/40 opacity-40'
+                    ? 'border-[var(--border)] bg-[var(--surface-deep)]'
+                    : 'border-[var(--border)] bg-[var(--surface-deep)]/50 opacity-45'
                 }`}
               >
                 {/* Left Total */}
                 <div
                   className={`font-display text-[20px] leading-none tabular-nums transition-opacity ${
-                    !revealed
-                      ? 'text-[#A3ABBA]'
-                      : aLost
-                      ? 'text-[#A3ABBA]/55'
-                      : 'text-[#F4F6FA]'
+                    !revealed || aLost ? 'text-[var(--muted)]' : 'text-[var(--text)]'
                   }`}
                 >
                   {revealed ? (
@@ -309,8 +309,8 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
                       <span>{row.finalA}</span>
                       {results.luckEnabled && (
                         <span
-                          className={`font-sans text-[12px] font-semibold ${
-                            row.luckDeltaA >= 0 ? 'text-[#22c55e]' : 'text-[#ef4444]'
+                          className={`font-sans text-[12px] font-bold ${
+                            row.luckDeltaA >= 0 ? 'text-[var(--lead)]' : 'text-[var(--urgent)]'
                           }`}
                         >
                           {formatLuckDelta(row.luckDeltaA)}
@@ -325,10 +325,10 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
                 {/* Stat Name */}
                 <div className="text-center">
                   <span
-                    className={`rounded-[6px] px-2 py-0.5 text-[12px] font-bold tracking-wider ${
+                    className={`rounded-[6px] border border-[var(--border)] px-2 py-0.5 text-[12px] font-bold tracking-wider ${
                       isCurrent
-                        ? 'bg-[#FFC53D]/20 text-[#FFC53D]'
-                        : 'bg-white/5 text-[#A3ABBA]'
+                        ? 'bg-[var(--primary)] text-[var(--primary-text)]'
+                        : 'bg-[var(--surface)] text-[var(--muted)]'
                     }`}
                   >
                     {row.label}
@@ -338,19 +338,15 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
                 {/* Right Total */}
                 <div
                   className={`font-display text-right text-[20px] leading-none tabular-nums transition-opacity ${
-                    !revealed
-                      ? 'text-[#A3ABBA]'
-                      : bLost
-                      ? 'text-[#A3ABBA]/55'
-                      : 'text-[#F4F6FA]'
+                    !revealed || bLost ? 'text-[var(--muted)]' : 'text-[var(--text)]'
                   }`}
                 >
                   {revealed ? (
                     <span className="inline-flex items-baseline justify-end gap-1.5">
                       {results.luckEnabled && (
                         <span
-                          className={`font-sans text-[12px] font-semibold ${
-                            row.luckDeltaB >= 0 ? 'text-[#22c55e]' : 'text-[#ef4444]'
+                          className={`font-sans text-[12px] font-bold ${
+                            row.luckDeltaB >= 0 ? 'text-[var(--lead)]' : 'text-[var(--urgent)]'
                           }`}
                         >
                           {formatLuckDelta(row.luckDeltaB)}
@@ -370,7 +366,7 @@ export function BattleSequence({ results, myPlayerId, onFinish }: BattleSequence
         {/* Winner / Draw Stamp */}
         {showStamp && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[16px] bg-black/35">
-            <div className="font-display -rotate-3 rounded-[12px] border-2 border-[#FFC53D] bg-[#0B0D12]/95 px-6 py-3 text-[40px] leading-none tracking-wider text-[#FFC53D] shadow-2xl sm:text-[52px]">
+            <div className="arcade-sticker font-display rounded-[12px] bg-[var(--surface)] px-6 py-3 text-[40px] leading-none tracking-wider text-[var(--money)] sm:text-[52px]">
               {stampLabel}
             </div>
           </div>

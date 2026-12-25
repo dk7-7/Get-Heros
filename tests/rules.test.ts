@@ -188,6 +188,17 @@ describe('Opener, skips & No thanks', () => {
         openerActed: true,
       })
     ).toEqual({ ok: true, spendsSkip: false });
+
+    // A bid already exists even if openerActed wasn't flipped yet => "No thanks" is free
+    expect(
+      validateSkipOrOut({
+        player: opener,
+        highBidderId: 'p3',
+        slotsPerPlayer: 5,
+        openerId: opener.id,
+        openerActed: false,
+      })
+    ).toEqual({ ok: true, spendsSkip: false });
   });
 
   it('rotates opener skipping full squads and disconnected human players', () => {

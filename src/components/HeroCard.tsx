@@ -121,6 +121,7 @@ export function HeroCard({
         onPointerLeave={resetTilt}
         role={onClick ? 'button' : undefined}
         tabIndex={onClick ? 0 : undefined}
+        aria-label={onClick ? `Select ${hero.name}` : undefined}
         onKeyDown={
           onClick
             ? (e) => {
@@ -131,11 +132,11 @@ export function HeroCard({
               }
             : undefined
         }
-        className={`relative z-[1] flex h-full w-full flex-col overflow-hidden rounded-[16px] border bg-[#151922] transition-transform duration-150 ease-out will-change-transform ${
-          selected ? 'border-[#FFC53D] ring-2 ring-[#FFC53D]' : 'border-white/[0.08]'
-        } ${onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:border-white/[0.16]' : ''}`}
+        className={`rarity-frame-${rarity} relative z-[1] flex h-full w-full flex-col overflow-hidden rounded-[18px] border-[3px] border-[var(--border)] p-[4px] transition-transform duration-150 ease-out will-change-transform ${
+          selected ? 'ring-4 ring-[var(--money)]' : ''
+        } ${onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''}`}
         style={{
-          boxShadow: isAuction ? 'var(--shadow-2)' : 'var(--shadow-1)',
+          boxShadow: 'var(--arcade-shadow)',
           transform: tilt.active
             ? `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
             : undefined,
@@ -143,7 +144,7 @@ export function HeroCard({
       >
         {/* Full-art hero visual (>= 65% of card height) */}
         <div
-          className={`relative w-full overflow-hidden bg-[#0B0D12] ${artHeightClass} ${
+          className={`relative w-full overflow-hidden rounded-t-[12px] border-2 border-[var(--border)] bg-[#14082E] ${artHeightClass} ${
             rarityMeta.isHolo ? 'holo' : ''
           }`}
         >
@@ -196,28 +197,28 @@ export function HeroCard({
             aria-hidden="true"
           />
 
-          {/* Top overlay meta chips (solid #0B0D12, zero glass blur) */}
+          {/* Top overlay meta sticker chips */}
           <div className="absolute inset-x-3 top-3 z-[3] flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex h-7 items-center rounded-[8px] border border-white/[0.16] bg-[#0B0D12] px-2 text-xs font-semibold uppercase tracking-[0.05em] text-[#F4F6FA]">
+              <span className="arcade-chip inline-flex h-7 items-center rounded-[8px] px-2 text-xs font-bold uppercase tracking-[0.05em] text-[var(--text)]">
                 {universeMeta.label}
               </span>
-              <span className="inline-flex h-7 items-center rounded-[8px] border border-white/[0.16] bg-[#0B0D12] px-2 text-xs font-semibold uppercase tracking-[0.05em] text-[#A3ABBA]">
+              <span className="arcade-chip inline-flex h-7 items-center rounded-[8px] px-2 text-xs font-bold uppercase tracking-[0.05em] text-[var(--muted)]">
                 {badgeText ?? rarityMeta.label}
               </span>
               {priceTag !== undefined && (
-                <span className="font-display tabular-nums inline-flex h-7 items-center rounded-[8px] border border-white/[0.16] bg-[#0B0D12] px-2 text-[20px] leading-none text-[#FFC53D]">
+                <span className="arcade-chip font-display tabular-nums inline-flex h-7 items-center rounded-[8px] px-2 text-[20px] leading-none text-[var(--money)]">
                   ${priceTag}
                 </span>
               )}
             </div>
 
-            <div className="flex shrink-0 flex-col items-center justify-center rounded-[12px] border border-white/[0.16] bg-[#0B0D12] px-2.5 py-1.5">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] leading-none text-[#A3ABBA]">
+            <div className="arcade-chip flex shrink-0 flex-col items-center justify-center rounded-[12px] px-2.5 py-1.5">
+              <span className="text-xs font-bold uppercase tracking-[0.08em] leading-none text-[var(--muted)]">
                 TOTAL
               </span>
               <span
-                className={`font-display tabular-nums mt-0.5 leading-[0.95] text-[#F4F6FA] ${
+                className={`font-display tabular-nums mt-0.5 leading-[0.95] text-[var(--money)] ${
                   isAuction ? 'text-[28px] sm:text-[40px]' : 'text-[28px]'
                 }`}
               >
@@ -226,65 +227,64 @@ export function HeroCard({
             </div>
           </div>
 
-          {/* Bottom identity overlay (full name, never truncated) */}
+          {/* Bottom identity overlay (dark vignette stays behind white name for contrast) */}
           <div className="absolute inset-x-4 bottom-3 z-[3] flex items-end justify-between gap-3">
             <div className="min-w-0">
               <h3
-                className={`font-display tracking-[0.02em] text-[#F4F6FA] break-words ${nameClass}`}
+                className={`font-display tracking-[0.02em] text-[#FFF8EC] break-words ${nameClass}`}
               >
                 {hero.name}
               </h3>
               {!isCompact && (
-                <p className="mt-1 text-xs sm:text-sm font-medium text-[#A3ABBA]">
+                <p className="mt-1 text-xs sm:text-sm font-medium text-[#D5CCF2]">
                   {hero.alias} · {hero.role}
                 </p>
               )}
               {dailyModifier !== undefined && dailyModifier !== 0 && (
-                <p className="mt-1 text-xs font-semibold tabular-nums text-[#F4F6FA]">
+                <p className="mt-1 text-xs font-bold tabular-nums text-[#B6FF3B]">
                   Daily {dailyModifier > 0 ? `+${dailyModifier}` : dailyModifier}
                 </p>
               )}
             </div>
 
             {serial && (
-              <span className="font-display tabular-nums hidden shrink-0 pb-1 text-[20px] leading-none text-[#A3ABBA] sm:inline">
+              <span className="font-display tabular-nums hidden shrink-0 pb-1 text-[20px] leading-none text-[#D5CCF2] sm:inline">
                 {serial}
               </span>
             )}
           </div>
         </div>
 
-        {/* Full-width horizontal 6-stat matrix footer (solid #151922) */}
+        {/* Full-width horizontal 6-stat matrix footer */}
         {showStats && (
           <div
-            className={`shrink-0 border-t border-white/[0.08] bg-[#151922] ${
+            className={`shrink-0 rounded-b-[12px] border-x-2 border-b-2 border-[var(--border)] bg-[var(--surface)] ${
               isAuction ? 'px-4 py-3 sm:px-6 sm:py-4' : isCompact ? 'px-2.5 py-2' : 'px-3 py-3'
             }`}
           >
             <div className={`grid ${statGridClass}`} aria-label="Character stats">
-              {STAT_KEYS.map(({ key, short }) => {
+              {STAT_KEYS.map(({ key, short, color }) => {
                 const val = hero.stats[key];
-                const isHigh = val >= 85;
                 return (
                   <div key={key} className="flex min-w-0 flex-col gap-1">
                     <div className="flex items-baseline justify-between gap-1">
-                      <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A3ABBA]">
+                      <span className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--muted)]">
                         {short}
                       </span>
                       <span
-                        className={`font-display tabular-nums leading-none text-[#F4F6FA] ${
+                        className={`font-display tabular-nums leading-none text-[var(--text)] ${
                           isAuction ? 'text-[20px] sm:text-[28px]' : 'text-[20px]'
                         }`}
                       >
                         {val}
                       </span>
                     </div>
-                    <div className="h-[6px] w-full overflow-hidden rounded-[8px] bg-white/[0.08]">
+                    <div className="h-[6px] w-full overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-deep)]">
                       <div
                         className="h-full origin-left rounded-[8px] transition-transform duration-300 ease-out"
                         style={{
                           transform: `scaleX(${Math.max(0.04, val / 100)})`,
-                          backgroundColor: isHigh ? '#F4F6FA' : '#A3ABBA',
+                          backgroundColor: color,
                         }}
                       />
                     </div>

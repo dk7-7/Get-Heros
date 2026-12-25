@@ -268,7 +268,10 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
       <div className="p-12 text-center" role="status">
         {drawError || 'Drawing the next lot…'}
         {drawError && (
-          <button className="ml-4 rounded-lg bg-red-700 px-4 py-2" onClick={() => {
+          <button
+            type="button"
+            className="ml-4 inline-flex min-h-[44px] items-center rounded-[12px] border-2 border-[var(--border)] bg-[var(--urgent)] px-4 font-bold text-[var(--urgent-text)]"
+            onClick={() => {
             if (drawError.includes('expired')) {
               setGame(0);
               setPhase('lobby');
@@ -285,16 +288,16 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
   if (phase === 'lobby') {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-6 text-center sm:p-8">
-          <div className="inline-flex min-h-[36px] items-center gap-2 rounded-[8px] border border-white/[0.08] bg-[#0B0D12] px-3 font-display text-[16px] leading-none text-[#A3ABBA] tabular-nums">
+        <div className="arcade-panel rounded-[16px] p-6 text-center sm:p-8">
+          <div className="arcade-chip inline-flex min-h-[36px] items-center gap-2 rounded-[8px] px-3 font-display text-[16px] leading-none text-[var(--muted)] tabular-nums">
             <Users className="h-4 w-4" aria-hidden="true" />
             <span>ROOM {roomCode}</span>
           </div>
-          <h1 className="font-display mt-4 text-[40px] leading-none text-[#F4F6FA]">
+          <h1 className="font-display mt-4 text-[40px] leading-none text-[var(--text)]">
             SOLO VS BOTS
           </h1>
-          <p className="mx-auto mt-2 max-w-lg text-[14px] text-[#A3ABBA]">
-            4 players · <span className="text-[#FFC53D] tabular-nums">$20</span> budget · 5 hero
+          <p className="mx-auto mt-2 max-w-lg text-[14px] text-[var(--muted)]">
+            4 players · <span className="text-[var(--money)] tabular-nums">$20</span> budget · 5 hero
             slots each. Outbid Nova, Zed, and Pix across all nine collections, then battle in a
             round-robin showdown.
           </p>
@@ -303,7 +306,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
             {players.map((p) => (
               <div
                 key={p.id}
-                className="rounded-[12px] border border-white/[0.08] bg-[#0B0D12] p-4"
+                className="arcade-panel-deep rounded-[12px] p-4"
               >
                 <div
                   className="mx-auto flex h-10 w-10 items-center justify-center rounded-full font-display text-[20px] leading-none text-[#0B0D12]"
@@ -311,10 +314,10 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                 >
                   {p.name[0].toUpperCase()}
                 </div>
-                <div className="mt-2 font-display text-[20px] leading-tight text-[#F4F6FA]">
+                <div className="mt-2 font-display text-[20px] leading-tight text-[var(--text)]">
                   {p.name}
                 </div>
-                <div className="text-[12px] text-[#A3ABBA] tabular-nums">
+                <div className="text-[12px] text-[var(--muted)] tabular-nums">
                   {p.isHuman ? 'Human · $20' : 'AI Bot · $20'}
                 </div>
               </div>
@@ -324,7 +327,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
           <button
             type="button"
             onClick={startGame}
-            className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#D62F35] px-8 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+            className="arcade-btn-primary mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] px-8 text-[16px] font-bold transition"
           >
             <Gavel className="h-5 w-5" aria-hidden="true" />
             <span>Start Auction</span>
@@ -338,15 +341,15 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
     const champion = standings[0];
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-6 text-center">
-          <div className="inline-flex min-h-[36px] items-center gap-2 rounded-[12px] border border-[#FFC53D]/30 bg-[#0B0D12] px-4 font-display text-[20px] leading-none text-[#FFC53D]">
+        <div className="arcade-panel rounded-[16px] p-6 text-center">
+          <div className="inline-flex min-h-[36px] items-center gap-2 rounded-[12px] border border-[var(--money)]/30 bg-[var(--surface-deep)] px-4 font-display text-[20px] leading-none text-[var(--money)]">
             <Trophy className="h-5 w-5" aria-hidden="true" />
             <span>CHAMPIONSHIP RESULTS</span>
           </div>
-          <h1 className="font-display mt-3 text-[40px] leading-none text-[#FFC53D] sm:text-[64px]">
+          <h1 className="font-display mt-3 text-[40px] leading-none text-[var(--money)] sm:text-[64px]">
             {champion?.player.name} WINS
           </h1>
-          <p className="mt-1 text-[14px] text-[#A3ABBA]">
+          <p className="mt-1 text-[14px] text-[var(--muted)]">
             {champion?.player.isHuman
               ? 'Victory! Your squad took 1st place.'
               : 'Battle complete.'}
@@ -359,30 +362,30 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                 key={s.player.id}
                 className={`rounded-[12px] border p-4 text-left ${
                   idx === 0
-                    ? 'border-[#FFC53D]/40 bg-[#0B0D12]'
-                    : 'border-white/[0.08] bg-[#0B0D12]'
+                    ? 'border-[var(--money)]/40 bg-[var(--surface-deep)]'
+                    : 'border-[var(--border)] bg-[var(--surface-deep)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`font-display text-[20px] ${
-                      idx === 0 ? 'text-[#FFC53D]' : 'text-[#F4F6FA]'
+                      idx === 0 ? 'text-[var(--money)]' : 'text-[var(--text)]'
                     }`}
                   >
                     #{idx + 1} {s.player.name}
                   </span>
-                  <span className="rounded-[8px] border border-white/[0.08] bg-[#151922] px-2.5 py-1 text-[12px] font-semibold text-[#F4F6FA] tabular-nums">
+                  <span className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] font-semibold text-[var(--text)] tabular-nums">
                     {s.wins} W · {s.rating} PWR
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {s.player.squad.length === 0 ? (
-                    <span className="text-[12px] text-[#A3ABBA]">Empty squad</span>
+                    <span className="text-[12px] text-[var(--muted)]">Empty squad</span>
                   ) : (
                     s.player.squad.map((slot) => (
                       <span
                         key={slot.hero.id}
-                        className="inline-flex items-center gap-1.5 rounded-[8px] border border-white/[0.08] bg-[#151922] py-1 pr-2.5 pl-1 text-[12px] font-semibold text-[#F4F6FA] tabular-nums"
+                        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] py-1 pr-2.5 pl-1 text-[12px] font-semibold text-[var(--text)] tabular-nums"
                       >
                         <HeroThumb hero={slot.hero} size="xs" />
                         <span>
@@ -398,20 +401,20 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
 
           {/* Match log */}
           <div className="mt-6 text-left">
-            <h2 className="font-display flex items-center gap-2 text-[20px] text-[#F4F6FA]">
-              <Swords className="h-5 w-5 text-[#A3ABBA]" aria-hidden="true" />
+            <h2 className="font-display flex items-center gap-2 text-[20px] text-[var(--text)]">
+              <Swords className="h-5 w-5 text-[var(--muted)]" aria-hidden="true" />
               <span>Round-Robin Matchups</span>
             </h2>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {matches.map((m, i) => (
                 <div
                   key={i}
-                  className="flex min-h-[44px] items-center justify-between rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-3 text-[12px] font-semibold text-[#F4F6FA] tabular-nums"
+                  className="flex min-h-[44px] items-center justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface-deep)] px-3 text-[12px] font-semibold text-[var(--text)] tabular-nums"
                 >
                   <span>
                     {m.a} ({m.scoreA}) vs {m.b} ({m.scoreB})
                   </span>
-                  <span className="rounded-[8px] bg-[#151922] px-2.5 py-1 text-[#FFC53D]">
+                  <span className="rounded-[8px] bg-[var(--surface)] px-2.5 py-1 text-[var(--money)]">
                     {m.winner}
                   </span>
                 </div>
@@ -422,7 +425,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
           <button
             type="button"
             onClick={startGame}
-            className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#D62F35] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+            className="arcade-btn-primary mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] px-6 text-[16px] font-bold transition"
           >
             <RotateCcw className="h-5 w-5" aria-hidden="true" />
             <span>Play Again</span>
@@ -445,15 +448,15 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
               key={p.id}
               className={`rounded-[12px] border p-3 transition-colors ${
                 isLeader
-                  ? 'border-[#FFC53D]/50 bg-[#151922]'
-                  : 'border-white/[0.08] bg-[#151922]'
+                  ? 'border-[var(--money)] bg-[var(--surface)]'
+                  : 'border-[var(--border)] bg-[var(--surface)]'
               } ${p.passed || pricedOut(p) ? 'opacity-55' : ''}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display truncate text-[20px] leading-none text-[#F4F6FA]">
+                <span className="font-display truncate text-[20px] leading-none text-[var(--text)]">
                   {p.name}{p.squad.length >= MAX_SLOTS ? ' · Watch' : p.passed || pricedOut(p) ? ' · Out' : ''}
                 </span>
-                <span className="rounded-[8px] bg-[#0B0D12] px-2 py-1 font-display text-[16px] leading-none text-[#FFC53D] tabular-nums">
+                <span className="rounded-[8px] bg-[var(--surface-deep)] px-2 py-1 font-display text-[16px] leading-none text-[var(--money)] tabular-nums">
                   ${p.budget}
                 </span>
               </div>
@@ -464,7 +467,7 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                     <div
                       key={idx}
                       title={slot ? `${slot.hero.name} ($${slot.price})` : 'Empty slot'}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-white/[0.08] bg-[#0B0D12]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-deep)]"
                     >
                       {slot ? <HeroThumb hero={slot.hero} size="xs" /> : null}
                     </div>
@@ -483,43 +486,43 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
             <HeroCard hero={currentHero} variant="grid" priceTag={currentBid || undefined} />
           )}
           {phase === 'sold' && (
-            <div className="animate-sold-stamp pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 rounded-[12px] border border-[#FFC53D]/50 bg-[#0B0D12]/90 px-5 py-2 font-display text-[40px] leading-none text-[#FFC53D]">
+            <div className="animate-sold-stamp pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 rounded-[12px] border border-[var(--money)] bg-[var(--surface)] px-5 py-2 font-display text-[40px] leading-none text-[var(--money)]">
               SOLD
             </div>
           )}
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-5">
+          <div className="arcade-panel rounded-[16px] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-[8px] border border-white/[0.08] bg-[#0B0D12] px-3 py-1.5 font-display text-[16px] leading-none text-[#A3ABBA] tabular-nums">
+              <span className="arcade-chip rounded-[8px] px-3 py-1.5 font-display text-[16px] leading-none text-[var(--muted)] tabular-nums">
                 LOT #{String(roundNum).padStart(3, '0')}
               </span>
               <div className="text-right">
-                <div className="text-[12px] font-semibold uppercase tracking-wide text-[#A3ABBA]">
+                <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                   Current Bid
                 </div>
-                <div className="font-display text-[40px] leading-none text-[#FFC53D] tabular-nums">
+                <div className="font-display text-[40px] leading-none text-[var(--money)] tabular-nums">
                   ${currentBid}
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-3.5 py-2.5 text-[14px] text-[#F4F6FA]">
+            <div className="mt-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface-deep)] px-3.5 py-2.5 text-[14px] text-[var(--text)]">
               {highBidder ? (
                 <>
                   Leader:{' '}
-                  <span className="font-semibold text-[#FFC53D]">{highBidder.name}</span> at{' '}
-                  <span className="font-semibold text-[#FFC53D] tabular-nums">${currentBid}</span>
+                  <span className="font-semibold text-[var(--money)]">{highBidder.name}</span> at{' '}
+                  <span className="font-semibold text-[var(--money)] tabular-nums">${currentBid}</span>
                 </>
               ) : (
-                <span className="text-[#A3ABBA]">No bids yet — open the auction.</span>
+                <span className="text-[var(--muted)]">No bids yet — open the auction.</span>
               )}
             </div>
 
             {/* Bidding controls */}
             {pricedOut(you) && (
-              <p role="status" className="mt-2 text-sm text-[#FFC53D]">
+              <p role="status" className="mt-2 text-sm text-[var(--money)]">
                 Price is above your max (${getMaxBid(you)}). Sitting this one out.
               </p>
             )}
@@ -534,10 +537,10 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                     type="button"
                     disabled={disabled}
                     onClick={() => placeHumanBid(target)}
-                    className={`inline-flex min-h-[48px] items-center justify-center rounded-[12px] px-5 text-[16px] font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`inline-flex min-h-[48px] items-center justify-center rounded-[12px] px-5 text-[16px] font-bold tabular-nums transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       isPrimary
-                        ? 'bg-[#D62F35] text-[#F4F6FA] hover:brightness-110'
-                        : 'border border-white/[0.08] bg-[#0B0D12] text-[#F4F6FA] hover:border-white/20'
+                        ? 'arcade-btn-primary'
+                        : 'arcade-btn-neutral'
                     }`}
                   >
                     +${inc} (${target})
@@ -549,32 +552,32 @@ export function AuctionGame({ playerName, onWinCoins }: AuctionGameProps) {
                 type="button"
                 disabled={locked}
                 onClick={humanPass}
-                className="ml-auto inline-flex min-h-[48px] items-center justify-center rounded-[12px] border border-white/[0.08] bg-[#0B0D12] px-5 text-[14px] font-semibold text-[#A3ABBA] transition-colors hover:border-white/20 hover:text-[#F4F6FA] disabled:cursor-not-allowed disabled:opacity-40"
+                className="arcade-btn-neutral ml-auto inline-flex min-h-[48px] items-center justify-center rounded-[12px] px-5 text-[14px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {you.passed ? 'Skipped' : 'Skip'}
               </button>
             </div>
 
-            <p className="mt-3 text-[12px] text-[#A3ABBA] tabular-nums">
-              Budget: <strong className="text-[#FFC53D]">${you.budget}</strong> · Slots left:{' '}
-              <strong className="text-[#F4F6FA]">{MAX_SLOTS - you.squad.length}</strong>
+            <p className="mt-3 text-[12px] text-[var(--muted)] tabular-nums">
+              Budget: <strong className="text-[var(--money)]">${you.budget}</strong> · Slots left:{' '}
+              <strong className="text-[var(--text)]">{MAX_SLOTS - you.squad.length}</strong>
               {currentHero && ` · Est. value: ~$${heroSuggestedPrice(currentHero)}`}
             </p>
           </div>
 
           {/* Live Auction Feed (max 3 lines) */}
-          <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-4">
-            <h2 className="text-[12px] font-semibold uppercase tracking-wide text-[#A3ABBA]">
+          <div className="arcade-panel rounded-[16px] p-4">
+            <h2 className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
               Auction Feed
             </h2>
             <ul className="mt-2 space-y-1 text-[14px]">
               {log.length === 0 ? (
-                <li className="text-[#A3ABBA]">Waiting for first bid...</li>
+                <li className="text-[var(--muted)]">Waiting for first bid...</li>
               ) : (
                 log.slice(0, 3).map((entry, idx) => (
                   <li
                     key={`${entry}-${idx}`}
-                    className={idx === 0 ? 'font-semibold text-[#F4F6FA]' : 'text-[#A3ABBA]'}
+                    className={idx === 0 ? 'font-semibold text-[var(--text)]' : 'text-[var(--muted)]'}
                   >
                     {entry}
                   </li>

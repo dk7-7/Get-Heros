@@ -83,9 +83,9 @@ test('refresh, close/reopen, stranger rejection, away status, host return, and t
     // Returning host does not create a duplicate player (still 2 players)
     await expect(host.locator('aside button').filter({ hasText: 'Alice' })).toHaveCount(1);
 
-    // Bob bids $6, Alice skips -> Bob wins Lot 1
+    // Bob bids $6, Alice says No thanks -> Bob wins Lot 1
     await placeExactBid(guest, 6);
-    await host.getByRole('button', { name: /^Skip \(/ }).click();
+    await host.getByRole('button', { name: 'No thanks' }).click();
     await expect(guest.getByText(/SOLD!/i).first()).toBeVisible({ timeout: 2000 });
     await expect(guest.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
@@ -113,9 +113,9 @@ test('refresh, close/reopen, stranger rejection, away status, host return, and t
     await placeExactBid(hostTab2, 5);
     await expect(hostTab2.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
-    // Lot 3 (Alice opens): Alice bids $5, Bob skips -> Alice has 2/2 slots, Bob needs 1 more
+    // Lot 3 (Alice opens): Alice bids $5, Bob says No thanks -> Alice has 2/2 slots, Bob needs 1 more
     await placeExactBid(hostTab2, 5);
-    await guest.getByRole('button', { name: /^Skip \(/ }).click();
+    await guest.getByRole('button', { name: 'No thanks' }).click();
     await expect(hostTab2.getByText(/SOLD!/i).first()).toBeHidden({ timeout: 4000 });
 
     // Lot 4 (Bob opens): Bob bids $1 -> closes immediately since Alice is full -> Battle!

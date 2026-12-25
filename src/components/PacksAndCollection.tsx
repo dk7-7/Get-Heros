@@ -75,16 +75,16 @@ export function PacksAndCollection({
   if (mode === 'packs') {
     return (
       <div className="mx-auto max-w-5xl px-4 py-8">
-        <div className="rounded-[16px] border border-white/[0.08] bg-[#151922] p-6 text-center sm:p-8">
-          <h1 className="font-display text-[40px] leading-none text-[#F4F6FA]">
+        <div className="arcade-panel rounded-[16px] p-6 text-center sm:p-8">
+          <h1 className="font-display text-[40px] leading-none text-[var(--text)]">
             HERO PACKS
           </h1>
-          <p className="mx-auto mt-2 max-w-lg text-[14px] text-[#A3ABBA]">
+          <p className="mx-auto mt-2 max-w-lg text-[14px] text-[var(--muted)]">
             Open a 5-card pack from {pool.length} characters. Choose a collection or draw from the full roster.
           </p>
           <select aria-label="Pack collection" value={universeFilter}
             onChange={e => setUniverseFilter(e.target.value as Universe | 'all')}
-            className="mx-auto mt-5 block min-h-11 rounded-xl border border-white/15 bg-[#151922] px-4 text-white">
+            className="arcade-input mx-auto mt-5 block min-h-11 rounded-xl px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
             <option value="all">All collections</option>
             {universes.map(u => <option key={u} value={u}>{UNIVERSE_META[u].label} ({UNIVERSE_META[u].count})</option>)}
           </select>
@@ -92,7 +92,7 @@ export function PacksAndCollection({
           <button
             type="button"
             onClick={openPack}
-            className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#D62F35] px-6 text-[16px] font-semibold text-[#F4F6FA] transition-colors hover:brightness-110"
+            className="arcade-btn-primary mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] px-6 text-[16px] font-bold transition"
           >
             <PackageOpen className="h-5 w-5" aria-hidden="true" />
             <span>Open 5-card pack</span>
@@ -101,8 +101,8 @@ export function PacksAndCollection({
 
         {opened.length > 0 && (
           <div className="mt-8">
-            <h2 className="font-display flex items-center justify-center gap-2 text-[28px] leading-none text-[#F4F6FA]">
-              <Sparkles className="h-5 w-5 text-[#FFC53D]" aria-hidden="true" />
+            <h2 className="font-display flex items-center justify-center gap-2 text-[28px] leading-none text-[var(--text)]">
+              <Sparkles className="h-5 w-5 text-[var(--money)]" aria-hidden="true" />
               <span>YOUR PULLS</span>
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5">
@@ -124,12 +124,12 @@ export function PacksAndCollection({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-white/[0.08] bg-[#151922] p-5 sm:p-6">
+      <div className="arcade-panel flex flex-wrap items-center justify-between gap-4 rounded-[16px] p-5 sm:p-6">
         <div>
-          <h1 className="font-display text-[28px] leading-none text-[#F4F6FA] sm:text-[40px]">
+          <h1 className="font-display text-[28px] leading-none text-[var(--text)] sm:text-[40px]">
             COLLECTION
           </h1>
-          <p className="mt-1 text-[14px] text-[#A3ABBA] tabular-nums">
+          <p className="mt-1 text-[14px] text-[var(--muted)] tabular-nums">
             {cards.filter(c => HERO_BY_ID.has(c.heroId)).length} total cards · {owned.size} / {HEROES.length}
             {' '}heroes unlocked
           </p>
@@ -140,14 +140,14 @@ export function PacksAndCollection({
         {[false, true].map(value => (
           <button key={String(value)} type="button" aria-pressed={ownedOnly === value}
             onClick={() => { setOwnedOnly(value); setLimit(24); }}
-            className="min-h-11 rounded-xl border border-white/15 px-4 font-semibold text-white aria-pressed:border-[#FFC53D] aria-pressed:text-[#FFC53D]">
+            className="min-h-11 rounded-xl border border-[var(--border)] px-4 font-semibold text-[var(--text)] aria-pressed:border-[var(--money)] aria-pressed:text-[var(--money)]">
             {value ? 'My cards' : 'All characters'}
           </button>
         ))}
         <input type="search" aria-label="Search characters" placeholder="Search by name or alias"
           value={query} onChange={e => setQuery(e.target.value)}
-          className="min-h-11 min-w-0 flex-auto rounded-xl border border-white/15 bg-[#151922] px-4 text-white" />
-        <label className="flex min-h-11 items-center gap-2 px-2 text-sm text-white">
+          className="arcade-input min-h-11 min-w-0 flex-auto rounded-xl px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]" />
+        <label className="flex min-h-11 items-center gap-2 px-2 text-sm text-[var(--text)]">
           <input type="checkbox" checked={portraitsOnly} onChange={e => setPortraitsOnly(e.target.checked)} />
           With portraits
         </label>
@@ -157,10 +157,10 @@ export function PacksAndCollection({
         <button
           type="button"
           onClick={() => { setUniverseFilter('all'); setLimit(24); }}
-          className={`inline-flex min-h-[44px] items-center rounded-[12px] border px-4 text-[14px] font-semibold transition-colors ${
+          className={`inline-flex min-h-[44px] items-center rounded-[12px] px-4 text-[14px] font-bold transition ${
             universeFilter === 'all'
-              ? 'border-[#D62F35] bg-[#D62F35] text-[#F4F6FA]'
-              : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+              ? 'arcade-btn-primary'
+              : 'arcade-btn-neutral'
           }`}
         >
           All ({HEROES.length})
@@ -171,10 +171,10 @@ export function PacksAndCollection({
             key={u}
             type="button"
             onClick={() => { setUniverseFilter(u); setLimit(24); }}
-            className={`inline-flex min-h-[44px] items-center rounded-[12px] border px-4 text-[14px] font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded-[12px] px-4 text-[14px] font-bold transition ${
               universeFilter === u
-                ? 'border-[#D62F35] bg-[#D62F35] text-[#F4F6FA]'
-                : 'border-white/[0.08] bg-[#151922] text-[#F4F6FA] hover:border-white/20'
+                ? 'arcade-btn-primary'
+                : 'arcade-btn-neutral'
             }`}
           >
             {UNIVERSE_META[u].label} · {UNIVERSE_META[u].count}
@@ -185,7 +185,7 @@ export function PacksAndCollection({
           aria-label="Filter by rarity"
           value={rarityFilter}
           onChange={(e) => { setRarityFilter(e.target.value as Rarity | 'all'); setLimit(24); }}
-          className="min-h-[44px] rounded-[12px] border border-white/[0.08] bg-[#151922] px-4 text-[14px] font-semibold text-[#F4F6FA] outline-none focus:border-[#FFC53D]"
+          className="arcade-input min-h-[44px] rounded-[12px] px-4 text-[14px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           <option value="all">All Rarities</option>
           {(Object.keys(RARITY_META) as Rarity[]).map((r) => (
@@ -196,11 +196,11 @@ export function PacksAndCollection({
         </select>
       </div>
 
-      <p aria-live="polite" className="mt-4 text-sm text-[#A3ABBA]">
+      <p aria-live="polite" className="mt-4 text-sm text-[var(--muted)]">
         Showing {Math.min(limit, filteredCards.length)} of {filteredCards.length} {ownedOnly ? 'cards' : 'characters'}
       </p>
       {filteredCards.length === 0 ? (
-        <div className="mt-6 rounded-[16px] border border-white/[0.08] bg-[#151922] p-8 text-center text-[14px] text-[#A3ABBA]">
+        <div className="arcade-panel mt-6 rounded-[16px] p-8 text-center text-[14px] text-[var(--muted)]">
           No matches. Try another collection or clear your filters.
         </div>
       ) : (
@@ -211,7 +211,7 @@ export function PacksAndCollection({
               <div key={c.uid} className="flex flex-col gap-2">
                 <HeroCard hero={hero} rarityOverride={c.rarity} variant="grid" compact />
                 {!ownedOnly && (
-                  <span className="text-center text-sm text-[#A3ABBA]">
+                  <span className="text-center text-sm text-[var(--muted)]">
                     {owned.has(hero.id) ? 'Owned' : 'Uncollected'}
                   </span>
                 )}
@@ -222,7 +222,7 @@ export function PacksAndCollection({
       )}
       {filteredCards.length > limit && (
         <button type="button" onClick={() => setLimit(n => n + 24)}
-          className="mx-auto mt-6 block min-h-11 rounded-xl border border-white/20 px-6 font-semibold text-white">
+          className="arcade-btn-neutral mx-auto mt-6 block min-h-11 rounded-xl px-6 font-bold">
           Show more
         </button>
       )}

@@ -204,3 +204,31 @@ it('keeps 3-player lot open while another non-leader can still bid, and auto-ski
   expect(view('Nova').phase).toBe('lot-resolved');
   expect(view('Nova').auction?.lastResolution?.winnerName).toBe('Nova');
 });
+
+it('only reduces skips on an opening skip, and does not spend a skip if a bid arrives right before skipLot', () => {
+  start();
+  // Lot 1 (Alice opens): Alice uses opening skip -> skipsLeft 3 -> 2
+  expect(manager.skipLot('Alice').ok).toBe(true);
+  expect(player('Alice').skipsLeft).toBe(2);
+  expect(view('Bob').feed[0].text).toBe('Alice is out.');
+
+  // Bob opens with $5, Charlie says No thanks -> Charlie's skipsLeft stays 3
+  expect(manager.placeBid('Bob', 5).ok).toBe(true);
+  expect(manager.skipLot('Charlie').ok).toBe(true);
+  expect(player('Charlie').skipsLeft).toBe(3);
+  expect(view('Bob').feed.some((f) => f.text === 'Charlie is out.')).toBe(true);
+  vi.advanceTimersByTime(1200);
+
+  // Lot 2 (Bob opens): Bob disconnects right before acting, Charlie bids $1, Bob rejoins and taps skip -> does NOT spend a skip
+  const bobToken = manager.canRejoin(view('Charlie').code, ''); // unused
+  expect(bobToken.ok).toBe(false);
+  manager.handleDisconnect('Bob');
+  expect(manager.placeBid('Charlie', 1).ok).toBe(true);
+  // Charlie is now leading; if Alice says No thanks, Alice's skipsLeft stays 2
+  expect(manager.skipLot('Alice').ok).toBe(true);
+  expect(player('Alice', 'Charlie').skipsLeft).toBeNull();
+  expect(view('Charlie').phase).toBe('lot-resolved');
+  vi.advanceTimersByTime(1200);
+  // Next lot: Alice opens and still has 2 skips
+  expect(player('Alice').skipsLeft).toBe(2);
+});

@@ -754,9 +754,7 @@ export class RoomManager {
     room.auction.highBidderId = player.id;
     room.auction.highBidderName = player.nickname;
     player.hasBidThisLot = true;
-    if (!room.auction.openerActed && player.id === room.auction.openerId) {
-      room.auction.openerActed = true;
-    }
+    room.auction.openerActed = true;
 
     this.markUnaffordable(room);
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');
@@ -809,6 +807,7 @@ export class RoomManager {
     if (!room.auction.openerActed && player.id === room.auction.openerId) {
       room.auction.openerActed = true;
     }
+    this.pushFeed(room, `${player.nickname} is out.`, 'info');
 
     if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
       this.resolveLot(room, false);
