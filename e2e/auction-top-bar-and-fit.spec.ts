@@ -5,6 +5,8 @@ const VIEWPORTS = [
   { name: '1440x900', width: 1440, height: 900, desktop: true },
   { name: '1366x768', width: 1366, height: 768, desktop: true },
   { name: '390x844', width: 390, height: 844, desktop: false },
+  { name: '360x740', width: 360, height: 740, desktop: false },
+  { name: '412x915', width: 412, height: 915, desktop: false },
 ];
 
 for (const vp of VIEWPORTS) {
@@ -60,6 +62,34 @@ for (const vp of VIEWPORTS) {
         expect(bidBtnBox).not.toBeNull();
         expect(passBtnBox).not.toBeNull();
         expect(squadBox!.y + squadBox!.height).toBeLessThanOrEqual(vp.height);
+        expect(bidBtnBox!.y + bidBtnBox!.height).toBeLessThanOrEqual(vp.height);
+        expect(passBtnBox!.y + passBtnBox!.height).toBeLessThanOrEqual(vp.height);
+      } else {
+        // Mobile: 1. Top bar -> 2. Player strip -> 3. Card -> 4. Stats (<110px) -> 5. Bid panel -> 6. Your Squad
+        const playersBox = await page.getByLabel('Players').first().boundingBox();
+        const cardBox = await page.locator('main article').first().boundingBox();
+        const statsBox = await page.getByLabel('Character stats').boundingBox();
+        const bidBox = await page.getByLabel('Bidding Controls').boundingBox();
+        const squadBox = await page.getByLabel('Your Squad').boundingBox();
+        const bidBtnBox = await page.locator('button.bid-submit').boundingBox();
+        const passBtnBox = await page.locator('button.bid-pass').boundingBox();
+
+        expect(playersBox).not.toBeNull();
+        expect(cardBox).not.toBeNull();
+        expect(statsBox).not.toBeNull();
+        expect(bidBox).not.toBeNull();
+        expect(squadBox).not.toBeNull();
+        expect(bidBtnBox).not.toBeNull();
+        expect(passBtnBox).not.toBeNull();
+
+        expect(headerBox!.y).toBeLessThan(playersBox!.y);
+        expect(playersBox!.y).toBeLessThan(cardBox!.y);
+        expect(cardBox!.y).toBeLessThan(statsBox!.y);
+        expect(statsBox!.y).toBeLessThan(bidBox!.y);
+        expect(bidBox!.y).toBeLessThan(squadBox!.y);
+
+        expect(statsBox!.height).toBeLessThan(110);
+        expect(bidBox!.y + bidBox!.height).toBeLessThanOrEqual(vp.height);
         expect(bidBtnBox!.y + bidBtnBox!.height).toBeLessThanOrEqual(vp.height);
         expect(passBtnBox!.y + passBtnBox!.height).toBeLessThanOrEqual(vp.height);
       }

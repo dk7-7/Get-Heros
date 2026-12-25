@@ -526,7 +526,7 @@ export function AuctionStage({
 
           <div className="inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] sm:text-[12px]">
-              <span className="sm:hidden">Slots</span>
+              <span className="hidden min-[400px]:inline sm:hidden">Slots</span>
               <span className="hidden sm:inline">Slots filled</span>
             </span>
             <span className="font-display text-[14px] leading-none tabular-nums text-[var(--text)] sm:text-[16px] lg:text-[20px]">
@@ -668,7 +668,7 @@ export function AuctionStage({
       </header>
 
       {/* MAIN TACTICAL SPLIT CONSOLE */}
-      <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_416px] lg:grid-rows-[minmax(0,1fr)] lg:gap-4 lg:p-4 lg:pt-2 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-5 xl:p-5 xl:pt-3">
+      <main className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-x-hidden p-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_416px] lg:grid-rows-[minmax(0,1fr)] lg:gap-4 lg:overflow-hidden lg:p-4 lg:pt-2 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-5 xl:p-5 xl:pt-3">
         {/* Error banner (only when present) */}
         {error && (
           <div className="flex shrink-0 items-center gap-2 rounded-[8px] border-2 border-[var(--border)] bg-[var(--urgent)] px-3 py-1.5 text-[12px] font-bold text-[var(--urgent-text)] lg:col-span-2">
@@ -680,7 +680,7 @@ export function AuctionStage({
         {/* MOBILE: Compact horizontal swipe players rail */}
         <section
           aria-label="Players"
-          className="flex shrink-0 gap-2 overflow-x-auto pb-0.5 lg:hidden"
+          className="order-1 flex shrink-0 gap-2 overflow-x-auto pb-0.5 lg:hidden"
         >
           {snapshot.players.map((p) => {
             const wonThisLot = Boolean(resolution && resolution.winnerId === p.id);
@@ -763,8 +763,8 @@ export function AuctionStage({
           })}
         </section>
 
-        {/* LEFT: 1. CHARACTER CARD -> 2. STATS CARD -> 3. YOUR SQUAD */}
-        <section aria-label="Current Lot Hero" className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        {/* LEFT: 1. CHARACTER CARD -> 2. STATS CARD -> 3. YOUR SQUAD (contents on mobile for order 3,4,6) */}
+        <section aria-label="Current Lot Hero" className="contents lg:relative lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
           <AuctionHeroCard
             hero={auction.currentHero}
             lotNumber={auction.lotNumber}
@@ -787,49 +787,50 @@ export function AuctionStage({
             priceValRef={priceValRef}
             bidderNameRef={bidderNameRef}
             stampRef={stampRef}
+            className="order-2 lg:order-none"
           />
 
-          {/* 2. SEPARATE STATS CARD (compact single row on desktop, 3x2 on mobile) */}
+          {/* 2. SEPARATE STATS CARD (under 110px compact on mobile, single row on desktop) */}
           <section
             aria-label="Character stats"
-            className="arcade-panel relative z-10 flex shrink-0 flex-col gap-2 rounded-[16px] px-3 py-2.5 lg:flex-row lg:items-center lg:gap-4 lg:px-4 lg:py-2.5"
+            className="arcade-panel order-3 relative z-10 flex shrink-0 flex-col gap-1 rounded-[14px] px-2 py-1.5 lg:order-none lg:flex-row lg:items-center lg:gap-4 lg:rounded-[16px] lg:px-4 lg:py-2.5"
           >
             {/* Large TOTAL */}
-            <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-[10px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-3 py-1.5 lg:flex-col lg:items-start lg:justify-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+            <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-[8px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-2.5 py-0.5 lg:flex-col lg:items-start lg:justify-center lg:rounded-[10px] lg:px-3 lg:py-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] lg:text-[11px]">
                 TOTAL
               </span>
-              <span className="font-display text-[32px] leading-[0.9] tabular-nums text-[var(--money)] lg:text-[40px]">
+              <span className="font-display text-[22px] leading-[0.9] tabular-nums text-[var(--money)] lg:text-[40px]">
                 {auction.currentHero.dailyPower}
               </span>
             </div>
 
-            {/* 6 Stats: 3x2 mobile, 1 row of 6 desktop */}
-            <div className="grid flex-1 grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-2.5">
+            {/* 6 Stats: compact 3x2 mobile, 1 row of 6 desktop */}
+            <div className="grid flex-1 grid-cols-3 gap-1 lg:grid-cols-6 lg:gap-2.5">
               {STAT_META.map(({ key, label, color }) => {
                 const val = cardAdjStats[key];
                 const isHighest = val === highestStatVal;
                 return (
                   <div
                     key={key}
-                    className={`flex min-w-0 flex-col gap-1 rounded-[10px] border-2 border-[var(--border)] bg-[var(--surface-deep)] px-2 py-1 ${
+                    className={`flex min-w-0 flex-col gap-0.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface-deep)] px-1.5 py-0.5 lg:gap-1 lg:rounded-[10px] lg:border-2 lg:px-2 lg:py-1 ${
                       isHighest ? 'ring-2 ring-[var(--money)]' : ''
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-1">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] lg:text-[11px]">
                         <span>{label}</span>
                         {isHighest && (
-                          <span className="rounded border border-[var(--border)] bg-[var(--primary)] px-1 text-[9px] font-bold text-[var(--primary-text)]">
+                          <span className="rounded border border-[var(--border)] bg-[var(--primary)] px-1 text-[8px] font-bold text-[var(--primary-text)] lg:text-[9px]">
                             TOP
                           </span>
                         )}
                       </span>
-                      <span className="font-display text-[20px] leading-none tabular-nums text-[var(--text)] xl:text-[24px]">
+                      <span className="font-display text-[16px] leading-none tabular-nums text-[var(--text)] lg:text-[20px] xl:text-[24px]">
                         {val}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-[8px] border border-[var(--border)]/40 bg-[var(--surface)]">
+                    <div className="h-1 w-full overflow-hidden rounded-[8px] border border-[var(--border)]/40 bg-[var(--surface)] lg:h-1.5">
                       <div
                         className="h-full rounded-[8px] transition-[width] duration-300 ease-out"
                         style={{
@@ -844,10 +845,10 @@ export function AuctionStage({
             </div>
           </section>
 
-          {/* YOUR SQUAD */}
+          {/* YOUR SQUAD (6th on mobile below fold, 3rd in left column on desktop) */}
           <section
             aria-label="Your Squad"
-            className="arcade-panel relative z-10 flex shrink-0 flex-col gap-1 rounded-[14px] p-2 lg:p-2.5"
+            className="arcade-panel order-5 relative z-10 flex shrink-0 flex-col gap-1 rounded-[14px] p-2 lg:order-none lg:p-2.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
@@ -882,12 +883,12 @@ export function AuctionStage({
           </section>
         </section>
 
-        {/* RIGHT: STACKED COMMAND RAIL (Desktop right column / Mobile bottom stack) */}
+        {/* RIGHT: STACKED COMMAND RAIL (Desktop right column / Mobile order 5 via contents) */}
         <aside
           aria-label="Auction Command Rail"
-          className="flex shrink-0 flex-col gap-2 overflow-visible lg:min-h-0 lg:overflow-hidden xl:gap-4"
+          className="contents lg:flex lg:min-h-0 lg:shrink-0 lg:flex-col lg:gap-2 lg:overflow-hidden xl:gap-4"
         >
-          <section aria-label="Bidding Controls" className="glass-dock bid-panel relative order-1 shrink-0 overflow-hidden lg:order-2">
+          <section aria-label="Bidding Controls" className="glass-dock bid-panel relative order-4 shrink-0 overflow-hidden lg:order-2">
             <div className="bid-head">
               <div className="bid-balance">
                 <Budget value={me.budget} won={won} lowEffects={prefs.lowEffects} />

@@ -115,7 +115,7 @@ export function AuctionHeroCard({
     resolution && resolution.winnerName ? resolution.winnerName : highBidderName;
 
   return (
-    <div className={`relative flex min-h-0 flex-1 flex-col ${className}`}>
+    <div className={`relative flex shrink-0 flex-col lg:min-h-0 lg:flex-1 ${className}`}>
       {/* Soft collection glow ONLY behind hero card */}
       <div
         aria-hidden="true"
@@ -141,7 +141,7 @@ export function AuctionHeroCard({
         data-rarity={hero.rarity}
         className={`rarity-frame-${hero.rarity} ${
           neonRarity ? `auction-neon-frame-${neonRarity}` : ''
-        } relative z-10 flex min-h-[210px] max-h-[52dvh] flex-1 flex-col overflow-hidden rounded-[18px] border-[3px] border-[var(--border)] p-[5px] shadow-[var(--arcade-shadow)] lg:min-h-0 lg:max-h-[54dvh] xl:max-h-[55dvh]`}
+        } relative z-10 flex h-[35dvh] min-h-[180px] max-h-[40dvh] flex-col overflow-hidden rounded-[18px] border-[3px] border-[var(--border)] p-[5px] shadow-[var(--arcade-shadow)] lg:h-auto lg:min-h-0 lg:max-h-[54dvh] lg:flex-1 xl:max-h-[55dvh]`}
         style={{ willChange: 'transform, opacity' }}
       >
         {/* Separate rotating / tracing neon border layer behind inner art box */}
