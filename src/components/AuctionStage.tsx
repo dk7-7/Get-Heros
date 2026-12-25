@@ -521,11 +521,14 @@ export function AuctionStage({
             const isPlayerOpener = !isResolved && auction.openerId === p.id;
             const leading = !isResolved && auction.highBidderId === p.id;
             const isYou = p.id === me.id;
+            const isAway = !p.isBot && !p.connected;
             const pOutbid = isYou && wasOutbid;
             const stateLabel = wonThisLot
               ? 'WON'
               : leading
               ? 'LEAD'
+              : isAway
+              ? 'Away'
               : isPlayerOpener && !auction.openerActed
               ? 'OPEN'
               : pOutbid
@@ -538,6 +541,8 @@ export function AuctionStage({
               ? 'text-[#22c55e]'
               : leading
               ? 'text-[#FFC53D]'
+              : isAway
+              ? 'text-[#f97316]'
               : isPlayerOpener && !auction.openerActed
               ? 'text-[#2ec5d3]'
               : pOutbid
@@ -562,6 +567,11 @@ export function AuctionStage({
                 <div className="flex w-full items-center justify-between gap-1.5">
                   <span className="truncate text-[12px] font-semibold text-[#F4F6FA]">
                     {isYou ? 'You' : p.nickname}
+                    {isAway && (wonThisLot || leading) && (
+                      <span className="ml-1 rounded bg-[#f97316]/15 px-1 text-[10px] font-bold uppercase text-[#f97316]">
+                        Away
+                      </span>
+                    )}
                   </span>
                   <span className="font-display text-[16px] leading-none tabular-nums text-[#FFC53D]">
                     ${p.budget}
@@ -916,11 +926,14 @@ export function AuctionStage({
                 const isPlayerOpener = !isResolved && auction.openerId === p.id;
                 const leading = !isResolved && auction.highBidderId === p.id;
                 const isYou = p.id === me.id;
+                const isAway = !p.isBot && !p.connected;
                 const pOutbid = isYou && wasOutbid;
                 const stateLabel = wonThisLot
                   ? 'WON'
                   : leading
                   ? 'Leading'
+                  : isAway
+                  ? 'Away'
                   : isPlayerOpener && !auction.openerActed
                   ? 'Opener'
                   : pOutbid
@@ -933,6 +946,8 @@ export function AuctionStage({
                   ? 'text-[#22c55e]'
                   : leading
                   ? 'text-[#FFC53D]'
+                  : isAway
+                  ? 'text-[#f97316]'
                   : isPlayerOpener && !auction.openerActed
                   ? 'text-[#2ec5d3]'
                   : pOutbid
@@ -959,6 +974,11 @@ export function AuctionStage({
                       {isPlayerOpener && (
                         <span className="ml-1.5 rounded bg-[#2ec5d3]/15 px-1 py-0.5 text-[10px] font-bold uppercase text-[#2ec5d3]">
                           Open
+                        </span>
+                      )}
+                      {isAway && (wonThisLot || leading) && (
+                        <span className="ml-1.5 rounded bg-[#f97316]/15 px-1 py-0.5 text-[10px] font-bold uppercase text-[#f97316]">
+                          Away
                         </span>
                       )}
                     </span>

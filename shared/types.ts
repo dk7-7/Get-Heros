@@ -202,6 +202,7 @@ export interface RoomSnapshot {
   battleResults: BattleResults | null;
   feed: RoomFeedItem[];
   serverTime: number;
+  isPaused?: boolean;
 }
 
 export interface SessionInfo {

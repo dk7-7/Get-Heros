@@ -17,6 +17,7 @@ import type {
 import { ALL_UNIVERSES } from './types';
 
 export const RECONNECT_GRACE_MS = 60_000;
+export const ALL_HUMANS_AWAY_TTL_MS = 10 * 60_000;
 export const IDLE_ROOM_TTL_MS = 30 * 60_000;
 export const MIN_BUDGET_PER_PLAYER = 50;
 export const MAX_BUDGET_PER_PLAYER = 1000;
@@ -249,15 +250,17 @@ export function shouldCloseLotEarly(
   highBidderId: string | null,
   slotsPerPlayer: number
 ): boolean {
-  const eligible = players.filter((p) => isPlayerEligible(p, slotsPerPlayer));
-  if (eligible.length === 0) return true;
+  const active = players.filter(
+    (p) => isPlayerEligible(p, slotsPerPlayer) && (p.isBot || p.connected)
+  );
+  if (active.length === 0) return true;
 
   if (highBidderId) {
-    const othersActive = eligible.some((p) => p.id !== highBidderId && !p.skippedThisLot);
+    const othersActive = active.some((p) => p.id !== highBidderId && !p.skippedThisLot);
     return !othersActive;
   }
-  // No bids: close early once every eligible player has skipped
-  return eligible.every((p) => p.skippedThisLot);
+  // No bids: close early once every active eligible player has skipped
+  return active.every((p) => p.skippedThisLot);
 }
 
 /**

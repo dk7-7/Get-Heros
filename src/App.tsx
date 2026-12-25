@@ -28,9 +28,9 @@ import {
   pushRouteUrl,
   ROUTE_TITLES,
 } from './utils/router';
+import { hasActiveMpSession } from './utils/mpSession';
 
 const STORAGE_KEY = 'hero-drafts-state-v1';
-const MP_SESSION_KEY = 'hero-drafts-mp-session-v1';
 
 interface SavedState {
   playerName: string | null;
@@ -60,14 +60,6 @@ function loadState(): SavedState {
     };
   } catch {
     return DEFAULT_STATE;
-  }
-}
-
-function hasActiveMpSession(): boolean {
-  try {
-    return Boolean(sessionStorage.getItem(MP_SESSION_KEY));
-  } catch {
-    return false;
   }
 }
 

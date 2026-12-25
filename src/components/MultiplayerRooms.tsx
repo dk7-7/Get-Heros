@@ -31,11 +31,11 @@ import {
 import { UNIVERSE_META } from '../data/heroes';
 import { getHeroImage } from '../../shared/image-manifest';
 import { extractRoomCodeFromUrl, syncRoomUrl } from '../utils/router';
+import { loadMpSession, removeMpSession, saveMpSession } from '../utils/mpSession';
 import { AuctionStage } from './AuctionStage';
 import { BattleSequence } from './BattleSequence';
 import { ResultsPage } from './ResultsPage';
 
-const SESSION_KEY = 'hero-drafts-mp-session-v1';
 const AWARDED_KEY = 'hero-drafts-awarded-battles-v1';
 
 function hasBattleBeenAwarded(battleId: string): boolean {
@@ -63,29 +63,6 @@ function markBattleAwarded(battleId: string) {
 interface MultiplayerRoomsProps {
   defaultNickname: string | null;
   onAwardCoins: (coins: number) => void;
-}
-
-function loadSession(): SessionInfo | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SessionInfo>;
-    if (parsed.code && parsed.playerId && parsed.sessionToken && parsed.nickname) {
-      return parsed as SessionInfo;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function saveSession(session: SessionInfo | null) {
-  try {
-    if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    else sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // ignore storage errors
-  }
 }
 
 /** Intentional geometric SVG card-back emblem for broken/missing cover art. */
@@ -163,7 +140,13 @@ function CollectionTile({
 export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerRoomsProps) {
   const socketRef = useRef<Socket | null>(null);
   const [connected, setConnected] = useState(false);
-  const [session, setSession] = useState<SessionInfo | null>(loadSession);
+  const [session, setSession] = useState<SessionInfo | null>(null);
+  const sessionRef = useRef<SessionInfo | null>(null);
+  sessionRef.current = session;
+  const [rejoinCandidate, setRejoinCandidate] = useState<SessionInfo | null>(() =>
+    loadMpSession(extractRoomCodeFromUrl())
+  );
+  const [rejoining, setRejoining] = useState(false);
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -195,21 +178,41 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
 
     socket.on('connect', () => {
       setConnected(true);
-      const saved = loadSession();
-      if (saved) {
+      const active = sessionRef.current;
+      if (active) {
         socket.emit(
           'room:rejoin',
-          { code: saved.code, sessionToken: saved.sessionToken },
+          { code: active.code, sessionToken: active.sessionToken },
           (res: SocketAck<{ session: SessionInfo; snapshot: RoomSnapshot }>) => {
             if (res.ok) {
+              saveMpSession(res.session);
               setSession(res.session);
               setSnapshot(res.snapshot);
               setClockOffset(res.snapshot.serverTime - Date.now());
               setError(null);
             } else {
-              saveSession(null);
+              removeMpSession(active.code);
               setSession(null);
               setSnapshot(null);
+              setRejoinCandidate(null);
+              setError(res.error);
+            }
+          }
+        );
+        return;
+      }
+
+      const saved = loadMpSession(extractRoomCodeFromUrl());
+      if (saved) {
+        socket.emit(
+          'room:can-rejoin',
+          { code: saved.code, sessionToken: saved.sessionToken },
+          (res: SocketAck<{ code: string; phase: string; nickname: string }>) => {
+            if (res.ok) {
+              setRejoinCandidate(saved);
+            } else {
+              removeMpSession(saved.code);
+              setRejoinCandidate(null);
             }
           }
         );
@@ -234,16 +237,25 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
 
     socket.on('room:closed', (payload: { reason?: string }) => {
       setError(payload?.reason ?? 'Room closed.');
-      saveSession(null);
+      removeMpSession(sessionRef.current?.code);
       setSession(null);
       setSnapshot(null);
+      setRejoinCandidate(null);
     });
 
     socket.on('room:ended', (payload: { by?: string }) => {
       setError(payload?.by ? `${payload.by} ended the game.` : 'The host ended the game.');
-      saveSession(null);
+      removeMpSession(sessionRef.current?.code);
       setSession(null);
       setSnapshot(null);
+      setRejoinCandidate(null);
+    });
+
+    socket.on('room:session-replaced', (payload: { reason?: string }) => {
+      setError(payload?.reason ?? 'Your seat was taken over by another tab.');
+      setSession(null);
+      setSnapshot(null);
+      setRejoinCandidate(loadMpSession(extractRoomCodeFromUrl()));
     });
 
     return () => {
@@ -339,9 +351,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
         setError(res.error);
         return;
       }
-      saveSession(null);
+      removeMpSession(sessionRef.current?.code);
       setSession(null);
       setSnapshot(null);
+      setRejoinCandidate(null);
     });
   };
 
@@ -361,7 +374,8 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
           setError(res.error);
           return;
         }
-        saveSession(res.session);
+        saveMpSession(res.session);
+        setRejoinCandidate(null);
         setSession(res.session);
         setSnapshot(res.snapshot);
         setClockOffset(res.snapshot.serverTime - Date.now());
@@ -380,7 +394,32 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
           setError(res.error);
           return;
         }
-        saveSession(res.session);
+        saveMpSession(res.session);
+        setRejoinCandidate(null);
+        setSession(res.session);
+        setSnapshot(res.snapshot);
+        setClockOffset(res.snapshot.serverTime - Date.now());
+      }
+    );
+  };
+
+  const handleRejoin = () => {
+    if (!rejoinCandidate || !socketRef.current) return;
+    setError(null);
+    setRejoining(true);
+    socketRef.current.emit(
+      'room:rejoin',
+      { code: rejoinCandidate.code, sessionToken: rejoinCandidate.sessionToken },
+      (res: SocketAck<{ session: SessionInfo; snapshot: RoomSnapshot }>) => {
+        setRejoining(false);
+        if (!res.ok) {
+          removeMpSession(rejoinCandidate.code);
+          setRejoinCandidate(null);
+          setError(res.error);
+          return;
+        }
+        saveMpSession(res.session);
+        setRejoinCandidate(null);
         setSession(res.session);
         setSnapshot(res.snapshot);
         setClockOffset(res.snapshot.serverTime - Date.now());
@@ -446,8 +485,10 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
   };
 
   const handleLeave = () => {
+    const code = sessionRef.current?.code;
     socketRef.current?.emit('room:leave', {}, () => {
-      saveSession(null);
+      removeMpSession(code);
+      setRejoinCandidate(null);
       setSession(null);
       setSnapshot(null);
       setError(null);
@@ -489,6 +530,39 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
         {error && (
           <div className="mb-4 rounded-[12px] border border-[#D62F35]/60 bg-[#D62F35]/15 px-4 py-3 text-[14px] font-medium text-[#F4F6FA]">
             {error}
+          </div>
+        )}
+
+        {rejoinCandidate && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#FFC53D]/40 bg-[#151922] p-5">
+            <div>
+              <div className="font-display text-[24px] leading-none tracking-wide text-[#F4F6FA]">
+                Rejoin Room {rejoinCandidate.code}
+              </div>
+              <p className="mt-1 text-[14px] text-[#A3ABBA]">
+                Saved seat for <span className="font-semibold text-[#F4F6FA]">{rejoinCandidate.nickname}</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!connected || rejoining}
+                onClick={handleRejoin}
+                className="min-h-[44px] rounded-[8px] bg-[#FFC53D] px-5 text-[14px] font-bold text-[#0B0D12] transition hover:bg-[#ffd262] disabled:opacity-50"
+              >
+                {rejoining ? 'Rejoining...' : 'Rejoin game'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  removeMpSession(rejoinCandidate.code);
+                  setRejoinCandidate(null);
+                }}
+                className="min-h-[44px] rounded-[8px] border border-white/15 bg-[#0B0D12] px-4 text-[14px] font-semibold text-[#A3ABBA] transition hover:text-[#F4F6FA]"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
 
@@ -838,7 +912,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                         )}
                       </div>
                       <div className="text-[12px] text-[#A3ABBA]">
-                        {p.connected ? (p.isReady ? 'Ready' : 'Waiting') : 'Disconnected'}
+                        {p.connected ? (p.isReady ? 'Ready' : 'Waiting') : 'Away'}
                       </div>
                     </div>
                   </div>

@@ -74,6 +74,11 @@ export function createAppServer() {
       if (typeof ack === 'function') ack(res);
     });
 
+    socket.on('room:can-rejoin', (payload: { code?: string; sessionToken?: string }, ack) => {
+      const res = roomManager.canRejoin(payload?.code, payload?.sessionToken);
+      if (typeof ack === 'function') ack(res);
+    });
+
     socket.on('room:rejoin', (payload: { code?: string; sessionToken?: string }, ack) => {
       const res = roomManager.rejoinRoom(socket.id, payload?.code, payload?.sessionToken);
       if (res.ok) {
@@ -141,9 +146,11 @@ export function createAppServer() {
 }
 
 const PORT = Number(process.env.PORT ?? 3001);
-const { httpServer } = createAppServer();
-httpServer.listen(PORT, () => {
-  console.log(
-    `Get Heros server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
-  );
-});
+if (!process.env.VITEST) {
+  const { httpServer } = createAppServer();
+  httpServer.listen(PORT, () => {
+    console.log(
+      `Get Heros server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
+    );
+  });
+}

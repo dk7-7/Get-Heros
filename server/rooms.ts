@@ -3,8 +3,8 @@ import { getHeroImage } from '../shared/image-manifest';
 import { randomBytes } from 'node:crypto';
 import type { Server } from 'socket.io';
 import {
+  ALL_HUMANS_AWAY_TTL_MS,
   IDLE_ROOM_TTL_MS,
-  RECONNECT_GRACE_MS,
   calculateInitialBudget,
   calculateMaxBid,
   canStillBid,
@@ -59,6 +59,10 @@ interface InternalRoom {
   battleResults: BattleResults | null;
   feed: RoomFeedItem[];
   lastActivityAt: number;
+  isPaused: boolean;
+  allHumansLeftAt: number | null;
+  pausedRemainingMs: number | null;
+  pauseDeleteTimer: NodeJS.Timeout | null;
   lotTimer: NodeJS.Timeout | null;
   resolveTimer: NodeJS.Timeout | null;
   botTimer: NodeJS.Timeout | null;
@@ -82,6 +86,7 @@ export class RoomManager {
     clearInterval(this.cleanupInterval);
     for (const room of this.rooms.values()) {
       this.clearRoomTimers(room);
+      this.clearPauseTimer(room);
     }
     this.rooms.clear();
   }
@@ -133,6 +138,13 @@ export class RoomManager {
     }
   }
 
+  private clearPauseTimer(room: InternalRoom) {
+    if (room.pauseDeleteTimer) {
+      clearTimeout(room.pauseDeleteTimer);
+      room.pauseDeleteTimer = null;
+    }
+  }
+
   private toPublicPlayer(
     p: InternalPlayer,
     viewerId?: string,
@@ -181,6 +193,7 @@ export class RoomManager {
       battleResults: room.battleResults,
       feed: room.feed,
       serverTime: Date.now(),
+      isPaused: room.isPaused,
     };
   }
 
@@ -256,6 +269,10 @@ export class RoomManager {
       battleResults: null,
       feed: [this.makeFeedItem(`${host.nickname} created room ${code}.`, 'system')],
       lastActivityAt: Date.now(),
+      isPaused: false,
+      allHumansLeftAt: null,
+      pausedRemainingMs: null,
+      pauseDeleteTimer: null,
       lotTimer: null,
       resolveTimer: null,
       botTimer: null,
@@ -279,7 +296,7 @@ export class RoomManager {
       return { ok: false as const, error: 'Room code not found.', code: 'INVALID_CODE' };
     }
     if (room.phase !== 'lobby') {
-      return { ok: false as const, error: 'This game has already started.', code: 'ALREADY_STARTED' };
+      return { ok: false as const, error: 'Game already started.', code: 'ALREADY_STARTED' };
     }
     if (room.players.length >= room.settings.maxPlayers) {
       return { ok: false as const, error: 'This room is full.', code: 'ROOM_FULL' };
@@ -333,9 +350,12 @@ export class RoomManager {
     };
   }
 
-  rejoinRoom(socketId: string, rawCode: unknown, rawToken: unknown) {
+  canRejoin(rawCode: unknown, rawToken: unknown) {
     const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
     const token = typeof rawToken === 'string' ? rawToken.trim() : '';
+    if (!code || !token) {
+      return { ok: false as const, error: 'Session expired or invalid.', code: 'INVALID_SESSION' };
+    }
     const room = this.rooms.get(code);
     if (!room) {
       return { ok: false as const, error: 'Room no longer exists.', code: 'INVALID_CODE' };
@@ -344,22 +364,42 @@ export class RoomManager {
     if (!player) {
       return { ok: false as const, error: 'Session expired or invalid.', code: 'INVALID_SESSION' };
     }
-    if (
-      !player.connected &&
-      player.disconnectedAt &&
-      Date.now() - player.disconnectedAt > RECONNECT_GRACE_MS
-    ) {
-      return { ok: false as const, error: 'Reconnect window (60s) expired.', code: 'RECONNECT_EXPIRED' };
+    return {
+      ok: true as const,
+      code: room.code,
+      phase: room.phase,
+      nickname: player.nickname,
+    };
+  }
+
+  rejoinRoom(socketId: string, rawCode: unknown, rawToken: unknown) {
+    const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+    const token = typeof rawToken === 'string' ? rawToken.trim() : '';
+    if (!code || !token) {
+      return { ok: false as const, error: 'Session expired or invalid.', code: 'INVALID_SESSION' };
+    }
+    const room = this.rooms.get(code);
+    if (!room) {
+      return { ok: false as const, error: 'Room no longer exists.', code: 'INVALID_CODE' };
+    }
+    const player = room.players.find((p) => !p.isBot && p.sessionToken === token);
+    if (!player) {
+      return { ok: false as const, error: 'Session expired or invalid.', code: 'INVALID_SESSION' };
     }
 
-    if (player.socketId && player.socketId !== socketId) {
-      this.socketToSession.delete(player.socketId);
+    const oldSocketId = player.socketId;
+    if (oldSocketId && oldSocketId !== socketId) {
+      this.socketToSession.delete(oldSocketId);
+      this.io.to(oldSocketId).emit('room:session-replaced', {
+        reason: 'Your seat was taken over by another tab.',
+      });
+      this.io.sockets?.sockets?.get(oldSocketId)?.leave(code);
     }
     player.socketId = socketId;
     player.connected = true;
     player.disconnectedAt = null;
     this.socketToSession.set(socketId, { code, playerId: player.id });
-    this.pushFeed(room, `${player.nickname} reconnected.`, 'system');
+    this.unpauseRoomIfNeeded(room, player.nickname);
     this.broadcastState(room);
 
     return {
@@ -591,10 +631,17 @@ export class RoomManager {
     this.scheduleLotTimer(room);
     this.scheduleBotTurn(room);
     this.broadcastState(room);
+    this.startTickInterval(room);
+  }
 
+  private startTickInterval(room: InternalRoom) {
+    if (room.tickInterval) {
+      clearInterval(room.tickInterval);
+      room.tickInterval = null;
+    }
     if (room.settings.timerEnabled) {
       room.tickInterval = setInterval(() => {
-        if (room.phase !== 'bidding' || !room.auction) return;
+        if (room.phase !== 'bidding' || !room.auction || room.isPaused) return;
         this.io.to(room.code).emit('auction:tick', {
           endsAt: room.auction.endsAt,
           serverTime: Date.now(),
@@ -617,10 +664,13 @@ export class RoomManager {
     if (room.phase !== 'bidding' || !room.auction) return;
 
     const auction = room.auction;
+    const opener = room.players.find((p) => p.id === auction.openerId);
+    const effectiveOpenerActed =
+      auction.openerActed || (opener ? !opener.isBot && !opener.connected : true);
     const eligibleBots = room.players.filter((p) => {
       if (!p.isBot || !isPlayerEligible(p, room.settings.slotsPerPlayer)) return false;
       if (p.skippedThisLot || p.id === auction.highBidderId) return false;
-      if (!auction.openerActed && p.id !== auction.openerId) return false;
+      if (!effectiveOpenerActed && p.id !== auction.openerId) return false;
       return true;
     });
     if (eligibleBots.length === 0) return;
@@ -686,6 +736,9 @@ export class RoomManager {
     if (room.settings.timerEnabled && now >= room.auction.endsAt) {
       return { ok: false as const, error: 'Time is up for this lot.' };
     }
+    const opener = room.players.find((p) => p.id === room.auction!.openerId);
+    const effectiveOpenerActed =
+      room.auction.openerActed || (opener ? !opener.isBot && !opener.connected : true);
     const check = validateBid({
       player,
       amount,
@@ -693,7 +746,7 @@ export class RoomManager {
       highBidderId: room.auction.highBidderId,
       slotsPerPlayer: room.settings.slotsPerPlayer,
       openerId: room.auction.openerId,
-      openerActed: room.auction.openerActed,
+      openerActed: effectiveOpenerActed,
     });
     if (!check.ok) return check;
 
@@ -737,12 +790,15 @@ export class RoomManager {
     if (room.phase !== 'bidding' || !room.auction) {
       return { ok: false as const, error: 'Lot already closed.' };
     }
+    const opener = room.players.find((p) => p.id === room.auction!.openerId);
+    const effectiveOpenerActed =
+      room.auction.openerActed || (opener ? !opener.isBot && !opener.connected : true);
     const check = validateSkipOrOut({
       player,
       highBidderId: room.auction.highBidderId,
       slotsPerPlayer: room.settings.slotsPerPlayer,
       openerId: room.auction.openerId,
-      openerActed: room.auction.openerActed,
+      openerActed: effectiveOpenerActed,
     });
     if (!check.ok) return check;
 
@@ -773,7 +829,7 @@ export class RoomManager {
 
     if (expiredByTimer && !auction.openerActed) {
       const opener = room.players.find((p) => p.id === auction.openerId);
-      if (opener && isPlayerEligible(opener, room.settings.slotsPerPlayer)) {
+      if (opener && (opener.connected || opener.isBot) && isPlayerEligible(opener, room.settings.slotsPerPlayer)) {
         if (opener.skipsLeft > 0) {
           opener.skipsLeft = Math.max(0, opener.skipsLeft - 1);
           opener.skippedThisLot = true;
@@ -897,6 +953,7 @@ export class RoomManager {
     }
 
     this.clearRoomTimers(room);
+    this.clearPauseTimer(room);
     this.io.to(room.code).emit('room:ended', {
       code: room.code,
       by: player.nickname,
@@ -925,6 +982,7 @@ export class RoomManager {
 
     if (!room.players.some((p) => !p.isBot)) {
       this.clearRoomTimers(room);
+      this.clearPauseTimer(room);
       this.rooms.delete(room.code);
       return;
     }
@@ -940,8 +998,55 @@ export class RoomManager {
         this.resolveLot(room, false);
         return;
       }
+      this.scheduleBotTurn(room);
     }
     this.broadcastState(room);
+  }
+
+  private pauseRoom(room: InternalRoom) {
+    this.clearRoomTimers(room);
+    this.clearPauseTimer(room);
+    room.isPaused = true;
+    room.allHumansLeftAt = Date.now();
+    if (room.phase === 'bidding' && room.auction && room.settings.timerEnabled) {
+      room.pausedRemainingMs = Math.max(0, room.auction.endsAt - Date.now());
+    }
+    room.pauseDeleteTimer = setTimeout(() => {
+      if (!this.rooms.has(room.code)) return;
+      const anyHumanConnected = room.players.some((p) => !p.isBot && p.connected);
+      if (anyHumanConnected) return;
+      this.clearRoomTimers(room);
+      this.clearPauseTimer(room);
+      this.io.to(room.code).emit('room:closed', {
+        reason: 'Room closed after all players left for 10 minutes.',
+      });
+      this.rooms.delete(room.code);
+    }, ALL_HUMANS_AWAY_TTL_MS);
+    room.pauseDeleteTimer.unref?.();
+  }
+
+  private unpauseRoomIfNeeded(room: InternalRoom, nickname: string) {
+    this.clearPauseTimer(room);
+    room.allHumansLeftAt = null;
+    if (!room.isPaused) {
+      this.pushFeed(room, `${nickname} reconnected.`, 'system');
+      return;
+    }
+    room.isPaused = false;
+    this.pushFeed(room, `${nickname} reconnected. Game resumed.`, 'system');
+    if (room.phase === 'bidding' && room.auction) {
+      if (room.settings.timerEnabled && room.pausedRemainingMs != null) {
+        room.auction.endsAt = Date.now() + room.pausedRemainingMs;
+        room.pausedRemainingMs = null;
+        this.scheduleLotTimer(room);
+        this.startTickInterval(room);
+      }
+      this.scheduleBotTurn(room);
+    } else if (room.phase === 'lot-resolved') {
+      room.resolveTimer = setTimeout(() => {
+        this.startNextLot(room);
+      }, LOT_RESOLVE_PAUSE_MS);
+    }
   }
 
   handleDisconnect(socketId: string) {
@@ -952,8 +1057,29 @@ export class RoomManager {
     player.connected = false;
     player.disconnectedAt = Date.now();
     player.socketId = null;
-    this.pushFeed(room, `${player.nickname} disconnected (60s to rejoin).`, 'system');
+    this.pushFeed(room, `${player.nickname} is away.`, 'system');
     this.reassignHostIfNeeded(room);
+
+    const anyHumanConnected = room.players.some((p) => !p.isBot && p.connected);
+    if (!anyHumanConnected) {
+      this.pauseRoom(room);
+      this.broadcastState(room);
+      return;
+    }
+
+    if (room.phase === 'bidding' && room.auction) {
+      if (
+        shouldCloseLotEarly(
+          room.players,
+          room.auction.highBidderId,
+          room.settings.slotsPerPlayer
+        )
+      ) {
+        this.resolveLot(room, false);
+        return;
+      }
+      this.scheduleBotTurn(room);
+    }
     this.broadcastState(room);
   }
 
@@ -971,12 +1097,15 @@ export class RoomManager {
   private cleanupIdleRooms() {
     const now = Date.now();
     for (const [code, room] of this.rooms.entries()) {
-      const noHumansConnected = room.players
-        .filter((p) => !p.isBot)
-        .every((p) => !p.connected && p.disconnectedAt && now - p.disconnectedAt > RECONNECT_GRACE_MS);
+      const noHumansConnected = !room.players.some((p) => !p.isBot && p.connected);
+      const awayExpired =
+        noHumansConnected &&
+        room.allHumansLeftAt !== null &&
+        now - room.allHumansLeftAt >= ALL_HUMANS_AWAY_TTL_MS;
 
-      if (noHumansConnected || now - room.lastActivityAt > IDLE_ROOM_TTL_MS) {
+      if (awayExpired || now - room.lastActivityAt > IDLE_ROOM_TTL_MS) {
         this.clearRoomTimers(room);
+        this.clearPauseTimer(room);
         this.io.to(code).emit('room:closed', { reason: 'Room closed due to inactivity.' });
         this.rooms.delete(code);
       }
