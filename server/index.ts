@@ -155,7 +155,7 @@ if (!process.env.VITEST) {
   const { httpServer } = createAppServer();
   httpServer.listen(PORT, () => {
     console.log(
-      `Get Heros server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
+      `Get Heroes server listening on http://localhost:${PORT} (heroes: ${ALL_HEROES.length})`
     );
   });
 }

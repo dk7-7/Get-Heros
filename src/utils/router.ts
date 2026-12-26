@@ -16,18 +16,18 @@ export const ROUTE_PATHS: Record<AppRoute, string> = {
 };
 
 export const ROUTE_TITLES: Record<AppRoute, string> = {
-  home: 'Get Heros — Live Hero Auction & Battle',
-  multiplayer: 'Multiplayer Rooms — Get Heros',
-  auction: 'Solo vs Bots — Get Heros',
-  packs: 'Packs — Get Heros',
-  collection: 'Collection — Get Heros',
-  duel: 'Duel — Get Heros',
-  draft: 'Draft — Get Heros',
-  heroedle: 'Heroedle — Get Heros',
-  'how-to-play': 'How to Play — Get Heros',
-  about: 'About — Get Heros',
-  credits: 'Credits — Get Heros',
-  privacy: 'Privacy — Get Heros',
+  home: 'Get Heroes',
+  multiplayer: 'Get Heroes',
+  auction: 'Get Heroes',
+  packs: 'Get Heroes',
+  collection: 'Get Heroes',
+  duel: 'Get Heroes',
+  draft: 'Get Heroes',
+  heroedle: 'Get Heroes',
+  'how-to-play': 'Get Heroes',
+  about: 'Get Heroes',
+  credits: 'Get Heroes',
+  privacy: 'Get Heroes',
 };
 
 const PATH_TO_ROUTE = new Map<string, AppRoute>(
@@ -75,5 +75,5 @@ export function syncRoomUrl(roomCode: string | null) {
   if (window.location.pathname !== targetPath || window.location.search) {
     window.history.replaceState({ route: 'multiplayer', roomCode }, '', targetPath);
   }
-  document.title = roomCode ? `Room ${roomCode.toUpperCase()} — Get Heros` : ROUTE_TITLES.multiplayer;
+  document.title = 'Get Heroes';
 }

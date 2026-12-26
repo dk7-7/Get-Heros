@@ -237,9 +237,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate('home')}
-                  className="font-display inline-flex min-h-[44px] shrink-0 items-center text-[24px] leading-none tracking-wide text-[var(--text)] sm:order-1 sm:text-[28px]"
+                  className="font-display inline-flex min-h-[44px] shrink-0 items-center gap-2 text-[24px] leading-none tracking-wide text-[var(--text)] sm:order-1 sm:text-[28px]"
                 >
-                  GET&nbsp;<span className="text-[var(--bid)]">HEROS</span>
+                  <img
+                    src="/logo.jpg"
+                    alt="Get Heroes logo"
+                    className="h-8 w-8 rounded-[6px] border-2 border-[var(--border)] object-cover"
+                  />
+                  <span>
+                    GET&nbsp;<span className="text-[var(--bid)]">HEROES</span>
+                  </span>
                 </button>
 
                 <div className="flex shrink-0 items-center gap-2 sm:order-3">
@@ -513,7 +520,7 @@ export default function App() {
             <div className="arcade-panel space-y-4 rounded-[16px] p-6">
               <h1 className="font-display text-[40px] leading-none text-[var(--text)]">ABOUT</h1>
               <p className="text-[16px] text-[var(--muted)]">
-                Get Heros features real-time Socket.IO multiplayer rooms (2–10 players) across
+                Get Heroes features real-time Socket.IO multiplayer rooms (2–10 players) across
                 <strong className="text-[var(--text)]"> {HEROES.length} cards in {ALL_UNIVERSES.length} collections</strong>. Packs,
                 Collection, Hero Draft, Duel 1v1, and Heroedle share the same roster.
               </p>
