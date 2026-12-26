@@ -20,7 +20,7 @@ beforeEach(() => {
       },
     }),
   } as unknown as Server;
-  manager = new RoomManager(io, () => HEROES);
+  manager = new RoomManager(io, () => HEROES, () => 0);
 });
 afterEach(() => {
   manager.destroy();

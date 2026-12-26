@@ -115,6 +115,7 @@ export interface AuctionState {
   turnStartedAt: number; // epoch ms when current turn started
   turnEndsAt: number | null; // epoch ms when current turn's decision timer expires
   turnDurationMs: number;
+  introEndsAt?: number | null; // epoch ms when Lot 1 "<Name> opens first" intro finishes
   lastResolution: LotResolution | null;
 }
 

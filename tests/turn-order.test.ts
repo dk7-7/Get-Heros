@@ -18,7 +18,7 @@ beforeEach(() => {
       },
     }),
   } as unknown as Server;
-  manager = new RoomManager(io, () => HEROES);
+  manager = new RoomManager(io, () => HEROES, () => 0);
 });
 
 afterEach(() => {
@@ -147,8 +147,8 @@ describe('Turn-based round-robin auction', () => {
     expect(view().settings.decisionTimeSeconds).toBe(20);
     expect(view().auction?.turnDurationMs).toBe(20_000);
 
-    // Case 1: Opening turn with skips left -> automatic Skip (uses 1 skip)
-    vi.advanceTimersByTime(20_000);
+    // Case 1: Opening turn with skips left -> automatic Skip after 1.5s intro + 20s turn timer
+    vi.advanceTimersByTime(1500 + 20_000);
     expect(view().players.find((p) => p.nickname === 'P1')?.skipsLeft).toBe(0);
     expect(view().auction?.currentTurnPlayerName).toBe('P2');
 
@@ -189,8 +189,8 @@ describe('Turn-based round-robin auction', () => {
     expect(view().settings.decisionTimeSeconds).toBe(60);
     expect(view().auction?.turnDurationMs).toBe(60_000);
 
-    // Act at the last second (59,999ms into 60,000ms) -> succeeds and resets to 60s for P2
-    vi.advanceTimersByTime(59_999);
+    // Act at the last second (1500ms intro + 59,999ms into 60,000ms) -> succeeds and resets to 60s for P2
+    vi.advanceTimersByTime(1500 + 59_999);
     expect(manager.placeBid('P1', 5).ok).toBe(true);
     expect(view().auction?.currentTurnPlayerName).toBe('P2');
     expect(view().auction!.turnEndsAt! - Date.now()).toBe(60_000);
@@ -356,5 +356,142 @@ describe('Turn-based round-robin auction', () => {
     expect(view().phase).toBe('lot-resolved');
     expect(view().auction?.lastResolution?.winnerName).toBe('P2');
     expect(view().auction?.lastResolution?.price).toBe(1);
+  });
+});
+
+describe('Random first opener (crypto.randomInt)', () => {
+  it('picks each of 4 players ~25% of the time across 400 simulated games (18%..32%)', () => {
+    const counts = new Map<string, number>([
+      ['P1', 0],
+      ['P2', 0],
+      ['P3', 0],
+      ['P4', 0],
+    ]);
+
+    for (let g = 0; g < 400; g++) {
+      const localViews = new Map<string, RoomSnapshot>();
+      const localIo = {
+        to: (target: string) => ({
+          emit: (event: string, snapshot: RoomSnapshot) => {
+            if (event === 'room:state') localViews.set(target, snapshot);
+          },
+        }),
+      } as unknown as Server;
+      const realManager = new RoomManager(localIo, () => HEROES);
+      try {
+        const host = realManager.createRoom('P1', 'P1', {
+          maxPlayers: 4,
+          slotsPerPlayer: 2,
+          skipsPerPlayer: 3,
+          budgetPerPlayer: 50,
+        });
+        if (!host.ok) throw Error(host.error);
+        for (const name of ['P2', 'P3', 'P4']) {
+          expect(realManager.joinRoom(name, host.session.code, name).ok).toBe(true);
+        }
+        expect(realManager.startGame('P1').ok).toBe(true);
+        const opener = localViews.get('P1')!.auction!.openerName;
+        counts.set(opener, (counts.get(opener) ?? 0) + 1);
+      } finally {
+        realManager.destroy();
+      }
+    }
+
+    for (const name of ['P1', 'P2', 'P3', 'P4']) {
+      const pct = (counts.get(name)! / 400) * 100;
+      expect(pct).toBeGreaterThanOrEqual(18);
+      expect(pct).toBeLessThanOrEqual(32);
+    }
+  });
+
+  it('rotates opener across 10 lots, picks fresh random on rematch, and preserves openerId on Lot 1 rejoin', () => {
+    const localViews = new Map<string, RoomSnapshot>();
+    const localIo = {
+      to: (target: string) => ({
+        emit: (event: string, snapshot: RoomSnapshot) => {
+          if (event === 'room:state') localViews.set(target, snapshot);
+        },
+      }),
+    } as unknown as Server;
+    const realManager = new RoomManager(localIo, () => HEROES);
+    try {
+      const host = realManager.createRoom('P1', 'P1', {
+        maxPlayers: 4,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 5,
+        budgetPerPlayer: 100,
+      });
+      if (!host.ok) throw Error(host.error);
+      const p2 = realManager.joinRoom('P2', host.session.code, 'P2');
+      const p3 = realManager.joinRoom('P3', host.session.code, 'P3');
+      const p4 = realManager.joinRoom('P4', host.session.code, 'P4');
+      if (!p2.ok || !p3.ok || !p4.ok) throw Error('Join failed');
+
+      const sockFor: Record<string, string> = { P1: 'P1', P2: 'P2', P3: 'P3', P4: 'P4' };
+      const tokenFor: Record<string, string> = {
+        P1: host.session.sessionToken,
+        P2: p2.session.sessionToken,
+        P3: p3.session.sessionToken,
+        P4: p4.session.sessionToken,
+      };
+
+      expect(realManager.startGame('P1').ok).toBe(true);
+      const lot1Snap = localViews.get('P1')!;
+      const lot1OpenerId = lot1Snap.auction!.openerId;
+      const lot1OpenerName = lot1Snap.auction!.openerName;
+      expect(lot1Snap.auction!.introEndsAt).toBeGreaterThan(Date.now());
+
+      // Rejoin during Lot 1 does not re-pick openerId
+      const nonOpener = ['P1', 'P2', 'P3', 'P4'].find((n) => n !== lot1OpenerName)!;
+      realManager.handleDisconnect(nonOpener);
+      const rejoin = realManager.rejoinRoom(`${nonOpener}_new`, host.session.code, tokenFor[nonOpener]);
+      expect(rejoin.ok).toBe(true);
+      if (rejoin.ok) {
+        expect(rejoin.snapshot.auction!.openerId).toBe(lot1OpenerId);
+      }
+      sockFor[nonOpener] = `${nonOpener}_new`;
+
+      // Verify rotation across 10 lots (player list order never changes; opener wraps around)
+      const seats = ['P1', 'P2', 'P3', 'P4'];
+      const startIdx = seats.indexOf(lot1OpenerName);
+      const getP1View = () => localViews.get(sockFor['P1'])!;
+      for (let lot = 1; lot <= 10; lot++) {
+        const snap = getP1View();
+        expect(snap.players.map((p) => p.nickname)).toEqual(seats);
+        expect(snap.auction!.openerName).toBe(seats[(startIdx + lot - 1) % 4]);
+        // Close lot quickly by having everyone skip/no-thanks
+        while (getP1View().phase === 'bidding') {
+          const turnName = getP1View().auction!.currentTurnPlayerName!;
+          expect(realManager.skipLot(sockFor[turnName]).ok).toBe(true);
+        }
+        vi.advanceTimersByTime(1200);
+      }
+
+      // Finish remaining lots to battle and test rematch (bid $1 on opener turn so each lot fills a slot)
+      for (let i = 0; i < 120 && (localViews.get(host.session.code)?.phase ?? getP1View().phase) !== 'battle'; i++) {
+        const cur = getP1View();
+        if (cur.phase === 'bidding' && cur.auction?.currentTurnPlayerName) {
+          const turnName = cur.auction.currentTurnPlayerName;
+          const res =
+            cur.auction.currentBid === 0
+              ? realManager.placeBid(sockFor[turnName], 1)
+              : realManager.skipLot(sockFor[turnName]);
+          if (!res.ok) realManager.skipLot(sockFor[turnName]);
+        } else if (cur.phase === 'lot-resolved') {
+          vi.advanceTimersByTime(1200);
+        }
+      }
+
+      expect(localViews.get(host.session.code)!.phase).toBe('battle');
+      const hostSock = localViews.get(host.session.code)!.players.find((p) => p.isHost)!.nickname;
+      expect(realManager.rematchRoom(sockFor[hostSock]).ok).toBe(true);
+      expect(realManager.startGame(sockFor[hostSock]).ok).toBe(true);
+      const rematchSnap = getP1View();
+      expect(rematchSnap.auction!.lotNumber).toBe(1);
+      expect(rematchSnap.auction!.introEndsAt).toBeGreaterThan(Date.now());
+      expect(seats).toContain(rematchSnap.auction!.openerName);
+    } finally {
+      realManager.destroy();
+    }
   });
 });

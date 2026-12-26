@@ -1,6 +1,6 @@
 import { auctionDeck } from './auction-deck';
 import { getHeroImage } from '../shared/image-manifest';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import type { Server } from 'socket.io';
 import {
   ALL_HUMANS_AWAY_TTL_MS,
@@ -41,6 +41,7 @@ import { BOT_NAMES, decideBotAction } from './bots';
 
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LOT_RESOLVE_PAUSE_MS = 1200;
+const FIRST_OPENER_INTRO_MS = 1500;
 
 interface InternalPlayer extends RoomPlayer {
   skipsLeft: number;
@@ -78,7 +79,8 @@ export class RoomManager {
 
   constructor(
     private io: Server,
-    private getHeroPool: (universes: Universe[]) => Hero[]
+    private getHeroPool: (universes: Universe[]) => Hero[],
+    private randomIndex: (max: number) => number = (max) => randomInt(0, max)
   ) {
     this.cleanupInterval = setInterval(() => this.cleanupIdleRooms(), 60_000);
     this.cleanupInterval.unref?.();
@@ -526,7 +528,11 @@ export class RoomManager {
     }
 
     room.utcDate = getUtcDateString();
-    room.lastOpenerIndex = -1;
+    const firstOpenerIdx = room.players.length > 0 ? this.randomIndex(room.players.length) : 0;
+    room.lastOpenerIndex =
+      room.players.length > 0
+        ? (firstOpenerIdx - 1 + room.players.length) % room.players.length
+        : -1;
     room.poolSize = rawPool.length;
     const enriched = rawPool.map((h) =>
       enrichHeroWithDailyPower(
@@ -595,6 +601,8 @@ export class RoomManager {
 
     const lotNumber = (room.auction?.lotNumber ?? 0) + 1;
     const now = Date.now();
+    const introEndsAt = lotNumber === 1 ? now + FIRST_OPENER_INTRO_MS : null;
+    const turnStart = introEndsAt ?? now;
     const turnDurationMs = room.settings.turnTimerEnabled
       ? room.settings.decisionTimeSeconds * 1000
       : 0;
@@ -614,9 +622,10 @@ export class RoomManager {
       currentTurnPlayerName: openerPick.opener.nickname,
       nextTurnPlayerId: null,
       nextTurnPlayerName: null,
-      turnStartedAt: now,
+      turnStartedAt: turnStart,
       turnEndsAt: null,
       turnDurationMs,
+      introEndsAt,
       lastResolution: null,
     };
 
@@ -627,7 +636,7 @@ export class RoomManager {
     );
     const prevIdx = (openerPick.openerIndex - 1 + room.players.length) % room.players.length;
     const afterId = room.players[prevIdx]?.id ?? null;
-    this.nextTurn(room, afterId, now);
+    this.nextTurn(room, afterId, turnStart);
   }
 
   /**
@@ -797,7 +806,8 @@ export class RoomManager {
     const turnPlayer = room.players.find((p) => p.id === room.auction!.currentTurnPlayerId);
     if (!turnPlayer || !turnPlayer.isBot) return;
 
-    const delay = 550 + Math.floor(Math.random() * 650);
+    const introDelay = room.auction.introEndsAt ? Math.max(0, room.auction.introEndsAt - Date.now()) : 0;
+    const delay = introDelay + 550 + Math.floor(Math.random() * 650);
     room.botTimer = setTimeout(() => {
       if (room.phase !== 'bidding' || !room.auction || room.isPaused) return;
       if (room.auction.currentTurnPlayerId !== turnPlayer.id) return;
@@ -883,6 +893,7 @@ export class RoomManager {
     room.auction.highBidderName = player.nickname;
     player.hasBidThisLot = true;
     room.auction.openerActed = true;
+    room.auction.introEndsAt = null;
 
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');
     this.nextTurn(room, player.id, now);
@@ -926,6 +937,7 @@ export class RoomManager {
     }
 
     player.skippedThisLot = true;
+    room.auction.introEndsAt = null;
     if (check.spendsSkip) {
       player.skipsLeft = Math.max(0, player.skipsLeft - 1);
     }
@@ -1152,6 +1164,7 @@ export class RoomManager {
     const wasCurrentTurn = room.auction?.currentTurnPlayerId === player.id;
     if (room.phase === 'bidding' && room.auction) {
       player.skippedThisLot = true;
+    room.auction.introEndsAt = null;
     }
     this.pushFeed(room, `${player.nickname} is away.`, 'system');
     this.reassignHostIfNeeded(room);

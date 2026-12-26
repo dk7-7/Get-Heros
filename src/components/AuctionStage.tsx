@@ -355,12 +355,19 @@ export function AuctionStage({
   }, [auction, me.id, me.skippedThisLot, prefs]);
 
   // Per-turn decision timer computation
+  const inIntro = Boolean(
+    snapshot.phase === 'bidding' &&
+      auction?.introEndsAt != null &&
+      nowMs + clockOffset < auction.introEndsAt
+  );
   const turnTimerEnabled = Boolean(
     snapshot.settings.turnTimerEnabled && auction && auction.turnEndsAt != null
   );
   const turnRemainingMs =
     turnTimerEnabled && auction && auction.turnEndsAt != null
-      ? Math.max(0, auction.turnEndsAt - (nowMs + clockOffset))
+      ? inIntro
+        ? auction.turnDurationMs
+        : Math.max(0, auction.turnEndsAt - (nowMs + clockOffset))
       : 0;
   const turnSecondsLeft = Math.ceil(turnRemainingMs / 1000);
   const turnPct =
@@ -943,6 +950,15 @@ export function AuctionStage({
           className="contents lg:flex lg:min-h-0 lg:shrink-0 lg:flex-col lg:gap-2 lg:overflow-hidden xl:gap-4"
         >
           <section aria-label="Bidding Controls" className="glass-dock bid-panel relative order-4 shrink-0 overflow-hidden lg:order-2">
+            {inIntro && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-[8px] border-2 border-[var(--border)] bg-[var(--primary)] px-3 py-1.5 text-center font-display text-[16px] tracking-wide text-[var(--primary-text)]"
+              >
+                {auction.openerName} opens first
+              </div>
+            )}
             <div className="bid-head">
               <div className="bid-balance">
                 <Budget value={me.budget} won={won} lowEffects={prefs.lowEffects} />

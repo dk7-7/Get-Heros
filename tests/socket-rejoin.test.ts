@@ -92,7 +92,12 @@ describe('Socket.IO rejoin integration', () => {
     expect(joined.ok).toBe(true);
     if (!joined.ok) return;
 
+    const startStatePromise = waitForState(alice, (s) => s.phase === 'bidding');
     expect((await emitAck(alice, 'room:start')).ok).toBe(true);
+    const startState = await startStatePromise;
+    if (startState.auction?.currentTurnPlayerName === 'Bob') {
+      expect((await emitAck(bob, 'auction:skip')).ok).toBe(true);
+    }
 
     // Stranger with code is rejected
     const strangerRes = await emitAck(stranger, 'room:join', { code, nickname: 'Eve' });
@@ -151,23 +156,31 @@ describe('Socket.IO rejoin integration', () => {
     expect(oldBid.ok).toBe(false);
 
     // Finish the auction to reach battle:
-    // Bob skips Lot 1 -> Alice wins Lot 1 (1/2)
-    expect((await emitAck(bob, 'auction:skip')).ok).toBe(true);
+    // If Bob hasn't already skipped Lot 1, Bob skips Lot 1 -> Alice wins Lot 1 (1/2)
+    if (startState.auction?.currentTurnPlayerName !== 'Bob') {
+      expect((await emitAck(bob, 'auction:skip')).ok).toBe(true);
+    }
     await new Promise((r) => setTimeout(r, 1350));
 
-    // Lot 2: Bob bids $5, Alice skips -> Bob wins Lot 2 (1/2)
-    expect((await emitAck(bob, 'auction:bid', { amount: 5 })).ok).toBe(true);
-    expect((await emitAck(alice3, 'auction:skip')).ok).toBe(true);
-    await new Promise((r) => setTimeout(r, 1350));
-
-    // Lot 3: Alice bids $5, Bob skips -> Alice wins Lot 3 (2/2, full!)
-    expect((await emitAck(alice3, 'auction:bid', { amount: 5 })).ok).toBe(true);
-    expect((await emitAck(bob, 'auction:skip')).ok).toBe(true);
-    await new Promise((r) => setTimeout(r, 1350));
-
-    // Lot 4: Bob bids $1 -> closes immediately -> Battle!
+    // Finish remaining lots to reach battle regardless of who opened Lot 1
     const battlePromise = waitForEvent(alice3, 'game:battle-results');
-    expect((await emitAck(bob, 'auction:bid', { amount: 1 })).ok).toBe(true);
+    for (let step = 0; step < 10; step++) {
+      const snap = await emitAck<{ session: SessionInfo; snapshot: RoomSnapshot }>(
+        alice3,
+        'room:rejoin',
+        { code, sessionToken: created.session.sessionToken }
+      );
+      if (!snap.ok) break;
+      if (snap.snapshot.phase === 'battle') break;
+      if (snap.snapshot.phase === 'bidding' && snap.snapshot.auction) {
+        const turnName = snap.snapshot.auction.currentTurnPlayerName;
+        const turnSock = turnName === 'Alice' ? alice3 : bob;
+        const otherSock = turnName === 'Alice' ? bob : alice3;
+        expect((await emitAck(turnSock, 'auction:bid', { amount: 5 })).ok).toBe(true);
+        await emitAck(otherSock, 'auction:skip');
+      }
+      await new Promise((r) => setTimeout(r, 1350));
+    }
     await battlePromise;
 
     // Alice disconnects and rejoins during battle

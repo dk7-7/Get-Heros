@@ -105,7 +105,8 @@ describe('200 automated bot games stress test', () => {
             const prevLot = state.auction.lotNumber;
             const prevBid = state.auction.currentBid;
             const prevTurn = state.auction.currentTurnPlayerId;
-            vi.advanceTimersByTime(1500);
+            const introWait = state.auction.introEndsAt ? 1500 : 0;
+            vi.advanceTimersByTime(introWait + 1500);
             const after = views.get(hostSock) ?? views.get(code)!;
             const progressed =
               after.phase !== 'bidding' ||
