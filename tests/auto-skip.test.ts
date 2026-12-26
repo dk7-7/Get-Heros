@@ -27,10 +27,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function start(bot = false, timerEnabled = true) {
+function start(bot = false) {
   const host = manager.createRoom('Alice', 'Alice', {
     budgetPerPlayer: 50, slotsPerPlayer: 2, skipsPerPlayer: 3,
-    bidTimerSeconds: 10, timerEnabled,
   });
   if (!host.ok) throw Error(host.error);
   for (const name of ['Bob', 'Charlie']) {
@@ -48,7 +47,7 @@ function sellFirstToAlice() {
   expect(calculateMaxBid(player('Alice'), 2)).toBe(45);
 }
 
-it.each([44, 45, 46])('checks $%i against max $45, including expiry and the next lot', price => {
+it.each([44, 45, 46])('checks $%i against max $45, including turn advance and the next lot', price => {
   start();
   sellFirstToAlice();
   expect(manager.placeBid('Bob', price).ok).toBe(true);
@@ -65,8 +64,14 @@ it.each([44, 45, 46])('checks $%i against max $45, including expiry and the next
     expect(player('Alice', 'Charlie').skipsLeft).toBeNull();
     expect(player('Alice', 'Charlie').skippedThisLot).toBe(true);
     expect(view().feed.some(f => f.kind === 'skip')).toBe(false);
+    expect(view().auction?.currentTurnPlayerName).toBe('Charlie');
+    expect(manager.skipLot('Charlie').ok).toBe(true);
+  } else {
+    expect(view().auction?.currentTurnPlayerName).toBe('Charlie');
+    expect(manager.skipLot('Charlie').ok).toBe(true);
+    expect(view().auction?.currentTurnPlayerName).toBe('Alice');
+    expect(manager.skipLot('Alice').ok).toBe(true);
   }
-  vi.advanceTimersByTime(10000);
   expect(view().auction?.lastResolution?.winnerName).toBe('Bob');
   expect(player('Alice').skipsLeft).toBe(3);
   vi.advanceTimersByTime(1200);
@@ -76,8 +81,8 @@ it.each([44, 45, 46])('checks $%i against max $45, including expiry and the next
   expect(player('Alice').skipsLeft).toBe(3);
 });
 
-it('closes immediately at the reserved maximum for multiple humans and a bot with no clock', () => {
-  start(true, false);
+it('closes immediately at the reserved maximum for multiple humans and a bot', () => {
+  start(true);
   expect(manager.placeBid('Alice', 49).ok).toBe(true);
   expect(view().phase).toBe('lot-resolved');
   expect(view().auction?.lastResolution?.winnerName).toBe('Alice');
@@ -96,9 +101,9 @@ it('prices out a former leader, preserves a manual pass and keeps a full squad w
   start();
   sellFirstToAlice();
   manager.placeBid('Bob', 1);
+  manager.skipLot('Charlie');
   manager.placeBid('Alice', 2);
   manager.skipLot('Bob');
-  manager.skipLot('Charlie');
   vi.advanceTimersByTime(1200);
   expect(player('Alice').squad.length).toBe(2);
   manager.placeBid('Charlie', 48);
@@ -131,8 +136,6 @@ it('auto-skips bk (budget $3, 2/5 slots, max $1) when Nova bids $2 and sells imm
     budgetPerPlayer: 50,
     slotsPerPlayer: 5,
     skipsPerPlayer: 3,
-    bidTimerSeconds: 20,
-    timerEnabled: true,
   });
   if (!host.ok) throw Error(host.error);
   expect(manager.joinRoom('bk', host.session.code, 'bk').ok).toBe(true);
@@ -176,8 +179,6 @@ it('keeps 3-player lot open while another non-leader can still bid, and auto-ski
     budgetPerPlayer: 50,
     slotsPerPlayer: 5,
     skipsPerPlayer: 3,
-    bidTimerSeconds: 20,
-    timerEnabled: true,
   });
   if (!host.ok) throw Error(host.error);
   expect(manager.joinRoom('bk', host.session.code, 'bk').ok).toBe(true);

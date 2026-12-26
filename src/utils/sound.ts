@@ -155,6 +155,11 @@ export const sfx = {
     playTone({ freq: 523.25, duration: 0.22, type: 'sine', gain: 0.08, prefs });
     playTone({ freq: 659.25, duration: 0.28, type: 'sine', gain: 0.08, delay: 0.08, prefs });
   },
+  yourTurn(prefs: GamePreferences) {
+    playTone({ freq: 587.33, endFreq: 783.99, duration: 0.14, type: 'triangle', gain: 0.14, prefs });
+    playTone({ freq: 880, duration: 0.18, type: 'sine', gain: 0.12, delay: 0.09, prefs });
+    triggerHaptic([35, 30, 50], prefs);
+  },
   win(prefs: GamePreferences) {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       playTone({ freq: f, duration: 0.28, type: 'triangle', gain: 0.15, delay: i * 0.09, prefs });

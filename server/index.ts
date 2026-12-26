@@ -132,6 +132,11 @@ export function createAppServer() {
       if (typeof ack === 'function') ack(res);
     });
 
+    socket.on('auction:host-pass', (_payload, ack) => {
+      const res = roomManager.hostPassTurn(socket.id);
+      if (typeof ack === 'function') ack(res);
+    });
+
     socket.on('room:leave', (_payload, ack) => {
       roomManager.leaveRoom(socket.id);
       if (typeof ack === 'function') ack({ ok: true });

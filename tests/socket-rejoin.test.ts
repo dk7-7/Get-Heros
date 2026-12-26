@@ -78,7 +78,7 @@ describe('Socket.IO rejoin integration', () => {
     const created = await emitAck<{ session: SessionInfo; snapshot: RoomSnapshot }>(
       alice,
       'room:create',
-      { nickname: 'Alice', settings: { slotsPerPlayer: 2, budgetPerPlayer: 50, bidTimerSeconds: 20 } }
+      { nickname: 'Alice', settings: { slotsPerPlayer: 2, budgetPerPlayer: 50 } }
     );
     expect(created.ok).toBe(true);
     if (!created.ok) return;

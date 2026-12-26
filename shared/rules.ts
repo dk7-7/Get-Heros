@@ -17,8 +17,13 @@ import type {
 import { ALL_UNIVERSES } from './types';
 
 export const RECONNECT_GRACE_MS = 60_000;
+export const IDLE_PASS_AFTER_MS = 60_000;
 export const ALL_HUMANS_AWAY_TTL_MS = 10 * 60_000;
 export const IDLE_ROOM_TTL_MS = 30 * 60_000;
+export const MIN_DECISION_TIME_SECONDS = 20;
+export const MAX_DECISION_TIME_SECONDS = 60;
+export const DECISION_TIME_STEP = 5;
+export const DEFAULT_DECISION_TIME_SECONDS = 30;
 export const MIN_BUDGET_PER_PLAYER = 50;
 export const MAX_BUDGET_PER_PLAYER = 1000;
 export const BUDGET_STEP = 50;
@@ -200,6 +205,54 @@ export function pickNextOpener(
   return null;
 }
 
+export function isTurnEligible(
+  player: Pick<RoomPlayer, 'id' | 'squad' | 'budget' | 'skippedThisLot' | 'isBot' | 'connected'>,
+  highBidderId: string | null,
+  slotsPerPlayer: number
+): boolean {
+  if (!isPlayerEligible(player, slotsPerPlayer)) return false;
+  if (player.skippedThisLot) return false;
+  if (highBidderId && player.id === highBidderId) return false;
+  if (!player.isBot && !player.connected) return false;
+  return true;
+}
+
+/**
+ * Find the next eligible seat in fixed round-robin order after `afterPlayerId`.
+ */
+export function pickNextTurnPlayer(
+  players: RoomPlayer[],
+  afterPlayerId: string | null,
+  highBidderId: string | null,
+  slotsPerPlayer: number
+): RoomPlayer | null {
+  if (players.length === 0) return null;
+  const startIdx = afterPlayerId ? players.findIndex((p) => p.id === afterPlayerId) : -1;
+  for (let step = 1; step <= players.length; step++) {
+    const idx = ((startIdx < 0 ? -1 : startIdx) + step) % players.length;
+    const candidate = players[idx];
+    if (isTurnEligible(candidate, highBidderId, slotsPerPlayer)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+export function computeTurnOrder(
+  players: RoomPlayer[],
+  currentTurnPlayerId: string | null,
+  highBidderId: string | null,
+  slotsPerPlayer: number
+): { current: RoomPlayer | null; next: RoomPlayer | null } {
+  const current = currentTurnPlayerId
+    ? players.find((p) => p.id === currentTurnPlayerId && isTurnEligible(p, highBidderId, slotsPerPlayer)) ?? null
+    : null;
+  if (!current) return { current: null, next: null };
+  const candidateNext = pickNextTurnPlayer(players, current.id, highBidderId, slotsPerPlayer);
+  const next = candidateNext && candidateNext.id !== current.id ? candidateNext : null;
+  return { current, next };
+}
+
 export function validateBid(params: {
   player: RoomPlayer;
   amount: number;
@@ -208,8 +261,12 @@ export function validateBid(params: {
   slotsPerPlayer: number;
   openerId?: string;
   openerActed?: boolean;
+  currentTurnPlayerId?: string | null;
 }): { ok: true } | { ok: false; error: string } {
-  const { player, amount, currentBid, highBidderId, slotsPerPlayer, openerId, openerActed } = params;
+  const { player, amount, currentBid, highBidderId, slotsPerPlayer, openerId, openerActed, currentTurnPlayerId } = params;
+  if (currentTurnPlayerId !== undefined && player.id !== currentTurnPlayerId) {
+    return { ok: false, error: 'Wait for your turn.' };
+  }
   if (openerActed === false && openerId && player.id !== openerId) {
     return { ok: false, error: 'Wait for the opener to act first.' };
   }
@@ -236,13 +293,6 @@ export function validateBid(params: {
     };
   }
   return { ok: true };
-}
-
-/**
- * Every accepted bid restarts the timer to the room's full bid timer duration.
- */
-export function computeUpdatedEndsAt(nowMs: number, timerDurationMs: number): number {
-  return nowMs + timerDurationMs;
 }
 
 export function shouldCloseLotEarly(
@@ -274,8 +324,12 @@ export function validateSkipOrOut(params: {
   slotsPerPlayer: number;
   openerId: string;
   openerActed: boolean;
+  currentTurnPlayerId?: string | null;
 }): { ok: true; spendsSkip: boolean } | { ok: false; error: string } {
-  const { player, highBidderId, slotsPerPlayer, openerId, openerActed } = params;
+  const { player, highBidderId, slotsPerPlayer, openerId, openerActed, currentTurnPlayerId } = params;
+  if (currentTurnPlayerId !== undefined && player.id !== currentTurnPlayerId) {
+    return { ok: false, error: 'Wait for your turn.' };
+  }
   if (!isPlayerEligible(player, slotsPerPlayer)) {
     return { ok: false, error: 'You are watching this lot.' };
   }
@@ -311,8 +365,10 @@ export function sanitizeRoomSettings(input: Partial<RoomSettings>): {
   const maxPlayers = Math.round(Number(input.maxPlayers));
   const slotsPerPlayer = Math.round(Number(input.slotsPerPlayer));
   const skipsPerPlayer = Math.round(Number(input.skipsPerPlayer));
-  const timerEnabled = input.timerEnabled === undefined ? true : Boolean(input.timerEnabled);
-  const bidTimerSeconds = Math.round(Number(input.bidTimerSeconds));
+  const turnTimerEnabled =
+    input.turnTimerEnabled === undefined ? true : Boolean(input.turnTimerEnabled);
+  const rawDecisionTime = input.decisionTimeSeconds ?? DEFAULT_DECISION_TIME_SECONDS;
+  const decisionTimeSeconds = Math.round(Number(rawDecisionTime));
   const rawBudget = input.budgetPerPlayer ?? DEFAULT_BUDGET_PER_PLAYER;
   const budgetPerPlayer = Math.round(Number(rawBudget));
   const luckEnabled = Boolean(input.luckEnabled);
@@ -326,8 +382,16 @@ export function sanitizeRoomSettings(input: Partial<RoomSettings>): {
   if (!Number.isFinite(skipsPerPlayer) || skipsPerPlayer < 1 || skipsPerPlayer > 10) {
     return { ok: false, error: 'Skips per player must be between 1 and 10.' };
   }
-  if (!Number.isFinite(bidTimerSeconds) || bidTimerSeconds < 10 || bidTimerSeconds > 60) {
-    return { ok: false, error: 'Bid timer must be between 10 and 60 seconds.' };
+  if (
+    !Number.isFinite(decisionTimeSeconds) ||
+    decisionTimeSeconds < MIN_DECISION_TIME_SECONDS ||
+    decisionTimeSeconds > MAX_DECISION_TIME_SECONDS ||
+    decisionTimeSeconds % DECISION_TIME_STEP !== 0
+  ) {
+    return {
+      ok: false,
+      error: `Decision time must be between ${MIN_DECISION_TIME_SECONDS} and ${MAX_DECISION_TIME_SECONDS} seconds in ${DECISION_TIME_STEP}s steps.`,
+    };
   }
   if (
     !Number.isFinite(budgetPerPlayer) ||
@@ -363,8 +427,8 @@ export function sanitizeRoomSettings(input: Partial<RoomSettings>): {
       maxPlayers,
       slotsPerPlayer,
       skipsPerPlayer,
-      timerEnabled,
-      bidTimerSeconds,
+      turnTimerEnabled,
+      decisionTimeSeconds,
       budgetPerPlayer,
       luckEnabled,
       collectionMode,

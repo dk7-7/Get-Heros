@@ -56,8 +56,8 @@ export interface RoomSettings {
   maxPlayers: number; // 2..10
   slotsPerPlayer: number; // 2..10 (default 5)
   skipsPerPlayer: number; // 1..10 (default 3)
-  timerEnabled: boolean; // default true
-  bidTimerSeconds: number; // 10..60 (default 20)
+  turnTimerEnabled: boolean; // default true
+  decisionTimeSeconds: number; // 20..60 step 5 (default 30)
   budgetPerPlayer: number; // 50..1000 step 50 (default 100)
   luckEnabled: boolean; // default false
   collectionMode?: CollectionMode;
@@ -108,8 +108,13 @@ export interface AuctionState {
   openerId: string;
   openerName: string;
   openerActed: boolean;
-  endsAt: number; // epoch ms
-  timerDurationMs: number;
+  currentTurnPlayerId: string | null;
+  currentTurnPlayerName: string | null;
+  nextTurnPlayerId: string | null;
+  nextTurnPlayerName: string | null;
+  turnStartedAt: number; // epoch ms when current turn started
+  turnEndsAt: number | null; // epoch ms when current turn's decision timer expires
+  turnDurationMs: number;
   lastResolution: LotResolution | null;
 }
 
@@ -220,8 +225,8 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   maxPlayers: 6,
   slotsPerPlayer: 5,
   skipsPerPlayer: 3,
-  timerEnabled: true,
-  bidTimerSeconds: 20,
+  turnTimerEnabled: true,
+  decisionTimeSeconds: 30,
   budgetPerPlayer: 100,
   luckEnabled: false,
   collectionMode: 'mixed',

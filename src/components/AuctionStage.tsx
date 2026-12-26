@@ -1,4 +1,4 @@
-import { BidStatus, Budget, BidTimer, chipSound } from './BidPanel';
+import { BidStatus, Budget, TurnBadge, chipSound } from './BidPanel';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { RoomPlayer, RoomSnapshot } from '../../shared/types';
 import {
+  IDLE_PASS_AFTER_MS,
   calculateMaxBid,
   getAdjustedHeroStats,
   getEmptySlots,
@@ -34,6 +35,7 @@ interface AuctionStageProps {
   error: string | null;
   onBid: (amount: number) => void;
   onSkip: () => void;
+  onHostPass?: () => void;
   onLeave: () => void;
   pendingAction?: 'bid' | 'skip' | null;
 }
@@ -121,6 +123,7 @@ export function AuctionStage({
   error,
   onBid,
   onSkip,
+  onHostPass,
   onLeave,
   pendingAction = null,
 }: AuctionStageProps) {
@@ -144,6 +147,7 @@ export function AuctionStage({
   const prevLotRef = useRef<number | null>(null);
   const prevBidRef = useRef<number>(0);
   const prevSecondRef = useRef<number | null>(null);
+  const prevTurnKeyRef = useRef<string | null>(null);
   const prevResLotRef = useRef<number | null>(null);
   const lotForBidRef = useRef<number | null>(null);
   const bidForLockRef = useRef<number>(0);
@@ -236,7 +240,6 @@ export function AuctionStage({
       prevLotRef.current = auction.lotNumber;
       prevBidRef.current = auction.currentBid;
       prevLeaderRef.current = auction.highBidderId;
-      prevSecondRef.current = null;
       setOutbidFlash(false);
       sfx.reveal(prefs);
 
@@ -351,21 +354,51 @@ export function AuctionStage({
     }
   }, [auction, me.id, me.skippedThisLot, prefs]);
 
-  // Timer computation
-  const remainingMs = auction ? Math.max(0, auction.endsAt - (nowMs + clockOffset)) : 0;
-  const secondsLeft = Math.ceil(remainingMs / 1000);
-  const timerPct = auction && auction.timerDurationMs > 0
-    ? Math.max(0, Math.min(100, (remainingMs / auction.timerDurationMs) * 100))
-    : 0;
+  // Per-turn decision timer computation
+  const turnTimerEnabled = Boolean(
+    snapshot.settings.turnTimerEnabled && auction && auction.turnEndsAt != null
+  );
+  const turnRemainingMs =
+    turnTimerEnabled && auction && auction.turnEndsAt != null
+      ? Math.max(0, auction.turnEndsAt - (nowMs + clockOffset))
+      : 0;
+  const turnSecondsLeft = Math.ceil(turnRemainingMs / 1000);
+  const turnPct =
+    turnTimerEnabled && auction && auction.turnDurationMs > 0
+      ? Math.max(0, Math.min(100, (turnRemainingMs / auction.turnDurationMs) * 100))
+      : 0;
+  const isTurnActiveForMe = Boolean(
+    snapshot.phase === 'bidding' && auction && auction.currentTurnPlayerId === me.id
+  );
+  const turnUrgent = Boolean(
+    turnTimerEnabled &&
+      snapshot.phase === 'bidding' &&
+      turnSecondsLeft > 0 &&
+      turnSecondsLeft <= 5
+  );
 
+  // Soft tick in last 5s for the active player only
   useEffect(() => {
-    if (!snapshot.settings.timerEnabled || snapshot.phase !== 'bidding' || !auction) return;
-    if (prevSecondRef.current === secondsLeft) return;
-    prevSecondRef.current = secondsLeft;
-    if (secondsLeft > 0 && secondsLeft <= 5) {
+    if (!turnTimerEnabled || !isTurnActiveForMe || !auction) {
+      prevSecondRef.current = null;
+      return;
+    }
+    if (prevSecondRef.current === turnSecondsLeft) return;
+    prevSecondRef.current = turnSecondsLeft;
+    if (turnSecondsLeft > 0 && turnSecondsLeft <= 5) {
       sfx.tick(prefs, true);
     }
-  }, [secondsLeft, snapshot.phase, snapshot.settings.timerEnabled, auction, prefs]);
+  }, [turnTimerEnabled, turnSecondsLeft, isTurnActiveForMe, auction, prefs]);
+
+  // Sound + vibration when it becomes your turn
+  useEffect(() => {
+    if (snapshot.phase !== 'bidding' || !auction) return;
+    if (auction.currentTurnPlayerId !== me.id) return;
+    const key = `${auction.lotNumber}:${auction.turnStartedAt}`;
+    if (prevTurnKeyRef.current === key) return;
+    prevTurnKeyRef.current = key;
+    sfx.yourTurn(prefs);
+  }, [snapshot.phase, auction?.lotNumber, auction?.currentTurnPlayerId, auction?.turnStartedAt, me.id, prefs]);
 
   // Keyboard shortcuts (1/2/3 add $1/$5/$10, Enter bids, S skips, M mutes)
   useEffect(() => {
@@ -381,8 +414,8 @@ export function AuctionStage({
       const empty = getEmptySlots(me, snapshot.settings.slotsPerPlayer);
       const maxB = calculateMaxBid(me, snapshot.settings.slotsPerPlayer);
       const leader = auction.highBidderId === me.id;
-      const waitingOpener = !auction.openerActed && auction.openerId !== me.id;
-      if (empty <= 0 || me.skippedThisLot || leader || waitingOpener) return;
+      const notMyTurn = auction.currentTurnPlayerId !== me.id;
+      if (empty <= 0 || me.skippedThisLot || leader || notMyTurn) return;
 
       const floor = auction.currentBid + 1;
       const step = e.key === '1' ? 1 : e.key === '2' ? 5 : e.key === '3' ? 10 : 0;
@@ -467,14 +500,20 @@ export function AuctionStage({
   const isResolved = snapshot.phase !== 'bidding' || resolution !== null;
   const isWatching = emptySlots <= 0 || me.budget <= 0;
   const isOpener = auction.openerId === me.id;
-  const waitingForOpener = !isResolved && !auction.openerActed && !isOpener;
-  const openerTurnToOpen = !isResolved && !auction.openerActed && isOpener;
+  const isMyTurn = !isResolved && auction.currentTurnPlayerId === me.id;
+  const turnPlayer = auction.currentTurnPlayerId
+    ? snapshot.players.find((p) => p.id === auction.currentTurnPlayerId) ?? null
+    : null;
+  const idleMs = Math.max(0, (nowMs + clockOffset) - auction.turnStartedAt);
+  const canHostPass =
+    !snapshot.settings.turnTimerEnabled &&
+    !isResolved &&
+    me.isHost &&
+    Boolean(onHostPass && turnPlayer && !turnPlayer.isBot && turnPlayer.connected && idleMs >= IDLE_PASS_AFTER_MS);
   const isLeader = !isResolved && auction.highBidderId === me.id;
   const wasOutbid =
     !isResolved &&
     !me.skippedThisLot && !isLeader && (outbidFlash || me.hasBidThisLot);
-  const timerEnabled = snapshot.settings.timerEnabled;
-  const urgent = timerEnabled && secondsLeft <= 5 && snapshot.phase === 'bidding';
   const totalSlotsFilled = snapshot.players.reduce((acc, p) => acc + p.squad.length, 0);
   const totalSlotsNeeded = snapshot.players.length * snapshot.settings.slotsPerPlayer;
   const cardAdjStats = getAdjustedHeroStats(auction.currentHero);
@@ -490,12 +529,17 @@ export function AuctionStage({
   const status = isResolved ? (resolution?.winnerName ? 'sold' : 'closed')
     : me.autoSkippedThisLot ? 'limit'
     : isWatching ? 'watch' : isLeader ? 'lead' : me.skippedThisLot ? 'out'
-    : waitingForOpener ? 'wait' : wasOutbid ? 'outbid' : 'move';
-  const isOpeningTurn = auction.currentBid === 0 && !auction.openerActed && isOpener;
-  const locked = snapshot.phase !== 'bidding' || waitingForOpener || me.skippedThisLot || pendingAction !== null;
+    : !isMyTurn ? 'wait' : wasOutbid ? 'outbid' : 'move';
+  const isOpeningTurn = auction.currentBid === 0 && !auction.openerActed && isOpener && isMyTurn;
+  const locked = snapshot.phase !== 'bidding' || !isMyTurn || me.skippedThisLot || pendingAction !== null;
   const controlsDisabled = locked || isLeader;
   const amount = Math.max(minValidBid, Math.min(maxBid, bidAmount));
   const skips = me.skipsLeft ?? 0;
+  const autoActionLabel = isOpeningTurn
+    ? skips <= 0
+      ? 'Auto: Bid $1'
+      : 'Auto: Skip'
+    : 'Auto: No thanks';
   const squadColsClass =
     slotsCount > 5
       ? 'lg:grid-cols-10'
@@ -684,19 +728,24 @@ export function AuctionStage({
         >
           {snapshot.players.map((p) => {
             const wonThisLot = Boolean(resolution && resolution.winnerId === p.id);
-            const isPlayerOpener = !isResolved && auction.openerId === p.id;
+            const isCurrentTurn = !isResolved && auction.currentTurnPlayerId === p.id;
+            const isNextTurn = !isResolved && auction.nextTurnPlayerId === p.id;
             const leading = !isResolved && auction.highBidderId === p.id;
             const isYou = p.id === me.id;
             const isAway = !p.isBot && !p.connected;
             const pOutbid = isYou && wasOutbid;
             const stateLabel = wonThisLot
               ? 'WON'
+              : isCurrentTurn
+              ? turnTimerEnabled
+                ? `${turnSecondsLeft}s`
+                : 'TURN'
               : leading
               ? 'LEAD'
+              : isNextTurn
+              ? 'NEXT'
               : isAway
               ? 'Away'
-              : isPlayerOpener && !auction.openerActed
-              ? 'OPEN'
               : pOutbid
               ? 'OUTBID'
               : p.skippedThisLot
@@ -705,12 +754,16 @@ export function AuctionStage({
               : `${p.squad.length}/${slotsCount}`;
             const stateColor = wonThisLot
               ? 'text-[var(--lead)]'
+              : isCurrentTurn
+              ? turnUrgent
+                ? 'text-[var(--urgent)]'
+                : 'text-[var(--blue)]'
               : leading
               ? 'text-[var(--lead)]'
+              : isNextTurn
+              ? 'text-[var(--money)]'
               : isAway
               ? 'text-[var(--orange)]'
-              : isPlayerOpener && !auction.openerActed
-              ? 'text-[var(--blue)]'
               : pOutbid
               ? 'text-[var(--urgent)]'
               : 'text-[var(--muted)]';
@@ -720,12 +773,13 @@ export function AuctionStage({
                 key={p.id}
                 type="button"
                 data-player-id={p.id}
+                data-turn-active={isCurrentTurn ? 'true' : undefined}
                 onClick={() => setSelectedPlayerId(p.id)}
                 className={`relative flex min-w-[98px] shrink-0 flex-col overflow-hidden rounded-[8px] border-2 bg-[var(--surface)] px-2 py-1 text-left transition ${
-                  wonThisLot || leading
+                  isCurrentTurn
+                    ? 'border-[var(--blue)] ring-2 ring-[var(--blue)]/40'
+                    : wonThisLot || leading
                     ? 'border-[var(--lead)]'
-                    : isPlayerOpener && !auction.openerActed
-                    ? 'border-[var(--blue)]'
                     : 'border-[var(--border)]'
                 }`}
               >
@@ -895,8 +949,28 @@ export function AuctionStage({
                 <span>Max ${maxBid}</span>
               </div>
               <BidStatus state={status} maxBid={maxBid} />
-              <BidTimer enabled={timerEnabled} seconds={secondsLeft} percent={timerPct} urgent={urgent} />
+              <TurnBadge
+                isMyTurn={isMyTurn}
+                turnPlayerName={auction.currentTurnPlayerName}
+                nextPlayerName={auction.nextTurnPlayerName}
+                isResolved={isResolved}
+                winnerName={resolution?.winnerName ?? null}
+                timerEnabled={turnTimerEnabled}
+                seconds={turnSecondsLeft}
+                percent={turnPct}
+                urgent={turnUrgent}
+                autoActionLabel={autoActionLabel}
+              />
             </div>
+            {canHostPass && (
+              <button
+                type="button"
+                onClick={onHostPass}
+                className="w-full rounded-[8px] border-2 border-[var(--border)] bg-[var(--orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--orange-text)] transition hover:brightness-95"
+              >
+                Pass for them
+              </button>
+            )}
             {!isResolved && !isWatching && !me.skippedThisLot && (
               <>
                 <div className="bid-chips">
@@ -969,18 +1043,24 @@ export function AuctionStage({
               {snapshot.players.map((p) => {
                 const wonThisLot = Boolean(resolution && resolution.winnerId === p.id);
                 const isPlayerOpener = !isResolved && auction.openerId === p.id;
+                const isCurrentTurn = !isResolved && auction.currentTurnPlayerId === p.id;
+                const isNextTurn = !isResolved && auction.nextTurnPlayerId === p.id;
                 const leading = !isResolved && auction.highBidderId === p.id;
                 const isYou = p.id === me.id;
                 const isAway = !p.isBot && !p.connected;
                 const pOutbid = isYou && wasOutbid;
                 const stateLabel = wonThisLot
                   ? 'WON'
+                  : isCurrentTurn
+                  ? turnTimerEnabled
+                    ? `${turnSecondsLeft}s`
+                    : 'Turn'
                   : leading
                   ? 'Leading'
+                  : isNextTurn
+                  ? 'Next'
                   : isAway
                   ? 'Away'
-                  : isPlayerOpener && !auction.openerActed
-                  ? 'Opener'
                   : pOutbid
                   ? 'Outbid'
                   : p.skippedThisLot
@@ -989,12 +1069,16 @@ export function AuctionStage({
                   : 'Active';
                 const stateColor = wonThisLot
                   ? 'text-[var(--lead)]'
+                  : isCurrentTurn
+                  ? turnUrgent
+                    ? 'text-[var(--urgent)]'
+                    : 'text-[var(--blue)]'
                   : leading
                   ? 'text-[var(--lead)]'
+                  : isNextTurn
+                  ? 'text-[var(--money)]'
                   : isAway
                   ? 'text-[var(--orange)]'
-                  : isPlayerOpener && !auction.openerActed
-                  ? 'text-[var(--blue)]'
                   : pOutbid
                   ? 'text-[var(--urgent)]'
                   : 'text-[var(--muted)]';
@@ -1004,19 +1088,20 @@ export function AuctionStage({
                     key={p.id}
                     type="button"
                     data-player-id={p.id}
+                    data-turn-active={isCurrentTurn ? 'true' : undefined}
                     onClick={() => setSelectedPlayerId(p.id)}
                     className={`relative grid h-8 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 overflow-hidden rounded-[8px] border-2 bg-[var(--surface-deep)] px-2 text-left transition xl:h-9 ${
-                      wonThisLot || leading
+                      isCurrentTurn
+                        ? 'border-[var(--blue)] ring-2 ring-[var(--blue)]/40'
+                        : wonThisLot || leading
                         ? 'border-[var(--lead)]'
-                        : isPlayerOpener && !auction.openerActed
-                        ? 'border-[var(--blue)]'
                         : 'border-[var(--border)]'
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 rounded-[8px] transition-opacity duration-250 ease-out"
-                      style={{ backgroundColor: p.color, opacity: leading ? 0.16 : 0 }}
+                      style={{ backgroundColor: p.color, opacity: isCurrentTurn || leading ? 0.16 : 0 }}
                     />
                     <span className="relative flex min-w-0 items-center gap-1.5 truncate text-[14px] font-bold text-[var(--text)]">
                       <span
@@ -1025,8 +1110,18 @@ export function AuctionStage({
                         style={{ backgroundColor: p.color }}
                       />
                       <span className="truncate">{isYou ? `${p.nickname} (You)` : p.nickname}</span>
-                      {isPlayerOpener && (
+                      {isCurrentTurn && (
                         <span className="rounded bg-[var(--blue)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--blue-text)]">
+                          Turn
+                        </span>
+                      )}
+                      {isNextTurn && !isCurrentTurn && (
+                        <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--money)]">
+                          Next
+                        </span>
+                      )}
+                      {isPlayerOpener && !isCurrentTurn && (
+                        <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--muted)]">
                           Open
                         </span>
                       )}

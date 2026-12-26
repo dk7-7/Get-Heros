@@ -16,7 +16,7 @@
   align-items: center;
   gap: 6px;
 }
-.bid-head { grid-template-columns: auto minmax(0, 1fr) 48px; }
+.bid-head { grid-template-columns: auto minmax(0, 1fr) auto; }
 .bid-balance, .bid-wallet strong {
   display: flex;
   align-items: center;
@@ -31,17 +31,65 @@
 .bid-status.outbid { color: var(--urgent); }
 .bid-status.sold { color: var(--lead); }
 .bid-status.limit { font-size: 12px; white-space: normal; line-height: 1.2; }
+.bid-turn-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bid-turn-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.bid-turn-meta strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--blue);
+}
+.bid-turn-auto {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
 .bid-clock {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   color: var(--blue);
+  shrink: 0;
 }
 .bid-clock svg { position: absolute; inset: 0; fill: none; stroke-width: 6; transform: rotate(-90deg); }
-.bid-clock strong { font: 400 22px/1 var(--font-display); color: var(--text); }
+.bid-clock strong { font: 400 20px/1 var(--font-display); color: var(--text); }
 .bid-clock.urgent, .bid-clock.urgent strong { color: var(--urgent); }
+.bid-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: var(--arcade-outline-sm);
+  background: var(--surface-deep);
+  text-align: right;
+  line-height: 1.15;
+}
+.bid-turn strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.bid-turn.waiting strong {
+  color: var(--muted);
+}
+.bid-turn-next {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
 .bid-chips { grid-template-columns: repeat(3, 1fr) 44px; }
 .bid-panel button {
   display: grid;
@@ -102,7 +150,6 @@
 .bid-step button:enabled:hover { background: var(--neutral-hover); }
 .bid-panel button:enabled:active { filter: brightness(.88); }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-low-effects="true"]) .bid-clock circle { transition: stroke-dashoffset .12s linear; }
   :root:not([data-low-effects="true"]) .bid-panel button:enabled:active { transform: translateY(1px); }
 }
 @container (max-width: 380px) {

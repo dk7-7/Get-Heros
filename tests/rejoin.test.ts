@@ -90,8 +90,6 @@ describe('Room rejoin & away behavior', () => {
       budgetPerPlayer: 100,
       slotsPerPlayer: 2,
       skipsPerPlayer: 3,
-      bidTimerSeconds: 20,
-      timerEnabled: true,
     });
     if (!host.ok) throw Error(host.error);
     const bob = manager.joinRoom('Bob', host.session.code, 'Bob');
@@ -110,9 +108,9 @@ describe('Room rejoin & away behavior', () => {
     manager.handleDisconnect('Bob');
     expect(player('Bob', 'Alice').connected).toBe(false);
 
-    // Alice and Charlie finish Lot 2 without waiting for Bob and without using Bob's skips
-    expect(manager.placeBid('Alice', 5).ok).toBe(true);
-    expect(manager.skipLot('Charlie').ok).toBe(true);
+    // Charlie and Alice finish Lot 2 without waiting for Bob and without using Bob's skips
+    expect(manager.placeBid('Charlie', 5).ok).toBe(true);
+    expect(manager.skipLot('Alice').ok).toBe(true);
     expect(view('Alice').phase).toBe('lot-resolved');
     vi.advanceTimersByTime(1200);
 
@@ -131,8 +129,9 @@ describe('Room rejoin & away behavior', () => {
     // Hidden data not leaked
     expect(rejoined.snapshot).not.toHaveProperty('deck');
     const alicePub = rejoined.snapshot.players.find((p) => p.nickname === 'Alice')!;
+    const charliePub = rejoined.snapshot.players.find((p) => p.nickname === 'Charlie')!;
     expect(alicePub.skipsLeft).toBeNull();
-    expect(alicePub.squad[0].hero.dailyPower).toBe(0);
+    expect(charliePub.squad[0].hero.dailyPower).toBe(0);
   });
 
   it('lets an away leader win the lot they led, and passes host when host leaves', () => {
@@ -140,8 +139,6 @@ describe('Room rejoin & away behavior', () => {
       budgetPerPlayer: 100,
       slotsPerPlayer: 2,
       skipsPerPlayer: 3,
-      bidTimerSeconds: 20,
-      timerEnabled: true,
     });
     if (!host.ok) throw Error(host.error);
     const bob = manager.joinRoom('Bob', host.session.code, 'Bob');
@@ -172,13 +169,11 @@ describe('Room rejoin & away behavior', () => {
     expect(rejoined.snapshot.players.filter((p) => p.nickname === 'Alice')).toHaveLength(1);
   });
 
-  it('allows returning player to bid without resetting the timer', () => {
+  it('passes a disconnected player for the current lot and lets them return on the next lot', () => {
     const host = manager.createRoom('Alice', 'Alice', {
       budgetPerPlayer: 100,
       slotsPerPlayer: 2,
       skipsPerPlayer: 3,
-      bidTimerSeconds: 20,
-      timerEnabled: true,
     });
     if (!host.ok) throw Error(host.error);
     const bob = manager.joinRoom('Bob', host.session.code, 'Bob');
@@ -187,19 +182,24 @@ describe('Room rejoin & away behavior', () => {
     expect(manager.startGame('Alice').ok).toBe(true);
 
     expect(manager.placeBid('Alice', 5).ok).toBe(true);
-    const endsAtBefore = view('Alice').auction!.endsAt;
+    expect(view('Alice').auction!.currentTurnPlayerName).toBe('Bob');
 
-    vi.advanceTimersByTime(5000);
+    // Bob disconnects during his turn -> passed for this lot, turn advances to Charlie
     manager.handleDisconnect('Bob');
-    vi.advanceTimersByTime(5000);
+    expect(view('Alice').auction!.currentTurnPlayerName).toBe('Charlie');
 
     const rejoined = manager.rejoinRoom('BobNew', host.session.code, bob.session.sessionToken);
     expect(rejoined.ok).toBe(true);
     if (!rejoined.ok) return;
 
-    // Timer was NOT reset on rejoin
-    expect(rejoined.snapshot.auction!.endsAt).toBe(endsAtBefore);
-    // Bob can bid on the current lot
+    // Bob is still passed for this lot
+    expect(manager.placeBid('BobNew', 6).ok).toBe(false);
+    // Charlie passes -> Lot 1 sells to Alice, then Bob returns on Lot 2
+    expect(manager.skipLot('Charlie').ok).toBe(true);
+    expect(view('Alice').phase).toBe('lot-resolved');
+    vi.advanceTimersByTime(1200);
+    expect(view('Alice').auction!.lotNumber).toBe(2);
+    expect(view('Alice').auction!.currentTurnPlayerName).toBe('Bob');
     expect(manager.placeBid('BobNew', 6).ok).toBe(true);
   });
 
@@ -230,14 +230,11 @@ describe('Room rejoin & away behavior', () => {
     const host = manager.createRoom('Alice', 'Alice', {
       budgetPerPlayer: 100,
       slotsPerPlayer: 2,
-      bidTimerSeconds: 20,
-      timerEnabled: true,
     });
     if (!host.ok) throw Error(host.error);
     expect(manager.addBot('Alice').ok).toBe(true);
     expect(manager.startGame('Alice').ok).toBe(true);
 
-    // Advance 4s into the 20s timer -> 16s remaining
     vi.advanceTimersByTime(4000);
     manager.handleDisconnect('Alice');
 
@@ -246,15 +243,12 @@ describe('Room rejoin & away behavior', () => {
     const check = manager.canRejoin(host.session.code, host.session.sessionToken);
     expect(check.ok).toBe(true);
 
-    // Alice rejoins at 5 minutes -> game resumes with ~16s remaining
+    // Alice rejoins at 5 minutes -> game resumes
     const rejoined = manager.rejoinRoom('Alice2', host.session.code, host.session.sessionToken);
     expect(rejoined.ok).toBe(true);
     if (!rejoined.ok) return;
     expect(rejoined.snapshot.isPaused).toBe(false);
     expect(rejoined.snapshot.phase).toBe('bidding');
-    const remaining = rejoined.snapshot.auction!.endsAt - Date.now();
-    expect(remaining).toBeGreaterThanOrEqual(15_500);
-    expect(remaining).toBeLessThanOrEqual(16_500);
 
     // Now Alice leaves again and stays away for 10 minutes -> room is deleted
     manager.handleDisconnect('Alice2');

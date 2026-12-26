@@ -4,7 +4,7 @@ import {
   calculateMaxBid,
   coinRewardForRank,
   computeBattleHighlights,
-  computeUpdatedEndsAt,
+  computeTurnOrder,
   enrichHeroWithDailyPower,
   getAdjustedHeroStats,
   getBidQuickSteps,
@@ -12,6 +12,7 @@ import {
   getDailyPower,
   getSuggestedPriceFromPower,
   pickNextOpener,
+  pickNextTurnPlayer,
   runRoundRobinBattle,
   sanitizeNickname,
   sanitizeRoomSettings,
@@ -105,12 +106,46 @@ describe('Budget & bid limits', () => {
   });
 });
 
-describe('Timer reset rule', () => {
-  it('restarts timer to full bid duration on every accepted bid (19s, 5s, 1s left)', () => {
-    const duration = 20_000;
-    expect(computeUpdatedEndsAt(1_000, duration)).toBe(21_000);
-    expect(computeUpdatedEndsAt(15_000, duration)).toBe(35_000);
-    expect(computeUpdatedEndsAt(19_000, duration)).toBe(39_000);
+describe('Turn-based round-robin rules', () => {
+  it('picks next eligible turn player in seat order, skipping leader, passed, and disconnected seats', () => {
+    const p1 = makePlayer({ id: 'p1', nickname: 'Alice' });
+    const p2 = makePlayer({ id: 'p2', nickname: 'Bob', skippedThisLot: true });
+    const p3 = makePlayer({ id: 'p3', nickname: 'Charlie', connected: false });
+    const p4 = makePlayer({ id: 'p4', nickname: 'Diana' });
+
+    const { current, next } = computeTurnOrder([p1, p2, p3, p4], 'p1', null, 5);
+    expect(current?.id).toBe('p1');
+    expect(next?.id).toBe('p4');
+
+    const afterBid = pickNextTurnPlayer([p1, p2, p3, p4], 'p1', 'p1', 5);
+    expect(afterBid?.id).toBe('p4');
+  });
+
+  it('rejects out-of-turn bids and skips', () => {
+    const p1 = makePlayer({ id: 'p1', skipsLeft: 2 });
+    const p2 = makePlayer({ id: 'p2', skipsLeft: 2 });
+    expect(
+      validateBid({
+        player: p2,
+        amount: 2,
+        currentBid: 1,
+        highBidderId: 'p1',
+        slotsPerPlayer: 5,
+        openerId: 'p1',
+        openerActed: true,
+        currentTurnPlayerId: 'p1',
+      }).ok
+    ).toBe(false);
+    expect(
+      validateSkipOrOut({
+        player: p2,
+        highBidderId: 'p1',
+        slotsPerPlayer: 5,
+        openerId: 'p1',
+        openerActed: true,
+        currentTurnPlayerId: 'p1',
+      }).ok
+    ).toBe(false);
   });
 });
 
@@ -268,42 +303,97 @@ describe('Settings & coin rewards', () => {
         maxPlayers: 10,
         slotsPerPlayer: 5,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         budgetPerPlayer: 1000,
         luckEnabled: true,
         universes: ['pokemon', 'naruto'],
       }).ok
     ).toBe(true);
-    const timerOff = sanitizeRoomSettings({
+    const defaultSettings = sanitizeRoomSettings({
       maxPlayers: 2,
       slotsPerPlayer: 5,
       skipsPerPlayer: 3,
-      timerEnabled: false,
-      bidTimerSeconds: 20,
       budgetPerPlayer: 50,
-      luckEnabled: false,
       universes: ['marvel'],
     });
-    expect(timerOff.ok).toBe(true);
-    if (timerOff.ok) expect(timerOff.settings.timerEnabled).toBe(false);
+    expect(defaultSettings.ok).toBe(true);
+    if (defaultSettings.ok) {
+      expect(defaultSettings.settings.turnTimerEnabled).toBe(true);
+      expect(defaultSettings.settings.decisionTimeSeconds).toBe(30);
+    }
 
-    const timerDefault = sanitizeRoomSettings({
+    const timerOffSettings = sanitizeRoomSettings({
       maxPlayers: 2,
       slotsPerPlayer: 5,
       skipsPerPlayer: 3,
-      bidTimerSeconds: 20,
+      turnTimerEnabled: false,
+      decisionTimeSeconds: 45,
       budgetPerPlayer: 50,
       universes: ['marvel'],
     });
-    expect(timerDefault.ok).toBe(true);
-    if (timerDefault.ok) expect(timerDefault.settings.timerEnabled).toBe(true);
+    expect(timerOffSettings.ok).toBe(true);
+    if (timerOffSettings.ok) {
+      expect(timerOffSettings.settings.turnTimerEnabled).toBe(false);
+      expect(timerOffSettings.settings.decisionTimeSeconds).toBe(45);
+    }
+
+    expect(
+      sanitizeRoomSettings({
+        maxPlayers: 2,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 3,
+        decisionTimeSeconds: 20,
+        budgetPerPlayer: 50,
+        universes: ['marvel'],
+      }).ok
+    ).toBe(true);
+    expect(
+      sanitizeRoomSettings({
+        maxPlayers: 2,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 3,
+        decisionTimeSeconds: 60,
+        budgetPerPlayer: 50,
+        universes: ['marvel'],
+      }).ok
+    ).toBe(true);
+    // Invalid decision time (out of bounds or not step of 5)
+    expect(
+      sanitizeRoomSettings({
+        maxPlayers: 2,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 3,
+        decisionTimeSeconds: 15,
+        budgetPerPlayer: 50,
+        universes: ['marvel'],
+      }).ok
+    ).toBe(false);
+    expect(
+      sanitizeRoomSettings({
+        maxPlayers: 2,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 3,
+        decisionTimeSeconds: 65,
+        budgetPerPlayer: 50,
+        universes: ['marvel'],
+      }).ok
+    ).toBe(false);
+    expect(
+      sanitizeRoomSettings({
+        maxPlayers: 2,
+        slotsPerPlayer: 5,
+        skipsPerPlayer: 3,
+        decisionTimeSeconds: 22,
+        budgetPerPlayer: 50,
+        universes: ['marvel'],
+      }).ok
+    ).toBe(false);
+
     // Invalid budget step / bounds
     expect(
       sanitizeRoomSettings({
         maxPlayers: 2,
         slotsPerPlayer: 5,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         budgetPerPlayer: 75,
         universes: ['marvel'],
       }).ok
@@ -313,7 +403,6 @@ describe('Settings & coin rewards', () => {
         maxPlayers: 2,
         slotsPerPlayer: 5,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         budgetPerPlayer: 1050,
         universes: ['marvel'],
       }).ok
@@ -323,7 +412,6 @@ describe('Settings & coin rewards', () => {
         maxPlayers: 11,
         slotsPerPlayer: 5,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         universes: ['marvel'],
       }).ok
     ).toBe(false);
@@ -332,7 +420,6 @@ describe('Settings & coin rewards', () => {
         maxPlayers: 2,
         slotsPerPlayer: 5,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         universes: [],
       }).ok
     ).toBe(false);

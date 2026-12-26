@@ -231,13 +231,6 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
       setClockOffset(next.serverTime - Date.now());
     });
 
-    socket.on('auction:tick', (payload: { endsAt: number; serverTime: number }) => {
-      setClockOffset(payload.serverTime - Date.now());
-      setSnapshot((prev) =>
-        prev && prev.auction ? { ...prev, auction: { ...prev.auction, endsAt: payload.endsAt } } : prev
-      );
-    });
-
     socket.on('room:closed', (payload: { reason?: string }) => {
       setError(payload?.reason ?? 'Room closed.');
       removeMpSession(sessionRef.current?.code);
@@ -276,7 +269,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
     }
   }, [snapshot?.code]);
 
-  // Tick local animation clock for smooth timer bar
+  // Tick local animation clock for smooth per-turn countdown ring
   useEffect(() => {
     if (!snapshot || snapshot.phase !== 'bidding') return;
     const id = window.setInterval(() => setNowMs(Date.now()), 120);
@@ -487,6 +480,13 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
     });
   };
 
+  const handleHostPass = () => {
+    setError(null);
+    socketRef.current?.emit('auction:host-pass', {}, (res: SocketAck) => {
+      if (!res.ok) setError(res.error);
+    });
+  };
+
   const handleLeave = () => {
     const code = sessionRef.current?.code;
     socketRef.current?.emit('room:leave', {}, () => {
@@ -671,32 +671,55 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                   }
                   className="h-2 w-full cursor-pointer accent-[var(--primary)]"
                 />
-                <div className="flex items-center justify-between pt-1">
-                  <div>
-                    <div className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                      Bid Timer
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[12px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                        Turn timer
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)]">
+                        {draftSettings.turnTimerEnabled
+                          ? `On (${draftSettings.decisionTimeSeconds}s per turn)`
+                          : 'Off (no time limit)'}
+                      </div>
                     </div>
-                    <div className="text-[12px] text-[var(--muted)]">
-                      {draftSettings.timerEnabled
-                        ? `On (${draftSettings.bidTimerSeconds}s per lot)`
-                        : 'Off (no countdown)'}
-                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-label="Turn timer"
+                      aria-checked={draftSettings.turnTimerEnabled}
+                      onClick={() =>
+                        setDraftSettings((s) => ({ ...s, turnTimerEnabled: !s.turnTimerEnabled }))
+                      }
+                      className={`min-h-[44px] min-w-[68px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
+                        draftSettings.turnTimerEnabled
+                          ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
+                      }`}
+                    >
+                      {draftSettings.turnTimerEnabled ? 'On' : 'Off'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={draftSettings.timerEnabled}
-                    onClick={() =>
-                      setDraftSettings((s) => ({ ...s, timerEnabled: !s.timerEnabled }))
-                    }
-                    className={`min-h-[44px] min-w-[68px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
-                      draftSettings.timerEnabled
-                        ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
-                    }`}
-                  >
-                    {draftSettings.timerEnabled ? 'On' : 'Off'}
-                  </button>
+                  {draftSettings.turnTimerEnabled && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[12px] font-bold">
+                        <span className="uppercase tracking-wider text-[var(--muted)]">Decision time</span>
+                        <span className="tabular-nums text-[var(--text)]">{draftSettings.decisionTimeSeconds}s</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Decision time"
+                        min={20}
+                        max={60}
+                        step={5}
+                        value={draftSettings.decisionTimeSeconds}
+                        onChange={(e) =>
+                          setDraftSettings((s) => ({ ...s, decisionTimeSeconds: Number(e.target.value) }))
+                        }
+                        className="h-2 w-full cursor-pointer accent-[var(--primary)]"
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <div>
@@ -986,36 +1009,39 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
                 />
               </label>
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] font-bold text-[var(--muted)]">
-                    Timer {snapshot.settings.timerEnabled ? '(10–60s)' : '(Off)'}
+                    Turn timer: {snapshot.settings.turnTimerEnabled ? `${snapshot.settings.decisionTimeSeconds}s` : 'Off'}
                   </span>
                   <button
                     type="button"
                     role="switch"
-                    aria-label="Toggle bid timer"
-                    aria-checked={snapshot.settings.timerEnabled}
+                    aria-label="Turn timer"
+                    aria-checked={snapshot.settings.turnTimerEnabled}
                     disabled={!isHost}
-                    onClick={() => updateSettings({ timerEnabled: !snapshot.settings.timerEnabled })}
+                    onClick={() => updateSettings({ turnTimerEnabled: !snapshot.settings.turnTimerEnabled })}
                     className={`min-h-[44px] min-w-[56px] rounded-[8px] border-2 px-3 text-[12px] font-bold transition ${
-                      snapshot.settings.timerEnabled
+                      snapshot.settings.turnTimerEnabled
                         ? 'border-[var(--border)] bg-[var(--lead)] text-[var(--lead-text)]'
                         : 'border-[var(--border)] bg-[var(--surface-deep)] text-[var(--muted)]'
                     } disabled:cursor-default disabled:opacity-60`}
                   >
-                    {snapshot.settings.timerEnabled ? 'On' : 'Off'}
+                    {snapshot.settings.turnTimerEnabled ? 'On' : 'Off'}
                   </button>
                 </div>
-                <input
-                  type="number"
-                  aria-label="Timer seconds"
-                  min={10}
-                  max={60}
-                  disabled={!isHost || !snapshot.settings.timerEnabled}
-                  value={snapshot.settings.bidTimerSeconds}
-                  onChange={(e) => updateSettings({ bidTimerSeconds: Number(e.target.value) })}
-                  className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-45"
-                />
+                {snapshot.settings.turnTimerEnabled && (
+                  <input
+                    type="number"
+                    aria-label="Decision time"
+                    min={20}
+                    max={60}
+                    step={5}
+                    disabled={!isHost}
+                    value={snapshot.settings.decisionTimeSeconds}
+                    onChange={(e) => updateSettings({ decisionTimeSeconds: Number(e.target.value) })}
+                    className="arcade-input mt-1 min-h-[44px] w-full rounded-[8px] px-2.5 text-[14px] font-semibold tabular-nums disabled:opacity-55"
+                  />
+                )}
               </div>
             </div>
 
@@ -1190,6 +1216,7 @@ export function MultiplayerRooms({ defaultNickname, onAwardCoins }: MultiplayerR
       error={error}
       onBid={handleBid}
       onSkip={handleSkip}
+      onHostPass={handleHostPass}
       onLeave={handleLeave}
       pendingAction={pendingAction}
     />

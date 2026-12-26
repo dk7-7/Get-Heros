@@ -58,7 +58,6 @@ describe('Collections integrity & balance', () => {
           maxPlayers: 2,
           slotsPerPlayer: Math.min(5, maxSlotsFor2),
           skipsPerPlayer: 3,
-          bidTimerSeconds: 20,
           collectionMode: u,
           universes: [u],
         }).ok
@@ -79,7 +78,6 @@ describe('Collections integrity & balance', () => {
         maxPlayers: 10,
         slotsPerPlayer: 10,
         skipsPerPlayer: 3,
-        bidTimerSeconds: 20,
         collectionMode: 'mixed',
         universes: ALL_UNIVERSES,
       }).ok

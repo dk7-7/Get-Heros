@@ -28,13 +28,13 @@ it('runs 100 complete Mixed games with varying orders and openers, including uns
   try {
     const host = manager.createRoom('host', 'Alice', {
       universes: ['marvel', 'naruto'], slotsPerPlayer: 2, skipsPerPlayer: 1,
-      timerEnabled: true, bidTimerSeconds: 10,
     });
     if (!host.ok) throw Error(host.error);
     const guest = manager.joinRoom('guest', host.session.code, 'Bob');
     if (!guest.ok) throw Error(guest.error);
     const first = new Set<string>(), orders = new Set<string>();
     let previous = new Set<string>();
+    let guestSocket = 'guest';
     for (let game = 0; game < 100; game++) {
       if (game) expect(manager.rematchRoom('host').ok).toBe(true);
       expect(manager.startGame('host').ok).toBe(true);
@@ -55,13 +55,26 @@ it('runs 100 complete Mixed games with varying orders and openers, including uns
         expect(previous.has(hero.id)).toBe(false);
         seen.add(hero.id);
         if (game === 0 && lot === 2) {
-          manager.handleDisconnect('guest');
-          const result = manager.rejoinRoom('restored', host.session.code, guest.session.sessionToken);
+          manager.handleDisconnect(guestSocket);
+          guestSocket = 'restored';
+          const result = manager.rejoinRoom(guestSocket, host.session.code, guest.session.sessionToken);
           if (!result.ok) throw Error(result.error);
-          expect(result.snapshot.auction).toEqual(auction);
+          expect(result.snapshot.auction).toEqual(state.auction);
           expect(result.snapshot).not.toHaveProperty('deck');
         }
-        vi.advanceTimersByTime(10000);
+        const socketForPlayer = (playerName: string | null) =>
+          playerName === 'Alice' ? 'host' : guestSocket;
+        if (lot <= 2) {
+          while (state.phase === 'bidding' && state.auction?.currentTurnPlayerName) {
+            expect(manager.skipLot(socketForPlayer(state.auction.currentTurnPlayerName)).ok).toBe(true);
+          }
+        } else {
+          const openerSock = socketForPlayer(state.auction!.currentTurnPlayerName);
+          expect(manager.placeBid(openerSock, 1).ok).toBe(true);
+          if (state.phase === 'bidding' && state.auction?.currentTurnPlayerName) {
+            expect(manager.skipLot(socketForPlayer(state.auction.currentTurnPlayerName)).ok).toBe(true);
+          }
+        }
         expect(state.auction?.lastResolution?.kind).toBe(lot <= 2 ? 'unsold' : 'sold');
         vi.advanceTimersByTime(1200);
       }
