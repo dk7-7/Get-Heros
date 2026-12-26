@@ -677,11 +677,12 @@ export class RoomManager {
       return;
     }
 
-    // With no bids, if the opener skipped/left, the next eligible player gets the opening turn.
+    // If the original opener was auto-skipped (unaffordable), mark openerActed so others get free No thanks.
     if (room.auction.highBidderId === null) {
-      room.auction.openerId = nextPlayer.id;
-      room.auction.openerName = nextPlayer.nickname;
-      room.auction.openerActed = false;
+      const opener = room.players.find((p) => p.id === room.auction!.openerId);
+      if (opener && opener.skippedThisLot) {
+        room.auction.openerActed = true;
+      }
     }
 
     this.setTurnOrder(room, nextPlayer, now);
@@ -927,6 +928,9 @@ export class RoomManager {
     player.skippedThisLot = true;
     if (check.spendsSkip) {
       player.skipsLeft = Math.max(0, player.skipsLeft - 1);
+    }
+    if (!room.auction.openerActed && player.id === room.auction.openerId) {
+      room.auction.openerActed = true;
     }
     this.pushFeed(room, `${player.nickname} is out.`, 'info');
     this.nextTurn(room, player.id, now);

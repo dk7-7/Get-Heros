@@ -120,19 +120,19 @@ test.describe('Full turn-based auction E2E suite', () => {
       await joinRoom(pB, 'Bob', code);
       await pA.getByRole('button', { name: /Start Auction/i }).click();
 
-      // Lot 1: Alice opens and skips (1 -> 0 skips); Bob gets opening turn and skips (1 -> 0 skips) -> Unsold!
+      // Lot 1: Alice opens and skips (1 -> 0 skips); Bob gets free No thanks -> Unsold!
       await expect(pA.getByText('Your turn')).toBeVisible();
       await expect(pB.getByText('Waiting for Alice')).toBeVisible();
       await expect(pB.locator('button.bid-submit')).toBeDisabled();
 
       await pA.getByRole('button', { name: /Skip \(1\)/i }).click();
       await expect(pB.getByText('Your turn')).toBeVisible();
-      await pB.getByRole('button', { name: /Skip \(1\)/i }).click();
+      await pB.getByRole('button', { name: 'No thanks' }).click();
 
-      // Lot 2: Bob opens with 0 skips (Skip button disabled -> must bid). Bob bids $49 -> Alice auto-skipped!
+      // Lot 2: Bob opens (has 1 skip left) and bids $49 -> Alice auto-skipped!
       await expect(pB.getByText('Your turn')).toBeVisible({ timeout: 5_000 });
       await expect(pB.getByText('Lot 2 of 510')).toBeVisible();
-      await expect(pB.getByRole('button', { name: /Skip \(0\)/i })).toBeDisabled();
+      await expect(pB.getByRole('button', { name: /Skip \(1\)/i })).toBeEnabled();
       await placeExactBid(pB, 49);
 
       // Lot 3: Alice bids $1 -> Bob has maxBid $1 <= $1 so Bob is auto-skipped and Alice wins!

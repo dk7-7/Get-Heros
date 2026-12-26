@@ -163,23 +163,25 @@ describe('Turn-based round-robin auction', () => {
     expect(view().phase).toBe('lot-resolved');
     expect(view().auction?.lastResolution?.winnerName).toBe('P2');
 
-    // Advance to Lot 3 where P3 skips, passing the opening turn to P1 (who has 0 skips left)
+    // Advance to Lot 4 where P1 (0 skips left) is opener
     vi.advanceTimersByTime(1200); // Lot 2 (P2 opens)
     expect(manager.placeBid('P2', 1).ok).toBe(true);
     expect(manager.skipLot('P3').ok).toBe(true);
     expect(manager.skipLot('P1').ok).toBe(true);
-    vi.advanceTimersByTime(1200); // Lot 3 (P3 opens and skips -> P1 gets opening turn with 0 skips)
+    vi.advanceTimersByTime(1200); // Lot 3 (P3 opens and skips, P1 passes for free)
     expect(manager.skipLot('P3').ok).toBe(true);
+    expect(manager.skipLot('P1').ok).toBe(true);
+    vi.advanceTimersByTime(1200); // Lot 4 (P1 opens with 0 skips left)
 
     expect(view().auction?.openerName).toBe('P1');
     expect(view().auction?.currentTurnPlayerName).toBe('P1');
     expect(manager.skipLot('P1').ok).toBe(false);
 
-    // Case 3: Opening turn with 0 skips -> automatically open at $1 (P2 is full, P3 skipped -> sells to P1)
+    // Case 3: Opening turn with 0 skips -> automatically open at $1 (P2 is full, P3 active -> P3 gets turn)
     vi.advanceTimersByTime(20_000);
-    expect(view().phase).toBe('lot-resolved');
-    expect(view().auction?.lastResolution?.winnerName).toBe('P1');
-    expect(view().auction?.lastResolution?.price).toBe(1);
+    expect(view().auction?.currentBid).toBe(1);
+    expect(view().auction?.highBidderName).toBe('P1');
+    expect(view().auction?.currentTurnPlayerName).toBe('P3');
   });
 
   it('supports 60s setting, acting at the last second, and disconnect/rejoin remaining time', () => {
@@ -314,10 +316,45 @@ describe('Turn-based round-robin auction', () => {
     const afterSkip = views.get('dk2')!.auction!;
     expect(afterSkip.currentBid).toBe(0);
     expect(afterSkip.currentTurnPlayerName).toBe('dk');
-    expect(afterSkip.openerName).toBe('dk');
-    expect(afterSkip.openerActed).toBe(false);
-    // dk can open with a skip (uses 1 skip) or bid
+    expect(afterSkip.openerName).toBe('Nova');
+    expect(afterSkip.openerActed).toBe(true);
+    // dk gets free No thanks (even with 0 bids)
     expect(manager.skipLot('dk2').ok).toBe(true);
-    expect(views.get('dk2')!.players.find((p) => p.nickname === 'dk')?.skipsLeft).toBe(2);
+    expect(views.get('dk2')!.players.find((p) => p.nickname === 'dk')?.skipsLeft).toBe(3);
+  });
+
+  it('only the opener loses a skip when opener skips and next 3 players pass; later timeout is free No thanks', () => {
+    setupPlayers(4, 2, 2, 50, 20);
+    // P1 (opener) skips -> loses 1 skip (2 -> 1)
+    expect(manager.skipLot('P1').ok).toBe(true);
+    expect(view('P1').players.find((p) => p.nickname === 'P1')?.skipsLeft).toBe(1);
+
+    // P2 times out with no bids -> automatic No thanks (free, skipsLeft stays 2)
+    vi.advanceTimersByTime(20_000);
+    expect(view('P2').players.find((p) => p.nickname === 'P2')?.skipsLeft).toBe(2);
+    expect(view().auction?.currentTurnPlayerName).toBe('P3');
+
+    // P3 and P4 pass for free -> skipsLeft stays 2 for both; lot ends unsold
+    expect(manager.skipLot('P3').ok).toBe(true);
+    expect(manager.skipLot('P4').ok).toBe(true);
+    expect(view('P3').players.find((p) => p.nickname === 'P3')?.skipsLeft).toBe(2);
+    expect(view('P4').players.find((p) => p.nickname === 'P4')?.skipsLeft).toBe(2);
+    expect(view().phase).toBe('lot-resolved');
+    expect(view().auction?.lastResolution?.kind).toBe('unsold');
+  });
+
+  it('allows next player to bid from $1 after opener skips, and keeps later passes free', () => {
+    setupPlayers(3, 2, 2, 50, 20);
+    // P1 (opener) skips -> loses 1 skip (2 -> 1)
+    expect(manager.skipLot('P1').ok).toBe(true);
+    expect(view('P1').players.find((p) => p.nickname === 'P1')?.skipsLeft).toBe(1);
+
+    // P2 bids $1 -> P3 says No thanks (free) -> P2 wins for $1
+    expect(manager.placeBid('P2', 1).ok).toBe(true);
+    expect(manager.skipLot('P3').ok).toBe(true);
+    expect(view('P3').players.find((p) => p.nickname === 'P3')?.skipsLeft).toBe(2);
+    expect(view().phase).toBe('lot-resolved');
+    expect(view().auction?.lastResolution?.winnerName).toBe('P2');
+    expect(view().auction?.lastResolution?.price).toBe(1);
   });
 });
