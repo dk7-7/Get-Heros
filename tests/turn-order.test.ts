@@ -163,24 +163,23 @@ describe('Turn-based round-robin auction', () => {
     expect(view().phase).toBe('lot-resolved');
     expect(view().auction?.lastResolution?.winnerName).toBe('P2');
 
-    // Advance to Lot 4 where P1 (0 skips left) is opener
+    // Advance to Lot 3 where P3 skips, passing the opening turn to P1 (who has 0 skips left)
     vi.advanceTimersByTime(1200); // Lot 2 (P2 opens)
     expect(manager.placeBid('P2', 1).ok).toBe(true);
     expect(manager.skipLot('P3').ok).toBe(true);
     expect(manager.skipLot('P1').ok).toBe(true);
-    vi.advanceTimersByTime(1200); // Lot 3 (P3 opens)
+    vi.advanceTimersByTime(1200); // Lot 3 (P3 opens and skips -> P1 gets opening turn with 0 skips)
     expect(manager.skipLot('P3').ok).toBe(true);
-    expect(manager.skipLot('P1').ok).toBe(true);
-    vi.advanceTimersByTime(1200); // Lot 4 (P1 opens with 0 skips left)
 
     expect(view().auction?.openerName).toBe('P1');
     expect(view().auction?.currentTurnPlayerName).toBe('P1');
+    expect(manager.skipLot('P1').ok).toBe(false);
 
-    // Case 3: Opening turn with 0 skips -> automatically open at $1
+    // Case 3: Opening turn with 0 skips -> automatically open at $1 (P2 is full, P3 skipped -> sells to P1)
     vi.advanceTimersByTime(20_000);
-    expect(view().auction?.currentBid).toBe(1);
-    expect(view().auction?.highBidderName).toBe('P1');
-    expect(view().auction?.currentTurnPlayerName).toBe('P3');
+    expect(view().phase).toBe('lot-resolved');
+    expect(view().auction?.lastResolution?.winnerName).toBe('P1');
+    expect(view().auction?.lastResolution?.price).toBe(1);
   });
 
   it('supports 60s setting, acting at the last second, and disconnect/rejoin remaining time', () => {
@@ -259,5 +258,66 @@ describe('Turn-based round-robin auction', () => {
     expect(view(code).phase).toBe('lobby');
     expect(view(code).settings.turnTimerEnabled).toBe(false);
     expect(view(code).settings.decisionTimeSeconds).toBe(45);
+  });
+
+  it('gives the next eligible player the opening turn when the opener skips with no bids (Ben 10 dk + Nova lot 2)', () => {
+    const host = manager.createRoom('dk', 'dk', {
+      maxPlayers: 2,
+      slotsPerPlayer: 2,
+      skipsPerPlayer: 3,
+      universes: ['ben-10'],
+      collectionMode: 'ben-10',
+    });
+    if (!host.ok) throw Error(host.error);
+    expect(manager.addBot('dk').ok).toBe(true); // Nova
+    expect(manager.startGame('dk').ok).toBe(true);
+
+    // Lot 1: dk opens and bids $5, Nova acts -> resolve Lot 1
+    expect(manager.placeBid('dk', 5).ok).toBe(true);
+    vi.advanceTimersByTime(1500);
+    if (views.get('dk')!.phase === 'bidding') {
+      const cur = views.get('dk')!.auction?.currentTurnPlayerName;
+      if (cur === 'dk') manager.skipLot('dk');
+    }
+    vi.advanceTimersByTime(1200);
+    expect(views.get('dk')!.auction?.lotNumber).toBe(2);
+
+    // Lot 2: Nova is opener and bot acts; dk never gets stuck
+    const lot2 = views.get('dk')!.auction!;
+    expect(lot2.lotNumber).toBe(2);
+    expect(lot2.currentTurnPlayerId).not.toBeNull();
+
+    // Force Nova to skip (or let bot timer act; test deterministic opening skip)
+    // Simulate Nova's opening skip by advancing bot timer or calling skip if Nova bids:
+    // Use a 2-human room to deterministically test opener skip -> next player gets opening turn:
+    const host2 = manager.createRoom('dk2', 'dk', {
+      maxPlayers: 2,
+      slotsPerPlayer: 2,
+      skipsPerPlayer: 3,
+      universes: ['ben-10'],
+      collectionMode: 'ben-10',
+    });
+    if (!host2.ok) throw Error(host2.error);
+    expect(manager.joinRoom('Nova2', host2.session.code, 'Nova').ok).toBe(true);
+    expect(manager.startGame('dk2').ok).toBe(true);
+
+    // Lot 1: dk wins
+    expect(manager.placeBid('dk2', 5).ok).toBe(true);
+    expect(manager.skipLot('Nova2').ok).toBe(true);
+    vi.advanceTimersByTime(1200);
+
+    // Lot 2: Nova2 is opener and skips with no bids
+    expect(views.get('dk2')!.auction?.lotNumber).toBe(2);
+    expect(views.get('dk2')!.auction?.openerName).toBe('Nova');
+    expect(manager.skipLot('Nova2').ok).toBe(true);
+
+    const afterSkip = views.get('dk2')!.auction!;
+    expect(afterSkip.currentBid).toBe(0);
+    expect(afterSkip.currentTurnPlayerName).toBe('dk');
+    expect(afterSkip.openerName).toBe('dk');
+    expect(afterSkip.openerActed).toBe(false);
+    // dk can open with a skip (uses 1 skip) or bid
+    expect(manager.skipLot('dk2').ok).toBe(true);
+    expect(views.get('dk2')!.players.find((p) => p.nickname === 'dk')?.skipsLeft).toBe(2);
   });
 });

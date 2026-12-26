@@ -13,6 +13,7 @@ import {
   enrichHeroWithDailyPower,
   getUtcDateString,
   isPlayerEligible,
+  isTurnEligible,
   pickNextOpener,
   pickNextTurnPlayer,
   runRoundRobinBattle,
@@ -396,7 +397,11 @@ export class RoomManager {
     player.disconnectedAt = null;
     this.socketToSession.set(socketId, { code, playerId: player.id });
     this.unpauseRoomIfNeeded(room, player.nickname);
-    this.broadcastState(room);
+    if (room.phase === 'bidding' && room.auction) {
+      this.nextTurn(room, room.auction.currentTurnPlayerId, Date.now(), true);
+    } else {
+      this.broadcastState(room);
+    }
 
     return {
       ok: true as const,
@@ -615,27 +620,71 @@ export class RoomManager {
       lastResolution: null,
     };
 
-    const openerObj = openerPick.opener;
-    this.markUnaffordable(room);
-    if (openerObj.skippedThisLot) {
-      room.auction.openerActed = true;
-    }
-
-    if (shouldCloseLotEarly(room.players, null, room.settings.slotsPerPlayer)) {
-      this.resolveLot(room);
-      return;
-    }
-
-    const initialTurn = !openerObj.skippedThisLot
-      ? openerObj
-      : pickNextTurnPlayer(room.players, openerObj.id, null, room.settings.slotsPerPlayer);
-    this.setTurnOrder(room, initialTurn, now);
-
     this.pushFeed(
       room,
       `Lot #${String(lotNumber).padStart(3, '0')}: ${nextHero.name} — ${openerPick.opener.nickname} to open!`,
       'info'
     );
+    const prevIdx = (openerPick.openerIndex - 1 + room.players.length) % room.players.length;
+    const afterId = room.players[prevIdx]?.id ?? null;
+    this.nextTurn(room, afterId, now);
+  }
+
+  /**
+   * Single turn-advancement function called after every lot action:
+   * bid, skip, no thanks, timeout, auto-skip, disconnect, rejoin, leave, and new lot.
+   *
+   * Invariant: when room.phase === 'bidding', exactly one eligible connected player
+   * holds the turn; otherwise the lot resolves immediately as sold or unsold.
+   */
+  private nextTurn(
+    room: InternalRoom,
+    afterPlayerId: string | null,
+    now = Date.now(),
+    preserveCurrentIfValid = false
+  ) {
+    if (room.phase !== 'bidding' || !room.auction) return;
+
+    this.markUnaffordable(room);
+
+    if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
+      this.resolveLot(room);
+      return;
+    }
+
+    if (preserveCurrentIfValid && room.auction.currentTurnPlayerId) {
+      const current = room.players.find((p) => p.id === room.auction!.currentTurnPlayerId);
+      if (
+        current &&
+        isTurnEligible(current, room.auction.highBidderId, room.settings.slotsPerPlayer)
+      ) {
+        this.refreshTurnOrder(room);
+        this.scheduleBotTurn(room);
+        this.broadcastState(room);
+        return;
+      }
+    }
+
+    const nextPlayer = pickNextTurnPlayer(
+      room.players,
+      afterPlayerId,
+      room.auction.highBidderId,
+      room.settings.slotsPerPlayer
+    );
+
+    if (!nextPlayer) {
+      this.resolveLot(room);
+      return;
+    }
+
+    // With no bids, if the opener skipped/left, the next eligible player gets the opening turn.
+    if (room.auction.highBidderId === null) {
+      room.auction.openerId = nextPlayer.id;
+      room.auction.openerName = nextPlayer.nickname;
+      room.auction.openerActed = false;
+    }
+
+    this.setTurnOrder(room, nextPlayer, now);
     this.scheduleBotTurn(room);
     this.broadcastState(room);
   }
@@ -834,24 +883,8 @@ export class RoomManager {
     player.hasBidThisLot = true;
     room.auction.openerActed = true;
 
-    this.markUnaffordable(room);
     this.pushFeed(room, `${player.nickname} bids $${amount}!`, 'bid');
-
-    if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
-      this.resolveLot(room);
-      return { ok: true as const };
-    }
-
-    const nextTurn = pickNextTurnPlayer(
-      room.players,
-      player.id,
-      room.auction.highBidderId,
-      room.settings.slotsPerPlayer
-    );
-    this.setTurnOrder(room, nextTurn, now);
-
-    this.scheduleBotTurn(room);
-    this.broadcastState(room);
+    this.nextTurn(room, player.id, now);
     return { ok: true as const };
   }
 
@@ -895,26 +928,8 @@ export class RoomManager {
     if (check.spendsSkip) {
       player.skipsLeft = Math.max(0, player.skipsLeft - 1);
     }
-    if (!room.auction.openerActed && player.id === room.auction.openerId) {
-      room.auction.openerActed = true;
-    }
     this.pushFeed(room, `${player.nickname} is out.`, 'info');
-
-    if (shouldCloseLotEarly(room.players, room.auction.highBidderId, room.settings.slotsPerPlayer)) {
-      this.resolveLot(room);
-      return { ok: true as const };
-    }
-
-    const nextTurn = pickNextTurnPlayer(
-      room.players,
-      player.id,
-      room.auction.highBidderId,
-      room.settings.slotsPerPlayer
-    );
-    this.setTurnOrder(room, nextTurn, now);
-
-    this.scheduleBotTurn(room);
-    this.broadcastState(room);
+    this.nextTurn(room, player.id, now);
     return { ok: true as const };
   }
 
@@ -1054,7 +1069,6 @@ export class RoomManager {
     this.socketToSession.delete(socketId);
 
     const wasCurrentTurn = room.auction?.currentTurnPlayerId === player.id;
-    const wasNextTurn = room.auction?.nextTurnPlayerId === player.id;
     const idx = room.players.findIndex((p) => p.id === player.id);
     if (idx !== -1) {
       room.players.splice(idx, 1);
@@ -1070,33 +1084,10 @@ export class RoomManager {
     }
 
     if (room.phase === 'bidding' && room.auction) {
-      if (!room.auction.openerActed && player.id === room.auction.openerId) {
-        room.auction.openerActed = true;
-      }
-      if (
-        shouldCloseLotEarly(
-          room.players,
-          room.auction.highBidderId,
-          room.settings.slotsPerPlayer
-        )
-      ) {
-        this.resolveLot(room);
-        return;
-      }
-      if (wasCurrentTurn) {
-        const prevIdx = idx > 0 ? idx - 1 : room.players.length - 1;
-        const prevPlayer = room.players[prevIdx] ?? null;
-        const nextTurn = pickNextTurnPlayer(
-          room.players,
-          prevPlayer?.id ?? null,
-          room.auction.highBidderId,
-          room.settings.slotsPerPlayer
-        );
-        this.setTurnOrder(room, nextTurn);
-      } else if (wasNextTurn) {
-        this.refreshTurnOrder(room);
-      }
-      this.scheduleBotTurn(room);
+      const prevIdx = idx > 0 ? idx - 1 : room.players.length - 1;
+      const prevPlayer = room.players[prevIdx] ?? null;
+      this.nextTurn(room, prevPlayer?.id ?? null, Date.now(), !wasCurrentTurn);
+      return;
     }
     this.broadcastState(room);
   }
@@ -1154,11 +1145,9 @@ export class RoomManager {
     player.connected = false;
     player.disconnectedAt = Date.now();
     player.socketId = null;
+    const wasCurrentTurn = room.auction?.currentTurnPlayerId === player.id;
     if (room.phase === 'bidding' && room.auction) {
       player.skippedThisLot = true;
-      if (!room.auction.openerActed && player.id === room.auction.openerId) {
-        room.auction.openerActed = true;
-      }
     }
     this.pushFeed(room, `${player.nickname} is away.`, 'system');
     this.reassignHostIfNeeded(room);
@@ -1171,28 +1160,8 @@ export class RoomManager {
     }
 
     if (room.phase === 'bidding' && room.auction) {
-      if (
-        shouldCloseLotEarly(
-          room.players,
-          room.auction.highBidderId,
-          room.settings.slotsPerPlayer
-        )
-      ) {
-        this.resolveLot(room);
-        return;
-      }
-      if (room.auction.currentTurnPlayerId === player.id || !room.auction.currentTurnPlayerId) {
-        const nextTurn = pickNextTurnPlayer(
-          room.players,
-          player.id,
-          room.auction.highBidderId,
-          room.settings.slotsPerPlayer
-        );
-        this.setTurnOrder(room, nextTurn);
-      } else {
-        this.refreshTurnOrder(room);
-      }
-      this.scheduleBotTurn(room);
+      this.nextTurn(room, player.id, Date.now(), !wasCurrentTurn);
+      return;
     }
     this.broadcastState(room);
   }

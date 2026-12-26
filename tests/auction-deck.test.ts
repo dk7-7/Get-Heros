@@ -27,7 +27,7 @@ it('runs 100 complete Mixed games with varying orders and openers, including uns
   const manager = new RoomManager(io, selected => HEROES.filter(h => selected.includes(h.universe)));
   try {
     const host = manager.createRoom('host', 'Alice', {
-      universes: ['marvel', 'naruto'], slotsPerPlayer: 2, skipsPerPlayer: 1,
+      universes: ['marvel', 'naruto'], slotsPerPlayer: 2, skipsPerPlayer: 2,
     });
     if (!host.ok) throw Error(host.error);
     const guest = manager.joinRoom('guest', host.session.code, 'Bob');
